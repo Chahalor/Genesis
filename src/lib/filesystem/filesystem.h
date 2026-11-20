@@ -420,5 +420,11 @@ int	fs_chmod_view(
 int	fs_chown_path(
 	const PATH	*path,
 	uid_t		owner,
-	git_t		 	
-)
+	gid_t		group
+);
+
+int	fs_chown_view(
+	const PATH_VIEW	*path,
+	uid_t			owner,
+	gid_t			group
+);
