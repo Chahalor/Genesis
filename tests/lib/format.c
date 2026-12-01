@@ -28,6 +28,21 @@
 # include "interface/format/_internal_/_format.h"
 # include "standards/formating.h"
 
+/*
+ * Opaque JSON/TOML prototypes: the public files headers forward-declare
+ * enums, which the pedantic test build rejects. Default TOML settings
+ * allocate with mem_alloc, so mem_free releases both stringify results.
+ */
+typedef struct s_json	JSON;
+typedef struct s_toml	TOML;
+
+JSON	*json_load_str(const char *const restrict format, ...);
+char	*json_stringify(JSON *json, const int pretty);
+int		json_unload(JSON *json);
+TOML	*toml_load_str(const char *const restrict format, ...);
+char	*toml_stringify(TOML *toml, const int pretty);
+int		toml_unload(TOML *toml);
+
 /* ----| Prototypes |----- */
 static void	count_free(
 	void	*ptr
@@ -795,6 +810,40 @@ static void	test_registry_allocation_failures(void **state)
 		-FORMAT_ERROR_UNKNOWN_TAG);
 }
 
+static void	test_builtin_structured_pretty_param(void **state)
+{
+	JSON	*json = json_load_str("{\"a\": 1, \"b\": [2]}");
+	TOML	*toml = toml_load_str("a = 1\n[s]\nb = 2\n");
+	char	*expected;
+	char	*result;
+
+	(void)state;
+	assert_non_null(json);
+	assert_non_null(toml);
+	expected = json_stringify(json, 2);
+	result = genesis_format_builtin_json(json, "2");
+	assert_string_equal(result, expected);
+	mem_free(result);
+	mem_free(expected);
+	expected = json_stringify(json, 0);
+	result = genesis_format_builtin_json(json, "2x");
+	assert_string_equal(result, expected);
+	mem_free(result);
+	mem_free(expected);
+	expected = toml_stringify(toml, 2);
+	result = genesis_format_builtin_toml(toml, "2");
+	assert_string_equal(result, expected);
+	mem_free(result);
+	mem_free(expected);
+	expected = toml_stringify(toml, 0);
+	result = genesis_format_builtin_toml(toml, "abc");
+	assert_string_equal(result, expected);
+	mem_free(result);
+	mem_free(expected);
+	json_unload(json);
+	toml_unload(toml);
+}
+
 /* ----| Public     |----- */
 int	main(void)
 {
@@ -821,6 +870,7 @@ int	main(void)
 		cmocka_unit_test(test_custom_option_errors_skip_callback),
 		cmocka_unit_test(test_standard_conversion_matrix),
 		cmocka_unit_test(test_settings_defaults_and_zero),
-		cmocka_unit_test(test_registry_allocation_failures)};
+		cmocka_unit_test(test_registry_allocation_failures),
+		cmocka_unit_test(test_builtin_structured_pretty_param)};
 	return (cmocka_run_group_tests(tests, NULL, NULL));
 }

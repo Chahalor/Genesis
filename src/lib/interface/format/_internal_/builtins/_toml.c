@@ -2,6 +2,7 @@
 
 /* ----| Headers    |----- */
 	/* Standard */
+#include <limits.h>
 #include <stdlib.h>
 
 	/* Internal */
@@ -11,7 +12,11 @@
 #include "../../../../files/toml.h"
 
 /* ----| Prototypes |----- */
-	//...
+
+int	str_to_number_(
+	const char	*const	s,
+	int			*const	dest
+);
 
 /* ----| Internals  |----- */
 	//...
@@ -32,16 +37,7 @@ char	*genesis_format_builtin_toml(
 	int			pretty = 0;
 
 	if (param && *param)
-	{
-		char	*end;
-		long	r;
-
-		r = strtol(param, &end, 10);
-		if (end)
-			pretty = 0;
-		else
-			pretty = (int)r;
-	}
+		str_to_number_(param, &pretty);
 
 	result = toml_stringify((TOML *)toml, pretty);
 
