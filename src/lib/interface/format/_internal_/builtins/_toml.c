@@ -2,7 +2,7 @@
 
 /* ----| Headers    |----- */
 	/* Standard */
-		//...
+#include <stdlib.h>
 
 	/* Internal */
 #include "../_format.h"
@@ -43,7 +43,7 @@ char	*genesis_format_builtin_toml(
 			pretty = (int)r;
 	}
 
-	result = toml_stringify(toml, pretty);
+	result = toml_stringify((TOML *)toml, pretty);
 
 	return (result);
 }

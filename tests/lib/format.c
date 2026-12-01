@@ -769,6 +769,7 @@ static void	test_registry_allocation_failures(void **state)
 	assert_int_equal(genesis_format_rm(GENESIS_FORMAT_BLTN_COLOR), 0);
 	assert_int_equal(genesis_format_rm(GENESIS_FORMAT_UUID), 0);
 	assert_int_equal(genesis_format_rm(GENESIS_FORMAT_JSON), 0);
+	assert_int_equal(genesis_format_rm(GENESIS_FORMAT_TOML), 0);
 	active_fail_after = &counter;
 	assert_int_equal(genesis_format_set("BASE", replacement), 0);
 	G_SETTINGS = settings;
