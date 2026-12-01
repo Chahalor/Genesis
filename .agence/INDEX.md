@@ -10,6 +10,8 @@ None.
 
 - [D-001 — Cardinalité, ordre CLI et commandes multiples](knowledge/decisions/D-001-args-cardinality-order-commands.md)
   — Choix utilisateur ; remplace les restrictions correspondantes de R-001/R-002.
+- [D-002 — Rôle des produits core, standards et lib](knowledge/decisions/D-002-products-core-standards-lib.md)
+  — core interne, standards partagé, lib publique ; écarts actuels listés.
 
 ## Notes
 

@@ -19,6 +19,7 @@
 # include "standards/lib_standards.h"
 
 /* -----| Internals |----- */
+# include "error.h"
 # include "interface.h"
 # include "math.h"
 # include "memory.h"

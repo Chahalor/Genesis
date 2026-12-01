@@ -2,9 +2,11 @@
 
 A modular C library organized into three products under `src/`:
 
-- `core`: common error, setting, allocator, and buffer foundations;
-- `standards`: shared headers, built after `core`;
-- `lib`: reusable C modules, built after `standards` and `core`.
+- `standards`: fixed defines, enums and types (including the error
+  descriptor), usable by Genesis and by programs using it;
+- `core`: internal setting and buffer foundations shared by Genesis modules,
+  built after `standards`; not meant for programs using Genesis;
+- `lib`: the public libgenesis modules, built after `core`.
 
 ## Build
 
@@ -27,15 +29,16 @@ make lib
 You can also build from a product directory, for example `make -C src/core`.
 The products produce `build/libgenesis-core.a`,
 `build/libgenesis-standards.a`, and `build/libgenesis-lib.a` respectively.
-Building `standards` also builds `core`; building `lib` builds both dependencies.
-The `core` product exposes allocator, buffer, setting, and error APIs through
+Building `core` also builds `standards`; building `lib` builds both dependencies.
+The `core` product groups its internal buffer and setting APIs in
 `src/core/core.h`.
 
 Core functions returning a status use `0` for success, positive `errno` values
 for standard errors, and negative values for module errors. Pointer-returning
 functions use `NULL` when no pointer can be returned. Each module has a
-`core_<module>_strerror()` function and an error descriptor;
-`genesis_strerror(&descriptor, code)` selects the appropriate one. Module
+`strerror` function and a `t_genesis_error_module` descriptor (declared in
+`src/standards/lib_error.h`); `genesis_strerror(&descriptor, code)`
+(`src/lib/error.h`) selects the appropriate one. Module
 enums provide nonnegative message-table indices;
 functions return their negation for module errors. For example:
 

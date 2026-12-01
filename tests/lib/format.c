@@ -23,7 +23,7 @@
 # include "core/setting/setting.h"
 # include "interface/format/setting.h"
 # include "interface/format/error.h"
-# include "core/error/error.h"
+# include "lib/error.h"
 # include "types/uuid.h"
 # include "interface/format/_internal_/_format.h"
 # include "standards/formating.h"

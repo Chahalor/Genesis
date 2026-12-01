@@ -7,11 +7,11 @@ CPPFLAGS        ?=
 REL_DIR         := $(shell realpath --relative-to="$(ROOT_DIR)" .)
 DIR_NAME        := $(notdir $(REL_DIR))
 
-# Each product sees headers from its dependencies. Lib also has temporary
+# Each product sees headers from its dependencies (standards <- core <- lib). Lib also has temporary
 # short include paths for modules still being migrated to the src/ layout.
-INCLUDE_DIRS := $(ROOT_DIR)/src/core
-ifneq ($(filter src/standards% src/lib%,$(REL_DIR)),)
-INCLUDE_DIRS += $(ROOT_DIR)/src/standards
+INCLUDE_DIRS := $(ROOT_DIR)/src/standards
+ifneq ($(filter src/core% src/lib%,$(REL_DIR)),)
+INCLUDE_DIRS += $(ROOT_DIR)/src/core
 endif
 ifneq ($(filter src/lib%,$(REL_DIR)),)
 INCLUDE_DIRS += \

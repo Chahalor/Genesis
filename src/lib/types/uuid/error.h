@@ -10,7 +10,7 @@
 # include "types.h"
 
 /* ----| Modules   |----- */
-# include "../../../core/error/types.h"
+# include "lib_error.h"
 
 /**
  * @brief Describe a UUID status code.

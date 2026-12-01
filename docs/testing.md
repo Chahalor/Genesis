@@ -19,7 +19,7 @@ are revised.
 ## Current suite
 
 The CMocka contract suite covers the current `core` modules and the reviewed
-`lib` modules: memory, random, times, log, format and UUID.
+`lib` modules: error, memory, random, times, log, format and UUID.
 
 Install CMocka development headers and library, Valgrind, and Cppcheck. A C11
 compiler with AddressSanitizer and UndefinedBehaviorSanitizer support is also
@@ -36,13 +36,13 @@ make test
 | `test-strict` | Build core and reviewed lib sources with C11, pedantic warnings, and `-Werror`; run contract tests. |
 | `test-sanitize` | Run the same tests with AddressSanitizer and UndefinedBehaviorSanitizer. |
 | `test-valgrind` | Run the strict binaries under Memcheck, failing on errors or leaks. |
-| `test-cppcheck` | Analyze core, format, memory and UUID sources with Cppcheck warnings, style, performance and portability checks. |
+| `test-cppcheck` | Analyze core, error, format, memory and UUID sources with Cppcheck warnings, style, performance and portability checks. |
 
 `make -C tests test-core` runs only the core groups. To run one contract group,
 use `make -C tests test-settings`, `test-buffer`, `test-errors`,
 `test-memory`, `test-memory-bucket`, `test-memory-arena`,
-`test-memory-arena-bucket`, `test-utilities`, `test-log`, `test-format` or
-`test-uuid` with the same `make -C tests` prefix. Archive integrity is checked
+`test-memory-arena-bucket`, `test-utilities`, `test-log`, `test-format`,
+`test-uuid` or `test-error` with the same `make -C tests` prefix. Archive integrity is checked
 with `make -C tests test-archive`. The root `make norm` runs Cppcheck through
 `tests/Makefile`.
 

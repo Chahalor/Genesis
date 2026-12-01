@@ -79,7 +79,7 @@ directly for allocations and releases; it keeps no module-owned copy.
 - A function returning an error code returns `0` on success, a positive standard `errno` value (`ENOMEM`, `EINVAL`, etc.) for a system error, or a negative module-specific error code.
 - Each module defines its errors in an enum named for that module. Its first value is `MODULE_ERROR_SUCCESS = 0`; its last value is `MODULE_ERROR_UNKNOWN`. The enum values are nonnegative array indices. Return `-MODULE_ERROR_NAME` for a module-specific error.
 - Each module exposes a `strerror` function that accepts its returned code. It describes `0`, positive standard errors, known negative module errors and unknown negative codes. Module messages are stored in a `const char *const` array using designated initializers such as `[MODULE_ERROR_NAME] = "message"`; the lookup uses `-code` as its index. Positive standard errors use the platform `strerror`. Error messages must not be selected by a chain of `if` or `switch` cases.
-- Each module exports a constant `t_genesis_error_module` descriptor containing its name and `strerror` function. `genesis_strerror(&module_descriptor, code)` dispatches through that descriptor, so a new module does not require a core enum or dispatcher edit. The returned string is borrowed and must not be freed.
+- Each module exports a constant `t_genesis_error_module` descriptor containing its name and `strerror` function. The descriptor type is fixed in `standards/lib_error.h`. `genesis_strerror(&module_descriptor, code)`, from the public `lib/error.h`, dispatches through that descriptor, so a new module does not require a central enum or dispatcher edit. The returned string is borrowed and must not be freed.
 
 ```c
 enum e_genesis_core_buffer_error

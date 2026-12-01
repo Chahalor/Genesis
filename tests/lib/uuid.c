@@ -13,7 +13,7 @@
 #include "types/uuid/setting.h"
 #include "memory.h"
 #include "core/setting/setting.h"
-#include "core/error/error.h"
+#include "lib/error.h"
 
 static size_t random_calls;
 
