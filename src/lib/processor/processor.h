@@ -97,7 +97,7 @@
 	float: 1, const float: 1, \
 	double: 1, const double: 1, \
 	long double: 1, const long double: 1, \
-	default: 0
+	default: 0 \
 )
 
 #  define	_is_number(x) (_is_integer(x) || _is_floating(x))
