@@ -1,0 +1,7 @@
+description: une option à valeurs multiples s'arrête à -- et le reste redevient positionnel
+kind: command
+run: [args, parse, --tag, x, y, --, in.txt]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 0, options: {tag: true}, tag_names: [x, y], input: [in.txt]}

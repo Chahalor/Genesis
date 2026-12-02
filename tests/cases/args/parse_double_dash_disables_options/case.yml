@@ -1,0 +1,7 @@
+description: après --, un argument qui ressemble à une option est un positionnel
+kind: command
+run: [args, parse, --, -v]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 0, options: {verbose: false}, input: ["-v"], rest: []}

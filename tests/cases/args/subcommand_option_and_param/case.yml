@@ -1,0 +1,11 @@
+description: une sous-commande reçoit ses propres options et paramètres
+kind: command
+run: [args, parse, build, -j, "4", tgt]
+expect:
+  exit: 0
+  stdout:
+    json:
+      error: 0
+      subcommand: build
+      sub_output: true
+      build: {jobs: true, jobs_n: ["4"], target: [tgt]}

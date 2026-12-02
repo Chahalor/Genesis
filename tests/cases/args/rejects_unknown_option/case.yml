@@ -1,0 +1,7 @@
+description: une option non déclarée est refusée (args_error_unknown_option = 2)
+kind: command
+run: [args, parse, --nope, in.txt]
+expect:
+  exit: 0
+  stdout:
+    json: {output_null: false, error: 2, error_str: unknown option}

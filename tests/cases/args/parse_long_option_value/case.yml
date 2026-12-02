@@ -1,0 +1,11 @@
+description: une option longue reçoit sa valeur dans l'argument suivant
+kind: command
+run: [args, parse, --output, out.bin, in.txt]
+expect:
+  exit: 0
+  stdout:
+    json:
+      error: 0
+      options: {output: true}
+      output_file: [out.bin]
+      input: [in.txt]

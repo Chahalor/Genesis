@@ -1,0 +1,7 @@
+description: une sous-commande sans son paramètre requis est refusée
+kind: command
+run: [args, parse, build]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 5, subcommand: build}

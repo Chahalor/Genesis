@@ -68,7 +68,10 @@ expect:
 ```
 
 Each case runs in a fresh temporary directory, with `HOME` and `TMPDIR`
-inside it. Expected objects are matched as subsets; lists must have the same
+inside it. A case whose program exits from inside the library (for example
+`args --help`, which calls `exit`) leaves memory that Valgrind reports as
+leaked: it declares `requires: [unwrapped]` and is skipped by
+`test-valgrind` only. Expected objects are matched as subsets; lists must have the same
 length. The complete case format is in `build/vendor/probe/README.md` once
 Probe is extracted.
 

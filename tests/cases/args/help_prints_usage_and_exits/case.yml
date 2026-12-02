@@ -1,0 +1,10 @@
+description: --help (option intégrée) affiche l'aide de toute la CLI et termine le programme en 0
+kind: command
+# args_parse calls exit(0) after the help: the parser and the partial output
+# are never freed, which Valgrind reports. Skipped under the Valgrind run.
+requires: [unwrapped]
+run: [args, parse, --help]
+expect:
+  exit: 0
+  stdout:
+    contains: ["Usage:", "-h, --help", "-o, --output", "name... (required)", "input (required)", "Commands:", "build"]

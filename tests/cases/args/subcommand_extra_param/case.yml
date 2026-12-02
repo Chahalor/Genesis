@@ -1,0 +1,7 @@
+description: un positionnel en trop dans une sous-commande est refusé (args_error_extra_param = 6)
+kind: command
+run: [args, parse, build, tgt, extra]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 6, error_str: too many parameters, subcommand: build}

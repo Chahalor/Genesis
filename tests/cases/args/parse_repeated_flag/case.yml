@@ -1,0 +1,7 @@
+description: une option sans valeur répétée reste simplement présente
+kind: command
+run: [args, parse, -v, -v, in.txt]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 0, options: {verbose: true}, input: [in.txt]}

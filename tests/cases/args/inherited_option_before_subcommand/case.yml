@@ -1,0 +1,7 @@
+description: l'option héritable donnée avant la sous-commande reste sur la racine
+kind: command
+run: [args, parse, -g, build, tgt]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 0, subcommand: build, options: {global: true}, build: {global: false, target: [tgt]}}

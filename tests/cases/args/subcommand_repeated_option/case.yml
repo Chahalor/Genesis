@@ -1,0 +1,7 @@
+description: une option répétée dans une sous-commande accumule ses valeurs
+kind: command
+run: [args, parse, build, -j, "4", -j, "8", tgt]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 0, subcommand: build, build: {jobs_n: ["4", "8"], target: [tgt]}}

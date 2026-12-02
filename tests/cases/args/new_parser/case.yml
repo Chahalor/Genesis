@@ -1,0 +1,7 @@
+description: args_parser_new crée un parser racine
+kind: command
+run: [args, new_parser]
+expect:
+  exit: 0
+  stdout:
+    json: {created: true}

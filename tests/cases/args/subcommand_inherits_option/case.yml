@@ -1,0 +1,7 @@
+description: une option marquée args_opt_spec_hinerit est acceptée par la sous-commande
+kind: command
+run: [args, parse, build, -g, tgt]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 0, subcommand: build, build: {global: true, target: [tgt]}}

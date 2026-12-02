@@ -1,0 +1,7 @@
+description: un code hors de l'enum (99) donne le message générique
+kind: command
+run: [args, error_str, "99"]
+expect:
+  exit: 0
+  stdout:
+    json: {message: unknown error}
