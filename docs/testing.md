@@ -132,4 +132,6 @@ whenever `tests/genesis.cppcheck` changes.
 
 Cppcheck 2.13 incorrectly reports `unsignedLessThanZero` on the bounds checks
 for the error message tables, so that diagnostic is suppressed in the project.
-Other enabled diagnostics fail the target.
+`variableScope` is also suppressed: the norm declares variables at the start
+of their scope, which is what that diagnostic asks to change. Other enabled
+diagnostics fail the target.

@@ -38,5 +38,8 @@
 	<suppressions>
 		<!-- Cppcheck 2.13 false positive on the error message table bounds -->
 		<suppression>unsignedLessThanZero</suppression>
+		<!-- the norm declares variables at the start of their scope
+		     (docs/norm.md, Function format) -->
+		<suppression>variableScope</suppression>
 	</suppressions>
 </project>
