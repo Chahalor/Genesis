@@ -15,8 +15,7 @@
 /* ************************************************************************** */
 
 /* -----| Enums     |----- */
-typedef enum e_param_type				t_param_type;
-typedef enum e_args_param_specs			t_args_param_specs;
+	// defined after their enums (ISO C forbids enum forward references)
 
 /* -----| Structs   |----- */
 typedef struct _s_args_param			t_args_param;
@@ -44,6 +43,8 @@ enum e_param_type
 	param_type_str,		/**< Generic string semantic. */
 };
 
+typedef enum e_param_type	t_param_type;
+
 /**
  * @brief Parameter behavior flags.
  */
@@ -52,6 +53,8 @@ enum e_args_param_specs
 	args_param_specs_require = 1 << 0,	/**< Parameter is required. */
 	args_param_specs_nargs =   1 << 1,	/**< Parameter can hold multiple values. */
 };
+
+typedef enum e_args_param_specs	t_args_param_specs;
 
 /**
  * 
