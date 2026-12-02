@@ -1,0 +1,12 @@
+description: régression — le premier tag d'un registre vide s'enregistre, formate et se réenregistre
+kind: command
+run: [format, first_tag_after_empty_registry]
+expect:
+  exit: 0
+  stdout:
+    json:
+      set: OK
+      formatted: "value:ok"
+      rm: OK
+      set_again: OK
+      rm_again: OK

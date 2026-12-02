@@ -1,0 +1,17 @@
+description: arguments NULL et état incohérent refusés ; append_fixed ne grandit jamais
+kind: command
+run: [buffer, fixed_append_and_invalid_state]
+expect:
+  exit: 0
+  stdout:
+    json:
+      reserve_null: EINVAL
+      resize_null: EINVAL
+      append_null: EINVAL
+      append_fixed_null: EINVAL
+      append_invalid_state: EINVAL
+      init: OK
+      fixed_fits: OK
+      fixed_overflows: ENOSPC
+      fixed_self: OK
+      final: {length: 3, capacity: 3, content: aba}

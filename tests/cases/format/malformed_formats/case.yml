@@ -1,0 +1,13 @@
+description: modificateur invalide, %n NULL et tag non fermé renvoient SIZE_MAX et vident la sortie
+kind: command
+run: [format, malformed]
+expect:
+  exit: 0
+  stdout:
+    json:
+      bad_length_modifier: 18446744073709551615
+      bad_length_modifier_output: ""
+      null_count: 18446744073709551615
+      null_count_output: ""
+      unterminated_tag: 18446744073709551615
+      unterminated_tag_output: ""

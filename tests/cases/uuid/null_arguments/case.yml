@@ -1,0 +1,7 @@
+description: les arguments NULL donnent INT_MAX pour la version et EINVAL pour la lecture
+kind: command
+run: [uuid, null_arguments]
+expect:
+  exit: 0
+  stdout:
+    json: {version_null: 2147483647, read_set_null: EINVAL, read_null_null: true, read_null_errno: EINVAL}

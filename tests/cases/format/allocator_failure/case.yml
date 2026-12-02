@@ -1,0 +1,11 @@
+description: un allocateur défaillant donne ENOMEM sans laisser de tag enregistré
+kind: command
+run: [format, allocator_failure]
+expect:
+  exit: 0
+  stdout:
+    json:
+      set: ENOMEM
+      format_null: true
+      format_errno: ENOMEM
+      rm: -2

@@ -1,0 +1,7 @@
+description: -UUID_ERROR_INVALID_FORMAT a son message propre, aussi via genesis_strerror
+kind: command
+run: [uuid, strerror, "-1"]
+expect:
+  exit: 0
+  stdout:
+    json: {message: "Invalid UUID format", dispatched: "Invalid UUID format"}

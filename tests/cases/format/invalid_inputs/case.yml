@@ -1,0 +1,13 @@
+description: noms de tag invalides, conversion inconnue et format NULL sont rejetés
+kind: command
+run: [format, errors]
+expect:
+  exit: 0
+  stdout:
+    json:
+      set_colon: EINVAL
+      set_null: EINVAL
+      unknown_conversion: 18446744073709551615
+      unknown_conversion_output: ""
+      null_format_null: true
+      null_format_errno: EINVAL

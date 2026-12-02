@@ -1,0 +1,11 @@
+description: time_convert_checked signale le dépassement jour vers ns à INT64_MAX et convertit secondes vers heures
+kind: command
+run: [utilities, convert_checked_limits]
+expect:
+  exit: 0
+  stdout:
+    json:
+      overflow_status: EOVERFLOW
+      overflow_result: 11
+      large_status: OK
+      large_result_positive: true

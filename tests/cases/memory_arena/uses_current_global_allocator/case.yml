@@ -1,0 +1,12 @@
+description: l'arène utilise l'allocateur global courant
+kind: command
+run: [memory_arena, uses_current_global_allocator]
+expect:
+  exit: 0
+  stdout:
+    json:
+      new_ok: true
+      mark_ok: true
+      alloc_ok: true
+      at_least_two_allocations: true
+      releases_cover_allocations: true

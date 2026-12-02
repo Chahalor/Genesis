@@ -54,13 +54,15 @@ update this file to match it.
 
 1. Define or revise public headers and the contract of each affected public
    function before implementing it.
-2. Write CMocka tests for normal behavior, invalid inputs, error codes,
-   defaults, ownership, and boundary cases. For a bug, first add a test that
-   fails on the old behavior; keep it as a regression test.
-3. Add the module to the appropriate Make test targets. Only then implement
-   the behavior and make the tests pass.
-4. Run the relevant module target, then `make test`: strict C11 compilation,
-   AddressSanitizer and UndefinedBehaviorSanitizer, Valgrind Memcheck, and
+2. Write control scenarios (`tests/controls/<program>.c`) and Probe cases
+   (`tests/cases/<program>/<behavior>/case.yml`) for normal behavior, invalid
+   inputs, error codes, defaults, ownership, and boundary cases. For a bug,
+   first add a case that fails on the old behavior; keep it as a regression
+   case. See `docs/testing.md`.
+3. Only then implement the behavior and make the cases pass.
+4. Run `make -C tests test-cases CASES="<program>/"`, then `make test`: strict
+   C11 compilation, the Probe cases (plain, bucket memory manager,
+   AddressSanitizer and UndefinedBehaviorSanitizer, Valgrind Memcheck), and
    Cppcheck. Report any check that cannot run and why.
 
 Do not weaken tests, suppress diagnostics without a documented reason, or

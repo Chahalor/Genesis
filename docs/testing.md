@@ -1,67 +1,124 @@
 # Tests
 
+Genesis is tested with **Probe**, a declarative test runner for command-line
+programs. A library is not a command, so each tested module has a **control
+program**: a small C program that exercises the module's public API and prints
+what it observes as JSON. Probe runs the control programs and compares their
+output with the expected values written in YAML cases.
+
+```
+tests/
+├── Makefile                 build flavors, Probe targets, static checks
+├── project.yml              Probe project: binary, cases, inherited env
+├── control                  Probe binary: control <program> <scenario> [args...]
+├── controls/
+│   ├── support/control.[ch] scenario dispatch and JSON writer
+│   └── <program>.c          one control program per tested module
+└── cases/<program>/<behavior>/case.yml
+```
+
 ## Test-first module workflow
 
 The module skeleton is complete before implementation starts. First write its
 public headers (`types.h`, the module API header, and `setting.h` or `error.h`
 when needed). Specify the contract of each public function in the API docs:
 accepted arguments, results and error codes, effects on state, ownership,
-defaults and limits. Then write CMocka tests for those contracts and add the
-module to the relevant Make targets. An initially failing test is expected at
-this stage. Implement the module only after the API, contracts and tests are
-reviewable together.
+defaults and limits. Then write the control scenarios and Probe cases for
+those contracts. An initially failing case is expected at this stage.
+Implement the module only after the API, contracts and cases are reviewable
+together.
 
-For a behavior bug, add a CMocka test that fails on the old behavior before
-fixing it. Keep the test afterward. For a public API change, update the
-contract and its tests first. This workflow also applies when existing modules
-are revised.
+For a behavior bug, add a case that fails on the old behavior before fixing
+it, and mark its description as a regression. Keep the case afterward. For a
+public API change, update the contract and its cases first. This workflow
+also applies when existing modules are revised.
 
-## Current suite
+## Writing a control and its cases
 
-The CMocka contract suite covers the current `core` modules and the reviewed
-`lib` modules: error, memory, random, times, log, format and UUID.
+A control program declares a table of named scenarios and calls `ctl_main`.
+A scenario calls the API under test and prints the **observed** values with
+the helpers of `tests/controls/support/control.h` (`ctl_begin`, `ctl_status`,
+`ctl_int`, `ctl_bool`, `ctl_str`, `ctl_mem`, `ctl_object`, `ctl_array`...,
+`ctl_end`). `ctl_status` prints a status code symbolically: `0` as `"OK"`,
+known errno values by name (`"EINVAL"`, `"ENOMEM"`...), negative module codes
+as integers. A scenario never asserts: the **expected** values belong to the
+cases only. Scenarios may take inputs from argv so that one scenario serves
+several cases. New `controls/<program>.c` files are picked up by the Makefile
+automatically.
 
-Install CMocka development headers and library, Valgrind, and Cppcheck. A C11
-compiler with AddressSanitizer and UndefinedBehaviorSanitizer support is also
-required. Then run:
+```c
+static int	scenario_strerror(int argc, char **argv)
+{
+	ctl_begin();
+	ctl_str("message", core_buffer_strerror(atoi(argv[0])));
+	ctl_end();
+	return (0);
+}
+```
+
+```yaml
+# tests/cases/buffer/strerror_module_error/case.yml
+description: -BUFFER_ERROR_SOURCE_OUT_OF_RANGE a son message propre
+kind: command
+run: [buffer, strerror, "-1"]
+expect:
+  exit: 0
+  stdout:
+    json: {message: "Source range is outside the buffer contents"}
+```
+
+Each case runs in a fresh temporary directory, with `HOME` and `TMPDIR`
+inside it. Expected objects are matched as subsets; lists must have the same
+length. The complete case format is in `build/vendor/probe/README.md` once
+Probe is extracted.
+
+## Running
+
+Prerequisites: a C11 compiler with AddressSanitizer and
+UndefinedBehaviorSanitizer, Python 3.10+ with PyYAML and jsonschema
+(`python3-yaml`, `python3-jsonschema`), Valgrind and Cppcheck. pytest is not
+required. Probe itself is pinned in `third_party/dist` and extracted offline
+under `build/vendor/probe` by `scripts/build-deps.sh` (see
+[third_party/README.md](../third_party/README.md)).
 
 ```sh
 make test
 ```
 
-`make test` delegates to `tests/Makefile` and runs these checks in order:
+`make test` delegates to `tests/Makefile` and runs these targets in order:
 
 | Target | Check |
 | --- | --- |
-| `test-strict` | Build core and reviewed lib sources with C11, pedantic warnings, and `-Werror`; run contract tests. |
-| `test-sanitize` | Run the same tests with AddressSanitizer and UndefinedBehaviorSanitizer. |
-| `test-valgrind` | Run the strict binaries under Memcheck, failing on errors or leaks. |
+| `test-strict` | Compile the reviewed modules (core, error, memory, random, times, log, format, UUID) as ISO C11 with `-pedantic -Werror`, without output. |
+| `test-cases` | Run every case against the plain controls. |
+| `test-bucket` | Run the `memory/` and `memory_arena/` cases against controls built with the bucket memory manager (`MEM_MANAGER_TYPE=0`). |
+| `test-sanitize` | Run every case under AddressSanitizer and UndefinedBehaviorSanitizer, plus the bucket memory cases. |
+| `test-valgrind` | Run every case under Valgrind Memcheck; an error or a leak exits 99 and fails the case. |
 | `test-cppcheck` | Analyze core, error, format, memory and UUID sources with Cppcheck warnings, style, performance and portability checks. |
 
-`make -C tests test-core` runs only the core groups. To run one contract group,
-use `make -C tests test-settings`, `test-buffer`, `test-errors`,
-`test-memory`, `test-memory-bucket`, `test-memory-arena`,
-`test-memory-arena-bucket`, `test-utilities`, `test-log`, `test-format`,
-`test-uuid` or `test-error` with the same `make -C tests` prefix. Archive integrity is checked
-with `make -C tests test-archive`. The root `make norm` runs Cppcheck through
-`tests/Makefile`.
+Select cases with Probe selectors through `CASES`: by number, range, name or
+domain.
 
-`make -C tests test-dev-format` is an optional local regression check for the
-ignored `.dev/main.c` demo. It builds the archive and checks the COLOR, UUID,
-and JSON argument order through the demo's command-line output.
+```sh
+make -C tests test-cases-list                      # numbered cases
+make -C tests test-cases CASES="buffer/"           # one program
+make -C tests test-cases CASES="3-9 uuid/"         # combination
+make -C tests test-sanitize CASES="format/"
+```
 
-The tests exercise normal results, invalid arguments, error codes, global
-allocator callbacks, buffer growth and boundary behavior. Regression cases
-cover buffer self-append during reallocation, zero-capacity buffers, failed
-initialization, direct memory use of global allocator callbacks,
-and first custom tag registration. Strict compilation guards against
-nonstandard enum forward declarations.
+Each flavor (plain, san, bucket, bucket-san) compiles the library once into
+`build/tests/<flavor>/`; the control programs link against that archive, so a
+second `make test` without changes rebuilds nothing.
 
-The CMocka flags come from `pkg-config` by default. For local installations,
-override `CMOCKA_CFLAGS` and `CMOCKA_LIBS`; `CPPCHECK` and `VALGRIND` can also
-name custom executables. The sanitizer target defaults to leak detection. In
-an environment where LeakSanitizer cannot run under process tracing, use
+Archive integrity is checked with `make -C tests test-archive`. The root
+`make norm` runs Cppcheck through `tests/Makefile`.
+`make -C tests test-dev-format` is an optional local check of the ignored
+`.dev/main.c` demo.
+
+The sanitizer target defaults to leak detection. In an environment where
+LeakSanitizer cannot run under process tracing, use
 `ASAN_OPTIONS=detect_leaks=0:halt_on_error=1`; Memcheck still checks leaks.
+`CPPCHECK`, `VALGRIND` and `PYTHON` can name custom executables.
 
 Cppcheck 2.13 incorrectly reports `unsignedLessThanZero` on the bounds checks
 for the error message tables, so that diagnostic is suppressed. Other enabled

@@ -1,0 +1,7 @@
+description: un descripteur invalide (null) donne le message de repli sans appeler describe
+kind: command
+run: [error, dispatch, "null", "-1"]
+expect:
+  exit: 0
+  stdout:
+    json: {message: Unknown Genesis module, describe_called: false}

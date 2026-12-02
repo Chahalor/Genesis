@@ -49,8 +49,9 @@ if (status != 0)
         genesis_strerror(&genesis_buffer_error_module, status));
 ```
 
-Run the core and reviewed lib contract suites with `make test`. The suite uses
-CMocka, AddressSanitizer, UndefinedBehaviorSanitizer, Valgrind and Cppcheck.
+Run the core and reviewed lib contract suites with `make test`. The suite runs
+Probe cases against control programs, under AddressSanitizer,
+UndefinedBehaviorSanitizer and Valgrind, plus Cppcheck.
 Individual checks and prerequisites are documented in
 [docs/testing.md](docs/testing.md).
 

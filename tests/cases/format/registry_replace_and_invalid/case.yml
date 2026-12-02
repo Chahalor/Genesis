@@ -1,0 +1,15 @@
+description: réenregistrer un tag remplace son callback, les noms et callbacks invalides sont refusés
+kind: command
+run: [format, registry_replace_and_invalid]
+expect:
+  exit: 0
+  stdout:
+    json:
+      set: OK
+      replace: OK
+      formatted: new
+      rm: OK
+      rm_colon: EINVAL
+      rm_brace: EINVAL
+      set_brace: EINVAL
+      set_null_callback: EINVAL

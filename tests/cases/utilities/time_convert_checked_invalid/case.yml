@@ -1,0 +1,10 @@
+description: time_convert_checked rejette une unité inconnue sans toucher le résultat, et un résultat NULL
+kind: command
+run: [utilities, convert_checked_invalid]
+expect:
+  exit: 0
+  stdout:
+    json:
+      bad_unit_status: EINVAL
+      bad_unit_result: 11
+      null_result_status: EINVAL

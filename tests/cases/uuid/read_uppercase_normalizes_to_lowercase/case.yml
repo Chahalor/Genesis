@@ -1,0 +1,7 @@
+description: une chaîne en majuscules est lue en UUID v7 et réécrite en minuscules
+kind: command
+run: [uuid, read, "018F0E12-3456-7ABC-8DEF-0123456789AB"]
+expect:
+  exit: 0
+  stdout:
+    json: {uuid_null: false, version: 7, text: "018f0e12-3456-7abc-8def-0123456789ab"}

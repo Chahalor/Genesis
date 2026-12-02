@@ -1,0 +1,11 @@
+#!/bin/sh
+# Probe binary for Genesis: control <program> <scenario> [args...]
+# GENESIS_CONTROLS names the directory of built control programs (one per
+# flavor, set by tests/Makefile). GENESIS_CONTROL_WRAPPER, when set, prefixes
+# the command (e.g. valgrind); it is split on spaces on purpose.
+set -eu
+dir=${GENESIS_CONTROLS:?GENESIS_CONTROLS must name a controls directory}
+[ $# -ge 1 ] || { echo 'usage: control <program> <scenario> [args...]' >&2; exit 2; }
+program=$1
+shift
+exec ${GENESIS_CONTROL_WRAPPER:-} "$dir/$program" "$@"

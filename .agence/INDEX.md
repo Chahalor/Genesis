@@ -12,6 +12,8 @@ None.
   — Choix utilisateur ; remplace les restrictions correspondantes de R-001/R-002.
 - [D-002 — Rôle des produits core, standards et lib](knowledge/decisions/D-002-products-core-standards-lib.md)
   — core interne, standards partagé, lib publique ; écarts actuels listés.
+- [D-003 — Tests par contrôles C pilotés par Probe](knowledge/decisions/D-003-tests-probe-controls.md)
+  — remplace CMocka ; Probe épinglé dans third_party/dist.
 
 ## Notes
 

@@ -1,0 +1,25 @@
+description: les callbacks sûrs ne consomment aucun argument et cohabitent avec les tags classiques
+kind: command
+run: [format, safe_callbacks]
+expect:
+  exit: 0
+  stdout:
+    json:
+      set_safe: OK
+      expanded_options: "[ready|9]"
+      no_options: "9"
+      fixed_length: 2
+      fixed: "-9"
+      color_literal: "\e[31mtail"
+      color_expanded: "\e[31mtail"
+      set_custom: OK
+      custom: "value:raw"
+      set_safe_again: OK
+      safe_again: again4
+      rm: OK
+      set_fail: OK
+      fail_null: true
+      fail_errno: EIO
+      rm_fail: OK
+      set_null_tag: EINVAL
+      set_null_callback: EINVAL

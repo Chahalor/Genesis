@@ -1,0 +1,11 @@
+description: le registre grandit jusqu'à 128 tags et les retire tous
+kind: command
+run: [format, registry_growth]
+expect:
+  exit: 0
+  stdout:
+    json:
+      set_failures: []
+      last_allocated: true
+      last: "hash:ready"
+      rm_failures: []

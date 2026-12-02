@@ -1,0 +1,17 @@
+description: mem_arena_dup copie une taille donnée ou un bloc suivi et rejette les arguments invalides
+kind: command
+run: [memory_arena, dup_and_invalid_arguments]
+expect:
+  exit: 0
+  stdout:
+    json:
+      new_ok: true
+      dup_sized: abc
+      tracked_ok: true
+      dup_tracked: abc
+      dup_untracked_null: true
+      dup_untracked_errno: EINVAL
+      alloc_zero_null: true
+      alloc_zero_errno: EINVAL
+      dup_null_source_null: true
+      dup_null_source_errno: EINVAL

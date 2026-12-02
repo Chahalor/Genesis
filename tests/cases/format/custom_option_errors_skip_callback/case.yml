@@ -1,0 +1,15 @@
+description: une erreur dans les options d'un tag échoue sans appeler son callback
+kind: command
+run: [format, custom_option_errors]
+expect:
+  exit: 0
+  stdout:
+    json:
+      set: OK
+      unknown_conversion: {"null": true, errno: EINVAL, callback_calls: 0}
+      null_string: {length: 18446744073709551615, errno: EINVAL, output: "", callback_calls: 0}
+      apply_limit: OK
+      over_limit: {"null": true, errno: EOVERFLOW, callback_calls: 0}
+      restore: OK
+      allocation_failure: {"null": true, errno: ENOMEM, callback_calls: 0}
+      rm: OK

@@ -1,0 +1,7 @@
+description: un code négatif inconnu reçoit le message générique du module
+kind: command
+run: [uuid, strerror, "-9999"]
+expect:
+  exit: 0
+  stdout:
+    json: {message: "Unknown UUID error"}

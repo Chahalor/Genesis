@@ -1,0 +1,14 @@
+description: "logs_perror_report écrit « résumé: strerror(errno) » sans modifier le résumé"
+kind: command
+run: [log, perror_summary]
+expect:
+  exit: 0
+  stdout:
+    json:
+      pipe: OK
+      perror: OK
+      summary: open
+      output_nonempty: true
+    contains:
+      - "open: "
+      - "No such file or directory"

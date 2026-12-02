@@ -1,0 +1,8 @@
+description: 256 blocs alloués puis libérés dans le désordre
+kind: command
+run: [memory, many_deletions]
+expect:
+  exit: 0
+  stdout:
+    json:
+      allocated: 256

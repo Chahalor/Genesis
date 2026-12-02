@@ -1,0 +1,10 @@
+description: mem_realloc agrandit le bloc en conservant son contenu
+kind: command
+run: [memory, realloc_preserves_data]
+expect:
+  exit: 0
+  stdout:
+    json:
+      alloc_ok: true
+      realloc_ok: true
+      content: "abc\0"

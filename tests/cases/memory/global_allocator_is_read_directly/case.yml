@@ -1,0 +1,11 @@
+description: mem_alloc et mem_free utilisent l'allocateur global courant
+kind: command
+run: [memory, global_allocator_is_read_directly]
+expect:
+  exit: 0
+  stdout:
+    json:
+      earlier_ok: true
+      alloc_ok: true
+      custom_alloc_called: true
+      calls_match_releases: true

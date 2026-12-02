@@ -1,0 +1,11 @@
+description: l'allocateur global démarre sur la libc et accepte des callbacks remplacés
+kind: command
+run: [settings, global_allocator_callbacks]
+expect:
+  exit: 0
+  stdout:
+    json:
+      defaults: {alloc_is_malloc: true, free_is_free: true, realloc_is_realloc: true}
+      alloc_ok: true
+      realloc_ok: true
+      custom_calls: 3

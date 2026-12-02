@@ -1,0 +1,7 @@
+description: genesis_uuid_cmp ordonne les octets et place NULL avant tout UUID
+kind: command
+run: [uuid, compare]
+expect:
+  exit: 0
+  stdout:
+    json: {low_allocated: true, high_allocated: true, low_low: 0, low_high: -1, high_low: 1, null_null: 0, null_low: -1}

@@ -1,0 +1,7 @@
+description: régression — new libère sa structure si l'allocation des octets échoue
+kind: command
+run: [buffer, new_second_allocation_failure]
+expect:
+  exit: 0
+  stdout:
+    json: {result_null: true, errno: ENOMEM, allocation_calls: 2, release_calls: 1}

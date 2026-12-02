@@ -1,0 +1,16 @@
+description: max_output ne s'applique qu'après apply, et une valeur SIZE_MAX est refusée
+kind: command
+run: [format, settings_contract]
+expect:
+  exit: 0
+  stdout:
+    json:
+      apply_set: true
+      before_apply: "1234567890123"
+      apply: OK
+      over_limit: 18446744073709551615
+      over_limit_errno: EOVERFLOW
+      over_limit_output: ""
+      apply_size_max: EINVAL
+      after_rejected_apply: within limit
+      restore: OK

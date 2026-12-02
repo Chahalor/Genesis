@@ -1,0 +1,11 @@
+description: randint reste dans les bornes extrêmes ou inversées et renvoie la borne d'un intervalle dégénéré
+kind: command
+run: [utilities, randint_bounds]
+expect:
+  exit: 0
+  stdout:
+    json:
+      full_range_in_bounds: true
+      reversed_range_in_bounds: true
+      min_min: -2147483648
+      max_max: 2147483647

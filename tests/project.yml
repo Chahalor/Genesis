@@ -1,0 +1,11 @@
+# Probe configuration for Genesis. Format: build/vendor/probe/README.md.
+# Each case runs: control <program> <scenario> [args...] (see control).
+binary: control
+cases: cases
+timeout: 60
+inherit_env:
+  - PATH
+  - GENESIS_CONTROLS
+  - GENESIS_CONTROL_WRAPPER
+  - ASAN_OPTIONS
+  - UBSAN_OPTIONS

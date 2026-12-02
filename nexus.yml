@@ -6,31 +6,31 @@ execution:
   jobs: 2
 tasks:
   strict:
-    description: Compile and run the CMocka contract suite with strict C flags.
-    run: [make, test-strict]
-    artifacts:
-      - name: allocator-test
-        path: build/tests/core/allocator
-        required: true
+    description: Compile the reviewed modules as strict ISO C11 (-pedantic).
+    run: [make, -C, tests, test-strict]
+  cases:
+    description: Run the Probe cases against the plain control programs.
+    depends_on: [strict]
+    run: [make, -C, tests, test-cases]
+  bucket:
+    description: Run the memory cases with the bucket memory manager.
+    depends_on: [strict]
+    run: [make, -C, tests, test-bucket]
   sanitize:
-    description: Run the CMocka suite with AddressSanitizer and UBSan.
+    description: Run the Probe cases with AddressSanitizer and UBSan.
     depends_on: [strict]
-    run: [make, test-sanitize]
-    artifacts:
-      - name: allocator-sanitized-test
-        path: build/tests/core/allocator.san
-        required: true
+    run: [make, -C, tests, test-sanitize]
   valgrind:
-    description: Run the CMocka suite under Valgrind Memcheck.
-    depends_on: [strict]
-    run: [make, test-valgrind]
+    description: Run the Probe cases under Valgrind Memcheck.
+    depends_on: [cases]
+    run: [make, -C, tests, test-valgrind]
   cppcheck:
     description: Analyze the Genesis sources with Cppcheck.
-    run: [make, test-cppcheck]
+    run: [make, -C, tests, test-cppcheck]
 pipelines:
   quick:
-    description: Strict CMocka contract suite only.
-    targets: [strict]
+    description: Strict compilation and Probe cases only.
+    targets: [cases]
   ci:
-    description: CMocka, sanitizers, Valgrind and Cppcheck.
-    targets: [sanitize, valgrind, cppcheck]
+    description: Probe cases (plain, bucket, sanitizers, Valgrind) and Cppcheck.
+    targets: [cases, bucket, sanitize, valgrind, cppcheck]

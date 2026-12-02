@@ -195,9 +195,9 @@ implementation. Complete these steps in order:
 2. Document each function's contract: valid and invalid inputs, return value
    and error codes, output and state changes, ownership and lifetime, defaults,
    and boundary behavior where applicable.
-3. Write CMocka tests from those contracts. Include normal, invalid and
-   boundary cases before implementing the function.
-4. Connect the module's tests to the Make targets. The public headers,
+3. Write the control scenarios and Probe cases from those contracts. Include
+   normal, invalid and boundary cases before implementing the function.
+4. Add the module's control program under `tests/controls/`. The public headers,
    contracts, test suite and build skeleton form the module's initial template.
 5. Only then implement the module and make the contract tests pass.
 
@@ -206,12 +206,14 @@ fix first adds a test that reproduces the bug, then changes the implementation.
 The regression test remains in the suite. Existing modules can adopt this
 sequence as their public APIs are reviewed.
 
-Public module APIs are tested with CMocka. Each public contract needs a test
+Public module APIs are tested with Probe cases driving control programs. Each
+public contract needs a case
 for return values, error codes, defaults, boundary behavior and ownership when
 applicable. Every corrected behavior bug gets a regression test that fails
 before the fix and remains in the suite.
 
-`make test` runs strict compilation, AddressSanitizer and
-UndefinedBehaviorSanitizer, Valgrind Memcheck and Cppcheck. Each check also has
+`make test` runs strict compilation, the Probe cases (also under the bucket
+memory manager, AddressSanitizer, UndefinedBehaviorSanitizer and Valgrind
+Memcheck) and Cppcheck. Each check also has
 an individual Make target. See [testing.md](testing.md) for the current suite
 and commands.

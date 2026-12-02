@@ -1,0 +1,11 @@
+description: les messages d'erreur du format couvrent succès, tag inconnu, errno et code inconnu
+kind: command
+run: [format, strerror]
+expect:
+  exit: 0
+  stdout:
+    json:
+      success: Success
+      unknown_tag: Unknown custom tag
+      einval_set: true
+      unknown_negative: Unknown format error

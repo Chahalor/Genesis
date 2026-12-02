@@ -1,0 +1,7 @@
+description: 10000 UUID v7 générés avec getrandom sont tous distincts
+kind: command
+run: [uuid, no_collisions]
+expect:
+  exit: 0
+  stdout:
+    json: {apply: OK, requested: 10000, generated: 10000, duplicates: 0, restore: OK}

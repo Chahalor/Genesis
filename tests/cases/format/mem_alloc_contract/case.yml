@@ -1,0 +1,13 @@
+description: mem_alloc rejette 0 (EINVAL) et SIZE_MAX (EOVERFLOW) et alloue un petit bloc utilisable
+kind: command
+run: [format, mem_alloc_contract]
+expect:
+  exit: 0
+  stdout:
+    json:
+      zero_null: true
+      zero_errno: EINVAL
+      huge_null: true
+      huge_errno: EOVERFLOW
+      small_allocated: true
+      small_content: "yes"

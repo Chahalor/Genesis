@@ -1,0 +1,11 @@
+description: un mem_realloc en dépassement échoue en EOVERFLOW sans toucher l'ancien bloc
+kind: command
+run: [memory, realloc_failure_keeps_old_block]
+expect:
+  exit: 0
+  stdout:
+    json:
+      alloc_ok: true
+      realloc_null: true
+      realloc_errno: EOVERFLOW
+      content: "abc\0"

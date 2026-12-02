@@ -1,0 +1,16 @@
+description: mem_dup copie un bloc suivi et rejette tailles invalides et pointeurs inconnus
+kind: command
+run: [memory, dup_and_boundaries]
+expect:
+  exit: 0
+  stdout:
+    json:
+      dup_ok: true
+      dup_tracked_ok: true
+      dup_tracked_content: ab
+      dup_too_long_null: true
+      dup_too_long_errno: EINVAL
+      dup_zero_null: true
+      dup_zero_errno: EINVAL
+      dup_foreign_null: true
+      dup_foreign_errno: EINVAL

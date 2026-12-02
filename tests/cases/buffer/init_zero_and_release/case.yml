@@ -1,0 +1,15 @@
+description: une capacité nulle n'alloue rien, append alloue, deinit et new(0) laissent bytes à NULL
+kind: command
+run: [buffer, init_zero_and_release]
+expect:
+  exit: 0
+  stdout:
+    json:
+      init_null: EINVAL
+      init_zero: OK
+      after_init: {bytes_null: true, length: 0, capacity: 0}
+      append: OK
+      after_append: {length: 2, content: ab}
+      after_deinit: {bytes_null: true, length: 0, capacity: 0}
+      new_zero_allocated: true
+      new_zero_bytes_null: true
