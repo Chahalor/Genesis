@@ -49,7 +49,7 @@ static inline int	_check_options(
 		_this = _this->next
 	)
 	{
-		char	*_name1 = _this->long_name;
+		const char	*_name1 = _this->long_name;
 
 		if (unlikely(!_name1 && !_this->short_name))
 		{
@@ -64,13 +64,13 @@ static inline int	_check_options(
 			_opt = _opt->next
 		)
 		{
-			char	*_name2 = _opt->long_name;
+			const char	*_name2 = _opt->long_name;
 
 			if (unlikely(_opt == _this))
 				continue ;
-			else if (_name2 && !strncmp(_name2, "--", 2))
+			if (_name2 && !strncmp(_name2, "--", 2))
 				_name2 = _name2 + 2;
-			else if (unlikely(((_name1 && _name2 && !strcmp(_name2, _name1)) ||
+			if (unlikely(((_name1 && _name2 && !strcmp(_name2, _name1)) ||
 				(_opt->short_name == _this->short_name && _opt->short_name != '\0'))
 			))
 				result = args_error_duplicate;
@@ -134,7 +134,9 @@ static int __attribute__((unused))	_check_parser(
 				if (_psr != _this && (!_psr->name || !strcmp(_this->name, _psr->name)))
 					result = args_error_duplicate;
 			}
-			result = _check_options(_this->options);
+			result = !result ?
+						_check_options(_this->options) :
+						result;
 			result = !result ?
 						_check_params(_this->params) :
 						result;
@@ -153,10 +155,9 @@ static inline int	_check_output_params(
 )
 {
 	const _t_args_output_param	*_param = _out;
-	int							result = error_none;
 
 	for (const _t_args_param	*_this = _params;
-		_this && !result;
+		_this;
 		_this = _this->next
 	)
 	{
@@ -176,7 +177,7 @@ static inline int	_check_output_params(
 	if (_param)
 		return (args_error_extra_param);
 
-	return (result);
+	return (error_none);
 }
 
 static inline const _t_args_option	*_find_option(
@@ -213,7 +214,10 @@ static inline int	_check_output_options(
 	)
 	{
 		if (_this->error)
+		{
 			result = _this->error;
+			continue ;
+		}
 
 		const _t_args_option	*_opt = _find_option(_options, _this);
 
@@ -299,9 +303,9 @@ bool	_args_output_has_option(
 	const char *const _name
 )
 {
-	char	*_lname = NULL;
-	char	_key = 0;
-	bool	result = false;
+	const char	*_lname = NULL;
+	char		_key = 0;
+	bool		result = false;
 
 	if (unlikely(!_output || !_output->root))
 		return (false);
@@ -309,12 +313,12 @@ bool	_args_output_has_option(
 	if (_name[0] == '-')
 	{
 		if (_name[1] == '-')
-			_lname = (char *)(_name + 2);
+			_lname = _name + 2;
 		else
 			_key = _name[1];
 	}
 	else if (strlen(_name) > 1)
-		_lname = (char *)_name;
+		_lname = _name;
 	else
 		_key = _name[0];
 
@@ -338,9 +342,9 @@ bool _args_output_parser_has_option(
 	const char *const _name
 )
 {
-	char	*_lname = NULL;
-	char	_key = 0;
-	bool	result = false;
+	const char	*_lname = NULL;
+	char		_key = 0;
+	bool		result = false;
 
 	if (unlikely(!_output || !_output->options))
 		return (false);
@@ -348,12 +352,12 @@ bool _args_output_parser_has_option(
 	if (_name[0] == '-')
 	{
 		if (_name[1] == '-')
-			_lname = (char *)(_name + 2);
+			_lname = _name + 2;
 		else
 			_key = _name[1];
 	}
 	else if (strlen(_name) > 1)
-		_lname = (char *)_name;
+		_lname = _name;
 	else
 		_key = _name[0];
 

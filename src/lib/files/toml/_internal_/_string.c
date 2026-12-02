@@ -85,7 +85,7 @@ int	_toml_str_append_char(
 int	_toml_set_string(
 	TOML *const toml,
 	const char *const field,
-	char *var,
+	const char *var,
 	va_list *const args
 )
 {

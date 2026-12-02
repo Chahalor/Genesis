@@ -164,18 +164,18 @@ t_args_output_option	*_get_options(
 	const char *const name
 )
 {
-	char	*_lname = NULL;
-	char	_key = 0;
+	const char	*_lname = NULL;
+	char		_key = 0;
 
 	if (name[0] == '-')
 	{
 		if (name[1] == '-')
-			_lname = (char *)(name + 2);
+			_lname = name + 2;
 		else
 			_key = name[1];
 	}
 	else if (strlen(name) > 1)
-		_lname = (char *)name;
+		_lname = name;
 	else
 		_key = name[0];
 
@@ -199,7 +199,7 @@ t_args_output_option	*_get_options(
 #pragma region Public
 
 void	*_args_get_param(
-	t_args_output *const _output,
+	const t_args_output *const _output,
 	const char *const _name,
 	size_t *const _count
 )
@@ -208,7 +208,7 @@ void	*_args_get_param(
 }
 
 void	*_args_output_parser_get_param(
-	t_args_output_parser *const _output,
+	const t_args_output_parser *const _output,
 	const char *const _name,
 	size_t *const _count
 )
@@ -217,7 +217,7 @@ void	*_args_output_parser_get_param(
 }
 
 void	*_args_output_option_get_param(
-	t_args_output_option *const option,
+	const t_args_output_option *const option,
 	const char *const name,
 	size_t *const count
 )
@@ -226,7 +226,7 @@ void	*_args_output_option_get_param(
 }
 
 t_args_output_option	*_args_get_option(
-	t_args_output *const _output,
+	const t_args_output *const _output,
 	const char *const _name
 )
 {
@@ -234,7 +234,7 @@ t_args_output_option	*_args_get_option(
 }
 
 t_args_output_option	*_args_output_parser_get_option(
-	t_args_output_parser *const _output,
+	const t_args_output_parser *const _output,
 	const char *const _name
 )
 {

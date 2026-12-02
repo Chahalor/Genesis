@@ -332,7 +332,7 @@ t_args_param	*_args_option_add_param(
  * @retval	if `*_cout` > 1, return a `char **`
  */
 void	*_args_get_param(
-	t_args_output *const _output,
+	const t_args_output *const _output,
 	const char *const _name,
 	size_t *const _count
 );
@@ -350,14 +350,14 @@ void	*_args_get_param(
  * @retval	if `*_cout` > 1, return a `char **`
  */
 void	*_args_output_parser_get_param(
-	t_args_output_parser *const _output,
+	const t_args_output_parser *const _output,
 	const char *const _name,
 	size_t *const _count
 );
 
 /** */
 void	*_args_output_option_get_param(
-	t_args_output_option *const option,
+	const t_args_output_option *const option,
 	const char *const name,
 	size_t *const count
 );
@@ -373,7 +373,7 @@ void	*_args_output_option_get_param(
  * @return	The requested option or `NULL` if not found
  */
 t_args_output_option	*_args_get_option(
-	t_args_output *const _output,
+	const t_args_output *const _output,
 	const char *const _name
 );
 
@@ -386,7 +386,7 @@ t_args_output_option	*_args_get_option(
  * @return	The requested option or `NULL` if not found
  */
 t_args_output_option	*_args_output_parser_get_option(
-	t_args_output_parser *const _output,
+	const t_args_output_parser *const _output,
 	const char *const _name
 );
 
@@ -612,7 +612,7 @@ const char	*_args_error_str(
 #pragma region Debug
 
 void	_dump_parser(
-	t_args_parser	*const	parser
+	const t_args_parser	*const	parser
 );
 
 #endif	// GENESIS_INTERFACE_ARGS_INTERNAL_ARGS_H

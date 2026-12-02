@@ -32,6 +32,7 @@ void	*mem_alloc(
 }
 
 void	*mem_realloc(
+	// cppcheck-suppress constParameterPointer ; released/resized through mem_manager_ (not read-only)
 	void			*_ptr,
 	const size_t	_size
 )
@@ -56,6 +57,7 @@ void	*mem_dup(
 }
 
 void	mem_free(
+	// cppcheck-suppress constParameterPointer ; released through mem_manager_ (not read-only)
 	void *const restrict _ptr
 )
 {
@@ -69,6 +71,7 @@ void	mem_free_all(void)
 }
 
 void	mem_manager_rm(
+	// cppcheck-suppress constParameterPointer ; removed from mem_manager_ ownership (not read-only)
 	void	*const	ptr
 )
 {

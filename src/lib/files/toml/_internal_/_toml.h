@@ -124,7 +124,7 @@ int		_toml_set_number_va_args(
 int		_toml_set_container_va(
 			TOML *const toml,
 			const char *const field,
-			TOML *const var,
+			const TOML *const var,
 			const int type,
 			va_list *const args
 			);
@@ -140,7 +140,7 @@ int		_toml_set_wild(
 int		_toml_set_string(
 			TOML *const toml,
 			const char *const field,
-			char *var,
+			const char *var,
 			va_list *const args
 			);
 

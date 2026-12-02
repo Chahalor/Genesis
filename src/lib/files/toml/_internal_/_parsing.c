@@ -211,7 +211,6 @@ static char	*_toml_dup_unquoted(
 		return (setting->dup(value, strlen(value) + 1));
 
 	i = 1;
-	errnum = error_none;
 	while (value[i] && value[i] != quote)
 	{
 		if (quote == '"' && value[i] == '\\' && value[i + 1])
@@ -395,6 +394,7 @@ static int	_toml_parse_array_item(
 static int	_toml_set_parsed_array(
 	TOML **const toml,
 	const char *const path,
+	// cppcheck-suppress constParameterPointer ; mutated in place through strchr/strrchr results (not read-only)
 	char *value,
 	const char *const line,
 	const char *const file,
@@ -501,8 +501,8 @@ static int	_toml_collect_array_value(
 	int *const			line_nb
 )
 {
-	char	*trimmed;
-	int		errnum;
+	const char	*trimmed;
+	int			errnum;
 
 	while (*next && !_toml_array_is_closed(out->content))
 	{

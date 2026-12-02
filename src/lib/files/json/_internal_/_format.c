@@ -101,7 +101,7 @@ int	_json_fill_format(
 			}
 			case 's':
 			{
-				char	*_s = va_arg(*_args, char *);
+				const char	*_s = va_arg(*_args, char *);
 
 				_errnum = _json_add_value(_result, _s, _json_format_type_str);
 				break;

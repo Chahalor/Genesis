@@ -60,7 +60,7 @@ static char *_getline(
 			return NULL;
 		_end_pos = ftell(_file);
 		_after = _end_pos;
-		if (_end_pos == _start && _after == _start)
+		if (_end_pos == _start)
 			return NULL;
 	}
 
@@ -103,7 +103,7 @@ static char	*_skip_spaces(char *str)
 	return (str);
 }
 
-static void	_trim_end(char *start, char *end)
+static void	_trim_end(const char *start, char *end)
 {
 	while (
 		end > start

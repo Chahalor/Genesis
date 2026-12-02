@@ -236,7 +236,7 @@ rb_node	*rb_search(
 
 // --- minimum ---
 static rb_node	*rb_minimum(
-	rb_tree *T,
+	const rb_tree *T,
 	rb_node *x
 )
 {

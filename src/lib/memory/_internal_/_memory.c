@@ -500,7 +500,7 @@ void	*mem_dup__(
 	const ssize_t			size
 )
 {
-	rb_node			*_target = NULL;
+	const rb_node	*_target = NULL;
 	rb_node			*_new = NULL;
 	size_t			_copy_size;
 

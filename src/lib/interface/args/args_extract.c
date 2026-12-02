@@ -22,7 +22,7 @@
 /* ----| Public     |----- */
 
 char	args_has_param(
-	t_args_output *const _parser,
+	const t_args_output *const _parser,
 	const char *const _name
 )
 {
@@ -33,7 +33,7 @@ char	args_has_param(
 }
 
 char	args_has_option(
-	t_args_output *const _parser,
+	const t_args_output *const _parser,
 	const char *const _name
 )
 {
@@ -44,7 +44,7 @@ char	args_has_option(
 }
 
 char	args_has_sub(
-	t_args_output *const _parser,
+	const t_args_output *const _parser,
 	const char *const _name
 )
 {
@@ -55,7 +55,7 @@ char	args_has_sub(
 }
 
 char	args_option_has_param(
-	t_args_output_option *const _option,
+	const t_args_output_option *const _option,
 	const char *const _name
 )
 {
@@ -66,7 +66,7 @@ char	args_option_has_param(
 }
 
 void	*args_parser_get_param(
-	t_args_output *const output,
+	const t_args_output *const output,
 	const char *const name,
 	size_t *const n
 )
@@ -78,7 +78,7 @@ void	*args_parser_get_param(
 }
 
 void	*args_output_parser_get_param(
-	t_args_output_parser *const parser,
+	const t_args_output_parser *const parser,
 	const char *const name,
 	size_t *const n
 )
@@ -90,7 +90,7 @@ void	*args_output_parser_get_param(
 }
 
 void	*args_output_option_get_param(
-	t_args_output_option *const option,
+	const t_args_output_option *const option,
 	const char *const name,
 	size_t *const n
 )
@@ -102,7 +102,7 @@ void	*args_output_option_get_param(
 }
 
 t_args_output_option	*args_parser_get_option(
-	t_args_output *const _output,
+	const t_args_output *const _output,
 	const char *const _name
 )
 {
@@ -113,7 +113,7 @@ t_args_output_option	*args_parser_get_option(
 }
 
 t_args_output_option	*	args_output_parser_get_option(
-	t_args_output_parser *const _output,
+	const t_args_output_parser *const _output,
 	const char *const _name
 )
 {

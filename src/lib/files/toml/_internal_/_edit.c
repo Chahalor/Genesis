@@ -65,6 +65,7 @@ static char	*_toml_format_field(
 
 static int	_toml_detach_child(
 	TOML *const parent,
+	// cppcheck-suppress constParameterPointer ; detached and possibly freed (should_free), not read-only
 	TOML *const target,
 	const int should_free
 )
@@ -330,7 +331,7 @@ cleanup:
 int	_toml_set_container_va(
 	TOML *const			toml,
 	const char *const	field,
-	TOML *const			var,
+	const TOML *const	var,
 	const int			type,
 	va_list *const		args
 )
@@ -404,8 +405,8 @@ cleanup:
 }
 
 static int	_toml_append_clone_child(
-	TOML *const	array,
-	TOML *const	src,
+	TOML *const		array,
+	const TOML *const	src,
 	const int	type
 )
 {

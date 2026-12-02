@@ -235,7 +235,7 @@ int	json_set_array(
 int	json_set_wild(
 	JSON *const json,
 	const char *const field,
-	void *var,
+	const void *var,
 	int type, ...
 )
 {

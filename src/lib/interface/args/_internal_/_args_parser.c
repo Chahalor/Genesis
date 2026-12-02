@@ -394,7 +394,7 @@ static inline int	_args_parse_loop_parser(
 		*opt_param = (*opt)->params;
 		if (*opt_param)
 		{
-			char	*pos = strchr(current, '=');
+			const char	*pos = strchr(current, '=');
 
 			if (pos && pos[1] != '\0' && !((*opt_param)->specs & args_param_specs_nargs))
 			{

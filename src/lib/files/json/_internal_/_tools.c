@@ -139,7 +139,7 @@ char	**_json_tool_split(
 	char	*_str_zone;
 	size_t	_i = 0;
 	size_t	_part = 0;
-	size_t	_start = 0;
+	size_t	_start;
 	size_t	_zone_offset;
 	size_t	_part_len;
 

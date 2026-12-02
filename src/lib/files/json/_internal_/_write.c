@@ -32,7 +32,7 @@ static int _json_string_add(
 {
 	int		_add_len = 0;
 	char	*_new = NULL;
-	int		_new_size = 0;
+	int		_new_size;
 
 	if ((!_str))
 	{
