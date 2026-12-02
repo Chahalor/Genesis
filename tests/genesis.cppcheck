@@ -30,6 +30,11 @@
 		<path name="../src/lib/interface/log/controls/"/>
 		<path name="../src/lib/processor/controls/"/>
 	</exclude>
+	<libraries>
+		<!-- Genesis is built as gnu11 and uses GCC builtins
+		     (__builtin_expect in likely/unlikely) -->
+		<library>gnu</library>
+	</libraries>
 	<suppressions>
 		<!-- Cppcheck 2.13 false positive on the error message table bounds -->
 		<suppression>unsignedLessThanZero</suppression>

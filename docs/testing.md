@@ -122,10 +122,13 @@ LeakSanitizer cannot run under process tracing, use
 
 Cppcheck is configured by the project file `tests/genesis.cppcheck`: analyzed
 paths (`src/standards`, `src/core`, `src/lib`), include directories, excluded
-demo programs (`controls/` under `src/`) and suppressions. Cppcheck project
+demo programs (`controls/` under `src/`), the `gnu` library (Genesis uses GCC
+builtins such as `__builtin_expect` in `likely`/`unlikely`; without it
+Cppcheck misreads those conditions) and suppressions. Cppcheck project
 files cannot hold the enabled checks, the exit code or inline suppressions, so
 `test-cppcheck` passes only `--enable`, `--error-exitcode=1` and
-`--inline-suppr`. Analysis results are cached under `build/tests/cppcheck`.
+`--inline-suppr`. Analysis results are cached under `build/tests/cppcheck`; the cache is reset
+whenever `tests/genesis.cppcheck` changes.
 
 Cppcheck 2.13 incorrectly reports `unsignedLessThanZero` on the bounds checks
 for the error message tables, so that diagnostic is suppressed in the project.

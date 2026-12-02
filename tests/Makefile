@@ -163,8 +163,15 @@ test-strict:
 
 ## Cppcheck on standards, core and lib (project: genesis.cppcheck).
 ## Project files cannot hold the checks, exit code or inline suppressions.
-test-cppcheck:
+test-cppcheck: $(TB)/cppcheck/.project
+
+# The analysis cache does not notice project changes: reset it on each edit.
+$(TB)/cppcheck/.project: genesis.cppcheck
+	@rm -rf $(TB)/cppcheck
 	@mkdir -p $(TB)/cppcheck
+	@touch $@
+
+test-cppcheck:
 	$(CPPCHECK) --project=genesis.cppcheck -q \
 		--enable=warning,style,performance,portability \
 		--error-exitcode=1 --inline-suppr
