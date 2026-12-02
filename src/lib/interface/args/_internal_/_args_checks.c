@@ -56,7 +56,7 @@ static inline int	_check_options(
 			result = args_error_ambiguous_option;
 			break ;
 		}
-		else if (!strncmp(_name1, "--", 2))
+		else if (_name1 && !strncmp(_name1, "--", 2))
 			_name1 = _name1 + 2;
 
 		for (_t_args_option *_opt = options;
@@ -68,9 +68,9 @@ static inline int	_check_options(
 
 			if (unlikely(_opt == _this))
 				continue ;
-			else if (!strncmp(_name2, "--", 2))
+			else if (_name2 && !strncmp(_name2, "--", 2))
 				_name2 = _name2 + 2;
-			else if (unlikely(((_name2 && !strcmp(_name2, _name1)) ||
+			else if (unlikely(((_name1 && _name2 && !strcmp(_name2, _name1)) ||
 				(_opt->short_name == _this->short_name && _opt->short_name != '\0'))
 			))
 				result = args_error_duplicate;

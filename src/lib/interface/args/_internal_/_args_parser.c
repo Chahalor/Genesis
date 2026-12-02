@@ -67,15 +67,19 @@ static _t_args_option	*_get_opt_of(
 	const char *const restrict _s
 )
 {
-	const bool		_is_long = _s && _args_is_long_opt(_s);
+	bool			_is_long;
 	_t_args_option	*result = NULL;
 
+	if (unlikely(!_s))
+		return (NULL);
+
+	_is_long = _args_is_long_opt(_s);
 	for (_t_args_option	*_this = _context->options;
 		_this != NULL && !result;
 		_this = _this->next
 	)
 	{
-		if (_s && _this->long_name && _is_long && !_cmp(_this->long_name, _s + 2))
+		if (_this->long_name && _is_long && !_cmp(_this->long_name, _s + 2))
 			result = _this;
 		else if (_s[1] == _this->short_name)
 			result = _this;
@@ -469,7 +473,10 @@ static inline int	_args_parse_loop_option(
 	_t_args_output_param	*out_param = NULL;
 	int						result = error_none;
 
-	if (unlikely(!opt_param || !out_opt || !*opt_param || !*out_opt))
+	if (unlikely(!opt_param || !out_opt))
+		return (error_invalid_arg);
+
+	if (unlikely(!*opt_param || !*out_opt))
 	{
 		*context_type = args_context_parser;
 		*opt = NULL;

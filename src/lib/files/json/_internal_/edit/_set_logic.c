@@ -38,7 +38,7 @@ int	_json_add_child(
 	else
 	{
 		_current = (*_target)->child;
-		while (_current && _current->next)
+		while (_current->next)
 			_current = _current->next;
 		_current->next = _child;
 	}
@@ -64,7 +64,7 @@ int	_json_add_next(
 	else
 	{
 		_current = (*_target)->next;
-		while (_current && _current->next)
+		while (_current->next)
 			_current = _current->next;
 		_current->next = _next;
 	}
