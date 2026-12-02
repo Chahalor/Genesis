@@ -22,14 +22,6 @@
 		<dir name="../src/core"/>
 		<dir name="../src/lib"/>
 	</paths>
-	<exclude>
-		<!-- manual demo programs, not part of the library -->
-		<path name="../src/lib/files/json/controls/"/>
-		<path name="../src/lib/files/toml/controls/"/>
-		<path name="../src/lib/interface/dotenv/controls/"/>
-		<path name="../src/lib/interface/log/controls/"/>
-		<path name="../src/lib/processor/controls/"/>
-	</exclude>
 	<libraries>
 		<!-- Genesis is built as gnu11 and uses GCC builtins
 		     (__builtin_expect in likely/unlikely) -->

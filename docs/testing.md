@@ -121,8 +121,8 @@ LeakSanitizer cannot run under process tracing, use
 `CPPCHECK`, `VALGRIND` and `PYTHON` can name custom executables.
 
 Cppcheck is configured by the project file `tests/genesis.cppcheck`: analyzed
-paths (`src/standards`, `src/core`, `src/lib`), include directories, excluded
-demo programs (`controls/` under `src/`), the `gnu` library (Genesis uses GCC
+paths (`src/standards`, `src/core`, `src/lib`), include directories, the
+`gnu` library (Genesis uses GCC
 builtins such as `__builtin_expect` in `likely`/`unlikely`; without it
 Cppcheck misreads those conditions) and suppressions. Cppcheck project
 files cannot hold the enabled checks, the exit code or inline suppressions, so
