@@ -25,7 +25,7 @@ tasks:
     depends_on: [cases]
     run: [make, -C, tests, test-valgrind]
   cppcheck:
-    description: Analyze the Genesis sources with Cppcheck.
+    description: Analyze standards, core and lib with Cppcheck (tests/genesis.cppcheck).
     run: [make, -C, tests, test-cppcheck]
 pipelines:
   quick:

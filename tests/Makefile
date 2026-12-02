@@ -161,13 +161,13 @@ test-strict:
 		-D_POSIX_C_SOURCE=200809L -fsyntax-only -I../src -I../src/core \
 		-I../src/lib -I../src/lib/interface -I../src/standards $(STRICT_SOURCES)
 
-## Cppcheck on core and the reviewed lib modules.
+## Cppcheck on standards, core and lib (project: genesis.cppcheck).
+## Project files cannot hold the checks, exit code or inline suppressions.
 test-cppcheck:
-	$(CPPCHECK) --enable=warning,style,performance,portability \
-		--error-exitcode=1 --inline-suppr \
-		--suppress=unsignedLessThanZero -I../src/core -I../src -I../src/standards \
-		../src/core ../src/lib/error ../src/lib/interface/format ../src/lib/memory \
-		../src/lib/types/uuid
+	@mkdir -p $(TB)/cppcheck
+	$(CPPCHECK) --project=genesis.cppcheck -q \
+		--enable=warning,style,performance,portability \
+		--error-exitcode=1 --inline-suppr
 
 norm: test-cppcheck
 

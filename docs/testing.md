@@ -94,7 +94,7 @@ make test
 | `test-bucket` | Run the `memory/` and `memory_arena/` cases against controls built with the bucket memory manager (`MEM_MANAGER_TYPE=0`). |
 | `test-sanitize` | Run every case under AddressSanitizer and UndefinedBehaviorSanitizer, plus the bucket memory cases. |
 | `test-valgrind` | Run every case under Valgrind Memcheck; an error or a leak exits 99 and fails the case. |
-| `test-cppcheck` | Analyze core, error, format, memory and UUID sources with Cppcheck warnings, style, performance and portability checks. |
+| `test-cppcheck` | Analyze all of standards, core and lib with Cppcheck warnings, style, performance and portability checks (project `tests/genesis.cppcheck`). |
 
 Select cases with Probe selectors through `CASES`: by number, range, name or
 domain.
@@ -120,6 +120,13 @@ LeakSanitizer cannot run under process tracing, use
 `ASAN_OPTIONS=detect_leaks=0:halt_on_error=1`; Memcheck still checks leaks.
 `CPPCHECK`, `VALGRIND` and `PYTHON` can name custom executables.
 
+Cppcheck is configured by the project file `tests/genesis.cppcheck`: analyzed
+paths (`src/standards`, `src/core`, `src/lib`), include directories, excluded
+demo programs (`controls/` under `src/`) and suppressions. Cppcheck project
+files cannot hold the enabled checks, the exit code or inline suppressions, so
+`test-cppcheck` passes only `--enable`, `--error-exitcode=1` and
+`--inline-suppr`. Analysis results are cached under `build/tests/cppcheck`.
+
 Cppcheck 2.13 incorrectly reports `unsignedLessThanZero` on the bounds checks
-for the error message tables, so that diagnostic is suppressed. Other enabled
-diagnostics fail the target.
+for the error message tables, so that diagnostic is suppressed in the project.
+Other enabled diagnostics fail the target.

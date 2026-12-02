@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	Cppcheck project for Genesis (make -C tests test-cppcheck).
+	Paths are relative to this file. Analyzes every product: standards,
+	core and lib. Cppcheck project files cannot hold the enabled checks,
+	the exit code or inline suppressions: those stay in tests/Makefile
+	(--enable, --error-exitcode, --inline-suppr).
+-->
+<project version="1">
+	<root name="."/>
+	<builddir>../build/tests/cppcheck</builddir>
+	<includedir>
+		<dir name="../src/"/>
+		<dir name="../src/standards/"/>
+		<dir name="../src/core/"/>
+		<dir name="../src/lib/"/>
+		<dir name="../src/lib/files/"/>
+		<dir name="../src/lib/interface/"/>
+	</includedir>
+	<paths>
+		<dir name="../src/standards"/>
+		<dir name="../src/core"/>
+		<dir name="../src/lib"/>
+	</paths>
+	<exclude>
+		<!-- manual demo programs, not part of the library -->
+		<path name="../src/lib/files/json/controls/"/>
+		<path name="../src/lib/files/toml/controls/"/>
+		<path name="../src/lib/interface/dotenv/controls/"/>
+		<path name="../src/lib/interface/log/controls/"/>
+		<path name="../src/lib/processor/controls/"/>
+	</exclude>
+	<suppressions>
+		<!-- Cppcheck 2.13 false positive on the error message table bounds -->
+		<suppression>unsignedLessThanZero</suppression>
+	</suppressions>
+</project>
