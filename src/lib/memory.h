@@ -23,8 +23,8 @@
 #include <sys/types.h>
 
 /* -----| Globals   |----- */
-# include "standards/lib_config.h"
-# include "standards/lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 # include "memory/types.h"

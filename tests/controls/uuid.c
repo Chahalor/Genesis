@@ -18,11 +18,11 @@
 #include "support/control.h"
 
 	/* External */
-#include "types/uuid.h"
-#include "types/uuid/setting.h"
-#include "memory.h"
-#include "core/setting/setting.h"
-#include "lib/error.h"
+#include "genesis/types/uuid.h"
+#include "genesis/types/uuid/setting.h"
+#include "genesis/memory.h"
+#include "genesis/core/setting/setting.h"
+#include "genesis/error.h"
 
 /* ----| Internals  |----- */
 

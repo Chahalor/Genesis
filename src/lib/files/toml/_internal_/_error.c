@@ -12,28 +12,12 @@
 #include "_toml.h"
 
 	/* External */
-#include "formating.h"
+#include "genesis/standards/formating.h"
 
 /* ----| Prototypes |----- */
 	//...
 
 /* ----| Internals  |----- */
-
-int	_create_error_str(
-	t_toml_str *const			dest,
-	const char *const restrict	format,
-	...
-)
-{
-	va_list	args;
-	int		result = error_none;
-
-	va_start(args, format);
-	result = _toml_fill_format(format, dest, &args);
-
-	va_end(args);
-	return (result);
-}
 
 static inline int	_dump_tty(
 	FILE *const					file,
@@ -42,30 +26,30 @@ static inline int	_dump_tty(
 {
 	int	r = 0;
 
-	if (unlikely(!error->errnum))
-		return (fprintf(file, GREEN "Error: " RESET " Success\n"));
+	if (GENESIS_UNLIKELY(!error->errnum))
+		return (fprintf(file, GENESIS_GREEN "Error: " GENESIS_RESET " Success\n"));
 
 	if (error->errnum < 0)
 	{
 		if (error->str_line)
 		{
-			fprintf(file, GREEN "┌┤" RED "Error:" RESET " %s (%s:%d:%d)\n",
+			fprintf(file, GENESIS_GREEN "┌┤" GENESIS_RED "Error:" GENESIS_RESET " %s (%s:%d:%d)\n",
 				strerror(-error->errnum), error->file ? error->file : "",
 				error->line, error->col);
 
 
-			fprintf(file, GREEN "│" RESET " %s", error->str_line);
+			fprintf(file, GENESIS_GREEN "│" GENESIS_RESET " %s", error->str_line);
 			if (error->str_line[strlen(error->str_line) - 1] != '\n')
 				fprintf(file, "\n");
-			fprintf(file, GREEN "│%*s%s\n", error->col, "", "─┬─");
+			fprintf(file, GENESIS_GREEN "│%*s%s\n", error->col, "", "─┬─");
 			fprintf(file, "└");
 
 			for (int i = 1; i < error->col; i++)
 				fputs("─", file);
-			fprintf(file, "──┘\n" RESET);
+			fprintf(file, "──┘\n" GENESIS_RESET);
 		}
 		else
-			fprintf(file, RED "Error:" RESET " %s (%s:%d:%d)\n",
+			fprintf(file, GENESIS_RED "Error:" GENESIS_RESET " %s (%s:%d:%d)\n",
 				strerror(-error->errnum), error->file ? error->file : "",
 				error->line, error->col);
 	}
@@ -73,23 +57,23 @@ static inline int	_dump_tty(
 	{
 		if (error->str_line)
 		{
-			fprintf(file, GREEN "┌┤" RED "Error:" RESET " %s (%s:%d:%d)\n",
+			fprintf(file, GENESIS_GREEN "┌┤" GENESIS_RED "Error:" GENESIS_RESET " %s (%s:%d:%d)\n",
 				_toml_error_str(error->errnum), error->file ? error->file : "",
 				error->line, error->col);
 
 
-			fprintf(file, GREEN "│" RESET " %s", error->str_line);
+			fprintf(file, GENESIS_GREEN "│" GENESIS_RESET " %s", error->str_line);
 			if (error->str_line[strlen(error->str_line) - 1] != '\n')
 				fprintf(file, "\n");
-			fprintf(file, GREEN "│%*s%s\n", error->col, "", "─┬─");
+			fprintf(file, GENESIS_GREEN "│%*s%s\n", error->col, "", "─┬─");
 			fprintf(file, "└");
 
 			for (int i = 1; i < error->col; i++)
 				fputs("─", file);
-			fprintf(file, "──┘\n" RESET);
+			fprintf(file, "──┘\n" GENESIS_RESET);
 		}
 		else
-			fprintf(file, RED "Error:" RESET " %s (%s:%d:%d)\n",
+			fprintf(file, GENESIS_RED "Error:" GENESIS_RESET " %s (%s:%d:%d)\n",
 				_toml_error_str(error->errnum), error->file ? error->file : "",
 				error->line, error->col);
 	}
@@ -104,7 +88,7 @@ static inline int	_dump(
 {
 	int	r = 0;
 
-	if (unlikely(!error->errnum))
+	if (GENESIS_UNLIKELY(!error->errnum))
 		return (fprintf(file, "Error: Success\n"));
 
 	if (error->errnum < 0)
@@ -196,7 +180,7 @@ int	_toml_error_set(
 	{
 		str = setting->dup(line_str, strlen(line_str));
 
-		if (unlikely(!str))
+		if (GENESIS_UNLIKELY(!str))
 		{
 			_toml_error_set(NULL, file, line, col, -errno);
 			return (-errno);
@@ -207,7 +191,7 @@ int	_toml_error_set(
 	{
 		_file = setting->dup(file, strlen(file));
 
-		if (unlikely(!_file))
+		if (GENESIS_UNLIKELY(!_file))
 		{
 			_toml_error_set(NULL, NULL, line, col, -errno);
 			return (-errno);
@@ -264,7 +248,7 @@ const char	*_toml_error_str(
 	};
 	static char			fallback[32] = {0};
 
-	if (unlikely(errnum < 0 || errnum >= TOML_ERROR_COUNT || !strs[errnum]))
+	if (GENESIS_UNLIKELY(errnum < 0 || errnum >= TOML_ERROR_COUNT || !strs[errnum]))
 	{
 		snprintf(fallback, sizeof(fallback), "Unknown error (%d)", errnum);
 		return (fallback);

@@ -25,18 +25,18 @@ static int	_toml_str_reserve(
 	char	*new_content;
 	size_t	new_size;
 
-	if (unlikely(!dest))
+	if (GENESIS_UNLIKELY(!dest))
 		return (error_invalid_arg);
 
 	else if (dest->len + add + 1 <= dest->size)
 		return (error_none);
 
-	new_size = dest->size ? dest->size : INTERFACE_JSON_STRING_ALLOC_SIZE;
+	new_size = dest->size ? dest->size : GENESIS_INTERFACE_JSON_STRING_ALLOC_SIZE;
 	while (dest->len + add + 1 > new_size)
 		new_size *= 2;
 
 	new_content = setting->alloc(new_size);
-	if (unlikely(!new_content))
+	if (GENESIS_UNLIKELY(!new_content))
 		return (error_alloc_fail);
 
 	else if (dest->content)
@@ -59,11 +59,11 @@ int	_toml_str_append_n(
 {
 	int	errnum;
 
-	if (unlikely(!dest || (!src && len)))
+	if (GENESIS_UNLIKELY(!dest || (!src && len)))
 		return (error_invalid_arg);
 
 	errnum = _toml_str_reserve(dest, len);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		return (errnum);
 
 	if (len)
@@ -96,11 +96,11 @@ int	_toml_set_string(
 
 	root = toml;
 	errnum = _toml_fill_format(field, &str_field, args);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		goto cleanup;
 
 	errnum = _toml_fill_format(var, &str_value, args);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		goto cleanup;
 
 	errnum = _toml_set_field(&root, str_field.content, str_value.content, toml_tok_str);

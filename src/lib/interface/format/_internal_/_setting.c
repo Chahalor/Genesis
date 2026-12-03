@@ -10,7 +10,7 @@
 
 	/* Internal */
 # include "_setting.h"
-# include "../setting.h"
+# include "genesis/interface/format/setting.h"
 
 /* ----| State      |----- */
 static t_format_config	active_config = {

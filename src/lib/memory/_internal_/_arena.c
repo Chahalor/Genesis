@@ -75,7 +75,7 @@ static void arena_release__(MEM_ARENA *arena)
 	G_SETTINGS.allocator.free(arena);
 }
 
-MEM_ARENA *arena_new_(void)
+MEM_ARENA *mem_arena_new_(void)
 {
 	t_mem_manager *manager;
 	MEM_ARENA *arena;
@@ -106,7 +106,7 @@ MEM_ARENA *arena_new_(void)
 	return (arena);
 }
 
-void arena_free_(MEM_ARENA *arena)
+void mem_arena_free_(MEM_ARENA *arena)
 {
 	MEM_ARENA **link;
 
@@ -122,7 +122,7 @@ void arena_free_(MEM_ARENA *arena)
 	arena_release__(arena);
 }
 
-void arena_reset_(MEM_ARENA *arena)
+void mem_arena_reset_(MEM_ARENA *arena)
 {
 	if (!arena_known__(arena))
 	{
@@ -136,7 +136,7 @@ void arena_reset_(MEM_ARENA *arena)
 	arena_retire_marks__(arena);
 }
 
-void *arena_alloc_(MEM_ARENA *arena, size_t size)
+void *mem_arena_alloc_(MEM_ARENA *arena, size_t size)
 {
 	const size_t alignment = _Alignof(max_align_t);
 	size_t padding;
@@ -182,7 +182,7 @@ void *arena_alloc_(MEM_ARENA *arena, size_t size)
 	return (result);
 }
 
-void *arena_dup_(MEM_ARENA *arena, void *ptr, ssize_t size)
+void *mem_arena_dup_(MEM_ARENA *arena, void *ptr, ssize_t size)
 {
 	size_t tracked;
 	size_t count;
@@ -207,13 +207,13 @@ void *arena_dup_(MEM_ARENA *arena, void *ptr, ssize_t size)
 			return (NULL);
 		}
 	}
-	result = arena_alloc_(arena, count);
+	result = mem_arena_alloc_(arena, count);
 	if (result)
 		memmove(result, ptr, count);
 	return (result);
 }
 
-t_arena_mark arena_mark_(MEM_ARENA *arena)
+t_arena_mark mem_arena_mark_(MEM_ARENA *arena)
 {
 	t_mem_arena_mark *mark;
 
@@ -246,7 +246,7 @@ t_arena_mark arena_mark_(MEM_ARENA *arena)
 	return (mark);
 }
 
-void arena_rewind_(MEM_ARENA *arena, t_arena_mark token)
+void mem_arena_rewind_(MEM_ARENA *arena, t_arena_mark token)
 {
 	t_mem_arena_mark *mark;
 	t_mem_arena_mark *next;
@@ -278,7 +278,7 @@ void arena_rewind_(MEM_ARENA *arena, t_arena_mark token)
 	arena->stats.nb_block = mark->blocks;
 }
 
-void arena_trim_(MEM_ARENA *arena)
+void mem_arena_trim_(MEM_ARENA *arena)
 {
 	if (!arena_known__(arena))
 	{

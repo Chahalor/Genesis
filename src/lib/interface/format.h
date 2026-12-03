@@ -23,7 +23,7 @@
 # include "format/types.h"
 
 /* -----| Modules   |----- */
-# include "../memory.h"
+# include "genesis/memory.h"
 
 /* ************************************************************************** */
 /*                                 MACRO                                      */

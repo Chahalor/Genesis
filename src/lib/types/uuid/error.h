@@ -10,7 +10,7 @@
 # include "types.h"
 
 /* ----| Modules   |----- */
-# include "lib_error.h"
+# include "genesis/standards/lib_error.h"
 
 /**
  * @brief Describe a UUID status code.

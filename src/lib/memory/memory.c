@@ -6,7 +6,7 @@
 
 	/* Internal */
 #include "_internal_/_memory.h"
-#include "memory.h"
+#include "genesis/memory.h"
 #include <errno.h>
 
 	/* External */
@@ -75,7 +75,7 @@ void	mem_manager_rm(
 	void	*const	ptr
 )
 {
-	if (unlikely(!ptr))
+	if (GENESIS_UNLIKELY(!ptr))
 		return ;
 
 	(void)mem_manager_(mem_manager_access_remove, ptr, 0);
@@ -83,7 +83,7 @@ void	mem_manager_rm(
 
 MEM_ARENA	*mem_arena_new(void)
 {
-	return (arena_new_());
+	return (mem_arena_new_());
 }
 
 void	mem_arena_free(
@@ -91,7 +91,7 @@ void	mem_arena_free(
 )
 {
 	if (arena)
-		arena_free_(arena);
+		mem_arena_free_(arena);
 }
 
 void	mem_arena_reset(
@@ -99,7 +99,7 @@ void	mem_arena_reset(
 )
 {
 	if (arena)
-		arena_reset_(arena);
+		mem_arena_reset_(arena);
 }
 
 void	*mem_arena_alloc(
@@ -113,7 +113,7 @@ void	*mem_arena_alloc(
 		return (NULL);
 	}
 
-	return (arena_alloc_(arena, size));
+	return (mem_arena_alloc_(arena, size));
 }
 
 void	*mem_arena_dup(
@@ -128,7 +128,7 @@ void	*mem_arena_dup(
 		return (NULL);
 	}
 
-	return (arena_dup_(arena, ptr, size));
+	return (mem_arena_dup_(arena, ptr, size));
 }
 
 t_arena_mark	mem_arena_mark(
@@ -141,7 +141,7 @@ t_arena_mark	mem_arena_mark(
 		return (NULL);
 	}
 
-	return (arena_mark_(arena));
+	return (mem_arena_mark_(arena));
 }
 
 void	mem_arena_rewind(
@@ -155,7 +155,7 @@ void	mem_arena_rewind(
 		return ;
 	}
 
-	arena_rewind_(arena, mark);
+	mem_arena_rewind_(arena, mark);
 }
 
 void	mem_arena_trim(
@@ -163,5 +163,5 @@ void	mem_arena_trim(
 )
 {
 	if (arena)
-		arena_trim_(arena);
+		mem_arena_trim_(arena);
 }

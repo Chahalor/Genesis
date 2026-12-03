@@ -103,7 +103,7 @@ static void	_dump_parser_tree(
 
 /* ----| Public     |----- */
 
-void	_dump_parser(
+void	_args_dump_parser(
 	const t_args_parser	*const	parser
 )
 {

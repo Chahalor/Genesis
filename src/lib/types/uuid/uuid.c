@@ -9,7 +9,7 @@
 # include <limits.h>
 
 	/* Internal */
-# include "../uuid.h"
+# include "genesis/types/uuid.h"
 # include "_internal_/_uuid.h"
 
 /* ----| Public     |----- */
@@ -38,7 +38,7 @@ int	genesis_uuid_set(
 {
 	if (!id)
 		return (EINVAL);
-	return (set_uuid_(id, uuid_config.default_version));
+	return (uuid_set_(id, uuid_config.default_version));
 }
 
 UUID	*genesis_uuid_read(

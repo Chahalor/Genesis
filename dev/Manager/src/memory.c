@@ -12,8 +12,8 @@
 #include "manager.h"
 
 	/* External */
-#include "files/toml.h"
-#include "interface/args.h"
+#include "genesis/files/toml.h"
+#include "genesis/interface/args.h"
 
 /* ----| Prototypes |----- */
 	//...
@@ -29,7 +29,7 @@ int	array_alloc(
 )
 {
 	array->data = mem_alloc(sizeof(void *) * capacity);
-	if (unlikely(!array->data))
+	if (GENESIS_UNLIKELY(!array->data))
 		return (error_alloc_fail);
 
 	array->length = 0;
@@ -65,7 +65,7 @@ int	array_append(
 		new_capacity = array->capacity + ALLOC_SIZE;
 
 		new_data = mem_alloc(sizeof(void *) * new_capacity);
-		if (unlikely(!new_data))
+		if (GENESIS_UNLIKELY(!new_data))
 			return (error_alloc_fail);
 
 		for (uint32_t i = 0; i < array->length; ++i)
@@ -87,7 +87,7 @@ t_module	*module_new(void)
 	t_module	*result;
 
 	result = mem_alloc(sizeof(t_module));
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 		return (NULL);
 
 	if (array_alloc(&result->dependencies, ALLOC_SIZE) || array_alloc(&result->defines, ALLOC_SIZE)

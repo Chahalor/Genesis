@@ -5,7 +5,7 @@
 
 /* ----| Headers    |----- */
 	/* Internal */
-# include "../error.h"
+# include "genesis/error.h"
 # include "_internal_/_error.h"
 
 /* ----| Public     |----- */

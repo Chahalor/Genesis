@@ -25,8 +25,8 @@
 #include "support/control.h"
 
 	/* External */
-#include "interface/args.h"
-#include "memory.h"
+#include "genesis/interface/args.h"
+#include "genesis/memory.h"
 
 /* ----| Internals  |----- */
 

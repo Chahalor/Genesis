@@ -21,7 +21,7 @@
 	//...
 
 /* -----| Internals |----- */
-#include "../types.h"
+#include "genesis/interface/args/types.h"
 
 /* -----| Modules   |----- */
 	//...

@@ -13,17 +13,17 @@
 	//...
 
 /* -----| Globals   |----- */
-# include "standards/lib_config.h"
-# include "standards/lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 # include "./_types.h"
-# include "../types.h"
-# include "../../json.h"
+# include "genesis/files/json/types.h"
+# include "genesis/files/json.h"
 # include "edit/_json_edit.h"
 
 /* -----| Modules   |----- */
-# include "../../../genesis.h"
+# include "genesis/genesis.h"
 
 /* ************************************************************************** */
 /*                                 Macros                                     */
@@ -307,7 +307,7 @@ size_t	_json_tool_array_len(
 /* -----| debug |----- */
 #pragma region Debug
 
-void	print_json_tree(
+void	_json_print_tree(
 			t_json *node,
 			int depth
 			);

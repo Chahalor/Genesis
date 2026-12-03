@@ -16,7 +16,7 @@
 	//...
 
 /* -----| Internals |----- */
-#include "../json.h"
+#include "genesis/files/json.h"
 
 /* -----| Modules   |----- */
 	//...

@@ -70,7 +70,7 @@ static _t_args_option	*_get_opt_of(
 	bool			_is_long;
 	_t_args_option	*result = NULL;
 
-	if (unlikely(!_s))
+	if (GENESIS_UNLIKELY(!_s))
 		return (NULL);
 
 	_is_long = _args_is_long_opt(_s);
@@ -152,7 +152,7 @@ static _t_args_output_param	*_out_add_param(
 		return (_param);
 
 	_param = _args_mem_new_out_param(_name);
-	if (unlikely(!_param))
+	if (GENESIS_UNLIKELY(!_param))
 	{
 		_args_config_set_errnum(error_alloc_fail);
 		return (NULL);
@@ -183,11 +183,11 @@ static int	_out_add_value(
 	_t_args_output_value	*_val = NULL;
 	_t_args_output_value	*_last = NULL;
 
-	if (unlikely(!_param || !_value))
+	if (GENESIS_UNLIKELY(!_param || !_value))
 		return (args_error_missing_value);
 
 	_val = _args_mem_new_out_val(_value);
-	if (unlikely(!_val))
+	if (GENESIS_UNLIKELY(!_val))
 	{
 		_args_config_set_errnum(error_alloc_fail);
 		return (error_alloc_fail);
@@ -248,7 +248,7 @@ static _t_args_output_option	*_out_add_option(
 		return (_out);
 
 	_out = _args_mem_new_out_opt(_opt);
-	if (unlikely(!_out))
+	if (GENESIS_UNLIKELY(!_out))
 	{
 		_args_config_set_errnum(error_alloc_fail);
 		return (NULL);
@@ -280,7 +280,7 @@ static _t_args_output_parser	*_out_add_sub_parser(
 	_t_args_output_parser	*_last = NULL;
 
 	_out = _args_mem_new_out_parser(_sub->name);
-	if (unlikely(!_out))
+	if (GENESIS_UNLIKELY(!_out))
 	{
 		_args_config_set_errnum(error_alloc_fail);
 		return (NULL);
@@ -327,7 +327,7 @@ static inline int	_args_parse_loop_parser(
 		*context = sub;
 		*pos_cursor = (*context)->params;
 		*out_context = _out_add_sub_parser(*out_context, sub);
-		if (unlikely(!*out_context))
+		if (GENESIS_UNLIKELY(!*out_context))
 		{
 			result = error_alloc_fail;
 			goto error;
@@ -376,7 +376,7 @@ static inline int	_args_parse_loop_parser(
 		}
 
 		*opt = _get_opt_of(*context, current);
-		if (unlikely(!*opt))
+		if (GENESIS_UNLIKELY(!*opt))
 		{
 			result = args_error_unknown_option;
 			_args_config_set_errnum(result);
@@ -384,7 +384,7 @@ static inline int	_args_parse_loop_parser(
 		}
 
 		*out_opt = _out_add_option(&(*out_context)->options, *opt);
-		if (unlikely(!*out_opt))
+		if (GENESIS_UNLIKELY(!*out_opt))
 		{
 			result = error_alloc_fail;
 			goto error;
@@ -407,14 +407,14 @@ static inline int	_args_parse_loop_parser(
 				// }
 
 				_param = _out_add_param(&(*out_opt)->params, (*opt_param)->name);
-				if (unlikely(!_param))
+				if (GENESIS_UNLIKELY(!_param))
 				{
 					result = error_alloc_fail;
 					goto error;
 				}
 
 				result = _out_add_value(_param, pos + 1);
-				if (unlikely(result))
+				if (GENESIS_UNLIKELY(result))
 					goto error;
 
 				*opt_param = (*opt_param)->next;
@@ -434,7 +434,7 @@ static inline int	_args_parse_loop_parser(
 		goto error;
 	}
 
-	if (unlikely(!*pos_cursor))
+	if (GENESIS_UNLIKELY(!*pos_cursor))
 	{
 		result = args_error_extra_param;
 		_args_config_set_errnum(result);
@@ -442,14 +442,14 @@ static inline int	_args_parse_loop_parser(
 	}
 
 	out_param = _out_add_param(&(*out_context)->params, (*pos_cursor)->name);
-	if (unlikely(!out_param))
+	if (GENESIS_UNLIKELY(!out_param))
 	{
 		result = error_alloc_fail;
 		goto error;
 	}
 
 	result = _out_add_value(out_param, current);
-	if (unlikely(result))
+	if (GENESIS_UNLIKELY(result))
 		goto error;
 
 	if (!((*pos_cursor)->specs & args_param_specs_nargs))
@@ -473,10 +473,10 @@ static inline int	_args_parse_loop_option(
 	_t_args_output_param	*out_param = NULL;
 	int						result = error_none;
 
-	if (unlikely(!opt_param || !out_opt))
+	if (GENESIS_UNLIKELY(!opt_param || !out_opt))
 		return (error_invalid_arg);
 
-	if (unlikely(!*opt_param || !*out_opt))
+	if (GENESIS_UNLIKELY(!*opt_param || !*out_opt))
 	{
 		*context_type = args_context_parser;
 		*opt = NULL;
@@ -509,14 +509,14 @@ static inline int	_args_parse_loop_option(
 	}
 
 	out_param = _out_add_param(&(*out_opt)->params, (*opt_param)->name);
-	if (unlikely(!out_param))
+	if (GENESIS_UNLIKELY(!out_param))
 	{
 		result = error_alloc_fail;
 		goto error;
 	}
 
 	result = _out_add_value(out_param, current);
-	if (unlikely(result))
+	if (GENESIS_UNLIKELY(result))
 		goto error;
 
 	if (!((*opt_param)->specs & args_param_specs_nargs))
@@ -617,11 +617,11 @@ _t_args_output	*_args_parse(
 	_t_args_output	*result;
 
 	result = _args_mem_new_output();
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 		return (NULL);
 
 	result->root = _args_mem_new_out_parser(_parser ? _parser->name : NULL);
-	if (unlikely(!result->root))
+	if (GENESIS_UNLIKELY(!result->root))
 	{
 		mem_free(result);
 		return (NULL);
@@ -629,7 +629,7 @@ _t_args_output	*_args_parse(
 
 	_errnum = _args_parse_loop(&_root, result);
 
-	if (likely(!_errnum))
+	if (GENESIS_LIKELY(!_errnum))
 		_errnum = _args_check_output(&_root, result);
 
 	if (_errnum)

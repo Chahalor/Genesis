@@ -13,23 +13,23 @@
 	//...
 
 /* -----| Globals   |----- */
-# include "lib_config.h"
-# include "lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
-#include "../settings.h"
+#include "genesis/interface/dotenv/settings.h"
 # include "./_types.h"
-#include "../../dotenv.h"
+#include "genesis/interface/dotenv.h"
 
 /* -----| Modules   |----- */
-#include "memory.h"
+#include "genesis/memory.h"
 
 /* ************************************************************************** */
 /*                                 Macros                                     */
 /* ************************************************************************** */
 
 # define	_NEEDLE_MAX_LEN	128
-# define	SETTINGS		g_dotenv_settings
+# define	SETTINGS		genesis_dotenv_settings
 
 /* ************************************************************************** */
 /*                                 Prototypes                                 */

@@ -54,7 +54,7 @@ static char	*dup_range(
 		(_b - _a) :
 		0;
 	result = mem_alloc(_len + 1);
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 		return (NULL);
 	memcpy(result, _s + _a, _len);
 	result[_len] = '\0';
@@ -68,7 +68,7 @@ static int	append_child(
 {
 	t_json	*_cur;
 
-	if (unlikely(!head || !child))
+	if (GENESIS_UNLIKELY(!head || !child))
 		return (json_error_arg);
 	if (!*head)
 	{
@@ -83,7 +83,7 @@ static int	append_child(
 }
 
 
-void	skip_ws(
+static void	skip_ws(
 	t_json_parser *_p
 )
 {
@@ -118,7 +118,7 @@ static char	*parse_string_raw(
 	if (_i >= _p->len)
 		return (NULL);
 	result = dup_range(_p->buf, _start, _i);
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 		return (NULL);
 	_p->i = _i + 1;
 	return (result);
@@ -168,7 +168,7 @@ static int	parse_literal(
 	{
 		_p->i += 4;
 		_n = _json_new_content(_key, json_tok_null, NULL);
-		if (unlikely(!_n))
+		if (GENESIS_UNLIKELY(!_n))
 			return (json_error_alloc);
 		*_out = _n;
 		return (json_error_none);
@@ -177,10 +177,10 @@ static int	parse_literal(
 	{
 		_p->i += 4;
 		_d = mem_dup("true", 5);
-		if (unlikely(!_d))
+		if (GENESIS_UNLIKELY(!_d))
 			return (json_error_alloc);
 		_n = _json_new_content(_key, json_tok_bool, _d);
-		if (unlikely(!_n))
+		if (GENESIS_UNLIKELY(!_n))
 		{
 			mem_free(_d);
 			return (json_error_alloc);
@@ -192,10 +192,10 @@ static int	parse_literal(
 	{
 		_p->i += 5;
 		_d = mem_dup("false", 6);
-		if (unlikely(!_d))
+		if (GENESIS_UNLIKELY(!_d))
 			return (json_error_alloc);
 		_n = _json_new_content(_key, json_tok_bool, _d);
-		if (unlikely(!_n))
+		if (GENESIS_UNLIKELY(!_n))
 		{
 			mem_free(_d);
 			return (json_error_alloc);
@@ -217,7 +217,7 @@ static int	parse_array(
 	int		_r;
 	
 	_arr = _json_new_content(_key, json_tok_array, NULL);
-	if (unlikely(!_arr))
+	if (GENESIS_UNLIKELY(!_arr))
 		return (json_error_alloc);
 
 	skip_ws(_p);
@@ -232,12 +232,12 @@ static int	parse_array(
 		skip_ws(_p);
 		_elem = NULL;
 		_r = parse_value(_p, &_elem, NULL);
-		if (unlikely(_r != json_error_none))
+		if (GENESIS_UNLIKELY(_r != json_error_none))
 		{
 			_json_free_content(_arr);
 			return (_r);
 		}
-		else if (unlikely(append_child(&_arr->child, _elem) != json_error_none))
+		else if (GENESIS_UNLIKELY(append_child(&_arr->child, _elem) != json_error_none))
 		{
 			_json_free_content(_arr);
 			return (json_error_alloc);
@@ -269,7 +269,7 @@ static int	parse_array(
 	return json_error_none;
 }
 
-int	parse_object(
+static int	parse_object(
 	t_json_parser *_p,
 	t_json **_out,
 	const char *key
@@ -281,7 +281,7 @@ int	parse_object(
 	int		_r;
 	
 	obj = _json_new_content(key, json_tok_obj, NULL);
-	if (unlikely(!obj))
+	if (GENESIS_UNLIKELY(!obj))
 		return (json_error_alloc);
 	skip_ws(_p);
 	if (_p->i < _p->len && _p->buf[_p->i] == '}')
@@ -300,7 +300,7 @@ int	parse_object(
 		}
 		_p->i++;
 		k = parse_string_raw(_p);
-		if (unlikely(!k))
+		if (GENESIS_UNLIKELY(!k))
 		{
 			_json_free_content(obj);
 			return (json_error_parsing);
@@ -383,10 +383,10 @@ static int	parse_value(
 	{
 		_p->i++;
 		s = parse_string_raw(_p);
-		if (unlikely(!s))
+		if (GENESIS_UNLIKELY(!s))
 			return (json_error_parsing);
 		n = _json_new_content(key, json_tok_str, s);
-		if (unlikely(!n))
+		if (GENESIS_UNLIKELY(!n))
 			return (mem_free(s), json_error_alloc);
 		*_out = n;
 		return (json_error_none);
@@ -394,10 +394,10 @@ static int	parse_value(
 	if (c == '-' || c == '+' || isdigit((unsigned char)c))
 	{
 		s = parse_number_raw(_p);
-		if (unlikely(!s))
+		if (GENESIS_UNLIKELY(!s))
 			return (json_error_parsing);
 		n = _json_new_content(key, json_tok_nbr, s);
-		if (unlikely(!n))
+		if (GENESIS_UNLIKELY(!n))
 			return (mem_free(s), json_error_alloc);
 		*_out = n;
 		return (json_error_none);
@@ -408,7 +408,7 @@ static int	parse_value(
 
 #pragma region file management
 
-char	*read_file_to_buffer(
+static char	*read_file_to_buffer(
 	FILE *_f,
 	size_t *_out_len
 )
@@ -417,16 +417,16 @@ char	*read_file_to_buffer(
 	size_t	_got = 0;
 	char	*buf = NULL;
 
-	if (unlikely(!_f))
+	if (GENESIS_UNLIKELY(!_f))
 		return (NULL);
-	else if (unlikely(fseek(_f, 0, SEEK_END) != 0))
+	else if (GENESIS_UNLIKELY(fseek(_f, 0, SEEK_END) != 0))
 		return (NULL);
 	_sz = ftell(_f);
-	if (unlikely(_sz < 0))
+	if (GENESIS_UNLIKELY(_sz < 0))
 		return (NULL);
 	rewind(_f);
 	buf = mem_alloc(_sz + 1);
-	if (unlikely(!buf))
+	if (GENESIS_UNLIKELY(!buf))
 		return (NULL);
 	_got = fread(buf, 1, (size_t)_sz, _f);
 	buf[_got] = '\0';
@@ -446,16 +446,16 @@ int	_json_parser_va_string(
 	t_json_str	_result = {0};
 	int			errnum = error_none;
 
-	_result.content = mem_alloc(sizeof(char) * INTERFACE_JSON_STRING_ALLOC_SIZE);
-	if (unlikely(!_result.content))
+	_result.content = mem_alloc(sizeof(char) * GENESIS_INTERFACE_JSON_STRING_ALLOC_SIZE);
+	if (GENESIS_UNLIKELY(!_result.content))
 	{
 		errnum = -error_alloc_fail;
 		goto error;
 	}
-	_result.size = INTERFACE_JSON_STRING_ALLOC_SIZE;
+	_result.size = GENESIS_INTERFACE_JSON_STRING_ALLOC_SIZE;
 
 	errnum = _json_fill_format(_str, &_result, _args);
-	if (unlikely(errnum < 0))
+	if (GENESIS_UNLIKELY(errnum < 0))
 		goto error;
 
 	errnum = _json_parser_string(_json, _result.content, _result.len);
@@ -482,7 +482,7 @@ int	_json_parser_string(
 	};
 	skip_ws(&_p);
 	_r = parse_value(&_p, &_root, NULL);
-	if (unlikely(_r != json_error_none))
+	if (GENESIS_UNLIKELY(_r != json_error_none))
 		return (_r);
 	skip_ws(&_p);
 	if (_p.i < _p.len)
@@ -505,14 +505,14 @@ int	_json_parser_file(
 	int		_r = 0;
 
 	_file = fopen(_filename, "r");
-	if (unlikely(!_file))
+	if (GENESIS_UNLIKELY(!_file))
 	{
 		perror("_json_parser_file: fopen");
 		return (error_alloc_fail);
 	}
 	buf = read_file_to_buffer(_file, &len);
 	fclose(_file);
-	if (unlikely(!buf))
+	if (GENESIS_UNLIKELY(!buf))
 		return (json_error_io);
 	_r = _json_parser_string(_json, buf, len);
 	mem_free(buf);
@@ -521,7 +521,7 @@ int	_json_parser_file(
 
 #pragma region debug
 
-void	print_json_tree(
+void	_json_print_tree(
 	t_json *node,
 	int depth
 )
@@ -539,14 +539,14 @@ void	print_json_tree(
 	{
 		case json_tok_obj:
 			printf("{(child)\n");
-			print_json_tree(node->child, depth + 1);
+			_json_print_tree(node->child, depth + 1);
 			for (int i = 0; i < depth; ++i)
 				printf("    ");
 			printf("}\n");
 			break;
 		case json_tok_array:
 			printf("[(child)\n");
-			print_json_tree(node->child, depth + 1);
+			_json_print_tree(node->child, depth + 1);
 			for (int i = 0; i < depth; ++i)
 				printf("    ");
 			printf("]\n");
@@ -567,5 +567,5 @@ void	print_json_tree(
 			printf("(unknown type)\n");
 			break;
 	}
-	print_json_tree(node->next, depth + 1);
+	_json_print_tree(node->next, depth + 1);
 }

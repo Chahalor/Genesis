@@ -19,15 +19,15 @@
 #include <stdarg.h>
 
 /* -----| Globals   |----- */
-# include "lib_config.h"
-# include "lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 # include "_types.h"
-# include "../../args.h"
+# include "genesis/interface/args.h"
 
 /* -----| Modules   |----- */
-#include "memory.h"
+#include "genesis/memory.h"
 
 /* ************************************************************************** */
 /*                                 Macros                                     */
@@ -611,7 +611,7 @@ const char	*_args_error_str(
 
 #pragma region Debug
 
-void	_dump_parser(
+void	_args_dump_parser(
 	const t_args_parser	*const	parser
 );
 

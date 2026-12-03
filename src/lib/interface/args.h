@@ -32,16 +32,16 @@
 	//...
 
 /* -----| Globals   |----- */
-# include "standards/lib_config.h"
-# include "standards/lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 # include "args/types.h"
 
 /* -----| Modules   |----- */
-# include "../processor/processor.h"
-# ifdef INTERFACE_ARGS_USE_JSON
-#  include "../files/json.h"
+# include "genesis/processor/processor.h"
+# ifdef GENESIS_INTERFACE_ARGS_USE_JSON
+#  include "genesis/files/json.h"
 # endif
 
 /* ************************************************************************** */
@@ -60,7 +60,7 @@
  */
 t_args_parser	*args_parser_new(void);
 
-# ifdef INTERFACE_ARGS_USE_JSON
+# ifdef GENESIS_INTERFACE_ARGS_USE_JSON
 
 /**
  * @brief	load the differents args for teh CLI parsing from a json file

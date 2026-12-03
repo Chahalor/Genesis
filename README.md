@@ -62,11 +62,16 @@ key; set/get calls require the actual object size. Buffers consume both through
 `core_buffer_new_with_settings`. See
 [docs/settings.md](docs/settings.md) for usage and module integration.
 
-Link a program against the combined archive with headers from the product
-directories:
+Link a program against the combined archive. Headers are included as
+`<genesis/...>` through a single include directory, so they never shadow
+system headers such as `<math.h>` or `<memory.h>`:
+
+```c
+#include <genesis/genesis.h>
+```
 
 ```bash
-cc -Isrc -Isrc/lib -Isrc/standards app.c build/libgenesis.a -o app
+cc -Iinclude app.c build/libgenesis.a -o app
 ```
 
 When linking the separate product archives, place them in dependency order:

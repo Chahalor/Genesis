@@ -29,21 +29,21 @@ static int	_json_set_container(
 	t_json			*_clone = NULL;
 	int				result = error_none;
 
-	if (unlikely(!_json || !_field))
+	if (GENESIS_UNLIKELY(!_json || !_field))
 		return (error_invalid_arg);
 	if (!*_json)
 	{
 		*_json = _json_new_content(NULL, json_tok_obj, NULL);
-		if (unlikely(!*_json))
+		if (GENESIS_UNLIKELY(!*_json))
 			return (error_alloc_fail);
 	}
 
 	result = _json_set_field(_json, _field, NULL, _type);
-	if (unlikely(result != error_none))
+	if (GENESIS_UNLIKELY(result != error_none))
 		goto error;
 
 	_target = _json_get_field(*_json, _field, -1);
-	if (unlikely(!_target))
+	if (GENESIS_UNLIKELY(!_target))
 	{
 		result = error_invalid_arg;
 		goto error;
@@ -52,7 +52,7 @@ static int	_json_set_container(
 	if (_value)
 	{
 		_src = (const t_json *)_value;
-		if (unlikely(_src->type != _type))
+		if (GENESIS_UNLIKELY(_src->type != _type))
 		{
 			result = error_invalid_arg;
 			goto error;
@@ -71,7 +71,7 @@ static int	_json_set_container(
 	if (_src->child)
 	{
 		_clone = _json_clone_node(_src->child);
-		if (unlikely(!_clone))
+		if (GENESIS_UNLIKELY(!_clone))
 		{
 			result = error_alloc_fail;
 			goto error;
@@ -98,17 +98,17 @@ static int	_json_set_nbr(
 	char	*_data = NULL;
 	int		result = error_none;
 
-	if (unlikely(!_json || !_field || !_value))
+	if (GENESIS_UNLIKELY(!_json || !_field || !_value))
 		return (error_invalid_arg);
 	if (!*_json)
 	{
 		*_json = _json_new_content(NULL, json_tok_obj, NULL);
-		if (unlikely(!*_json))
+		if (GENESIS_UNLIKELY(!*_json))
 			return (error_alloc_fail);
 	}
 
 	_data = _json_tool_itoa((long long)(*(const int *)_value));
-	if (unlikely(!_data))
+	if (GENESIS_UNLIKELY(!_data))
 		return (error_alloc_fail);
 
 	result = _json_set_field(_json, _field, _data, json_tok_nbr);
@@ -125,17 +125,17 @@ static int	_json_set_unbr(
 	char	*_data = NULL;
 	int		result = error_none;
 
-	if (unlikely(!_json || !_field || !_value))
+	if (GENESIS_UNLIKELY(!_json || !_field || !_value))
 		return (error_invalid_arg);
 	if (!*_json)
 	{
 		*_json = _json_new_content(NULL, json_tok_obj, NULL);
-		if (unlikely(!*_json))
+		if (GENESIS_UNLIKELY(!*_json))
 			return (error_alloc_fail);
 	}
 
 	_data = _json_tool_unsigned_itoa(*(const unsigned long long *)_value);
-	if (unlikely(!_data))
+	if (GENESIS_UNLIKELY(!_data))
 		return (error_alloc_fail);
 
 	result = _json_set_field(_json, _field, _data, json_tok_nbr);
@@ -157,21 +157,21 @@ static int	_json_set_number_va_args(
 	char		*data = NULL;
 	int		errnum = error_none;
 
-	if (unlikely(!json || !field || !args))
+	if (GENESIS_UNLIKELY(!json || !field || !args))
 		return (error_invalid_arg);
 
-	str_field = _json_new_str(INTERFACE_JSON_STRING_ALLOC_SIZE);
-	if (unlikely(!str_field))
+	str_field = _json_new_str(GENESIS_INTERFACE_JSON_STRING_ALLOC_SIZE);
+	if (GENESIS_UNLIKELY(!str_field))
 		return (error_alloc_fail);
 
 	errnum = _json_fill_format(field, str_field, args);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		goto cleanup;
 
 	data = is_unsigned
 			? _json_tool_unsigned_itoa(unsigned_value)
 			: _json_tool_itoa(signed_value);
-	if (unlikely(!data))
+	if (GENESIS_UNLIKELY(!data))
 	{
 		errnum = error_alloc_fail;
 		goto cleanup;
@@ -249,12 +249,12 @@ int	_json_set_str(
 	const void *_value
 )
 {
-	if (unlikely(!_json || !_field))
+	if (GENESIS_UNLIKELY(!_json || !_field))
 		return (error_invalid_arg);
 	if (!*_json)
 	{
 		*_json = _json_new_content(NULL, json_tok_obj, NULL);
-		if (unlikely(!*_json))
+		if (GENESIS_UNLIKELY(!*_json))
 			return (error_alloc_fail);
 	}
 	return (_json_set_field(_json, _field, _value, json_tok_str));
@@ -268,16 +268,16 @@ int	_json_set_bool(
 {
 	int	_bool = 0;
 
-	if (unlikely(!_json || !_field))
+	if (GENESIS_UNLIKELY(!_json || !_field))
 		return (error_invalid_arg);
 	if (!*_json)
 	{
 		*_json = _json_new_content(NULL, json_tok_obj, NULL);
-		if (unlikely(!*_json))
+		if (GENESIS_UNLIKELY(!*_json))
 			return (error_alloc_fail);
 	}
 
-	if (likely(_value))
+	if (GENESIS_LIKELY(_value))
 		_bool = *(const int *)(_value) != 0;
 	return (_json_set_field(_json, _field,
 			_bool
@@ -290,12 +290,12 @@ int	_json_set_null(
 	const char *const restrict _field
 )
 {
-	if (unlikely(!_json || !_field))
+	if (GENESIS_UNLIKELY(!_json || !_field))
 		return (error_invalid_arg);
 	if (!*_json)
 	{
 		*_json = _json_new_content(NULL, json_tok_obj, NULL);
-		if (unlikely(!*_json))
+		if (GENESIS_UNLIKELY(!*_json))
 			return (error_alloc_fail);
 	}
 	return (_json_set_field(_json, _field, NULL, json_tok_null));
@@ -317,13 +317,13 @@ int	_json_set_field(
 	int		_i = 0;
 	int		result = error_none;
 
-	if (unlikely(!_json || !_field))
+	if (GENESIS_UNLIKELY(!_json || !_field))
 		return (error_invalid_arg);
 
 	if (!*_json)
 	{
 		*_json = _json_new_content(NULL, json_tok_obj, NULL);
-		if (unlikely(!*_json))
+		if (GENESIS_UNLIKELY(!*_json))
 			return (error_alloc_fail);
 	}
 
@@ -331,7 +331,7 @@ int	_json_set_field(
 	if (!_target)
 	{
 		_split = _json_tool_split(_field);
-		if (unlikely(!_split))
+		if (GENESIS_UNLIKELY(!_split))
 		{
 			result = error_alloc_fail;
 			goto cleanup;
@@ -359,7 +359,7 @@ int	_json_set_field(
 				NULL
 			);
 
-			if (unlikely(!_dummy))
+			if (GENESIS_UNLIKELY(!_dummy))
 			{
 				result = error_alloc_fail;
 				goto cleanup;
@@ -372,7 +372,7 @@ int	_json_set_field(
 			}
 
 			result = _json_add_child(&_target, _dummy);
-			if (unlikely(result != error_none))
+			if (GENESIS_UNLIKELY(result != error_none))
 			{
 				_dummy->next = NULL;
 				_json_free_content(_dummy);
@@ -384,7 +384,7 @@ int	_json_set_field(
 		}
 	}
 
-	if (unlikely(!_target))
+	if (GENESIS_UNLIKELY(!_target))
 	{
 		result = error_invalid_arg;
 		goto cleanup;
@@ -393,7 +393,7 @@ int	_json_set_field(
 	if (_data)
 	{
 		_new_data = mem_dup(_data, strlen(_data) + 1);
-		if (unlikely(!_new_data))
+		if (GENESIS_UNLIKELY(!_new_data))
 		{
 			result = error_alloc_fail;
 			goto cleanup;
@@ -467,23 +467,23 @@ int	_json_set_va_args(
 	t_json_str	*_str_value = NULL;
 	int			errnum = error_none;
 
-	if (unlikely(!_json || !_field || !_args))
+	if (GENESIS_UNLIKELY(!_json || !_field || !_args))
 		return (error_invalid_arg);
-	if (unlikely(_type == json_tok_str && !_value))
+	if (GENESIS_UNLIKELY(_type == json_tok_str && !_value))
 		return (error_invalid_arg);
 
-	_str_field = _json_new_str(INTERFACE_JSON_STRING_ALLOC_SIZE);
-	if (unlikely(!_str_field))
+	_str_field = _json_new_str(GENESIS_INTERFACE_JSON_STRING_ALLOC_SIZE);
+	if (GENESIS_UNLIKELY(!_str_field))
 		return (error_alloc_fail);
 
 	errnum = _json_fill_format(_field, _str_field, _args);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		goto error;
 
 	if (_type == json_tok_str)
 	{
-		_str_value = _json_new_str(INTERFACE_JSON_STRING_ALLOC_SIZE);
-		if (unlikely(!_str_value))
+		_str_value = _json_new_str(GENESIS_INTERFACE_JSON_STRING_ALLOC_SIZE);
+		if (GENESIS_UNLIKELY(!_str_value))
 		{
 			errnum = error_alloc_fail;
 			goto error;
@@ -493,7 +493,7 @@ int	_json_set_va_args(
 								_str_value,
 								_args
 							);
-		if (unlikely(errnum != error_none))
+		if (GENESIS_UNLIKELY(errnum != error_none))
 			goto error;
 	}
 
@@ -546,7 +546,7 @@ int	_json_append_array(
 			const int	_val = *((const int *)_value);
 
 			_data = _json_tool_itoa((long long)_val);
-			if (unlikely(!_data))
+			if (GENESIS_UNLIKELY(!_data))
 			{
 				errnum = error_alloc_fail;
 				goto cleanup;
@@ -562,7 +562,7 @@ int	_json_append_array(
 			_data = _val ?
 							mem_dup(_val, strlen(_val) + 1) :
 							NULL;
-				if (unlikely(_val && !_data))
+				if (GENESIS_UNLIKELY(_val && !_data))
 			{
 				errnum = error_alloc_fail;
 				goto cleanup;
@@ -578,7 +578,7 @@ int	_json_append_array(
 			_data = _val ?
 							mem_dup("true", sizeof("true")) :
 							mem_dup("false", sizeof("false"));
-			if (unlikely(!_data))
+			if (GENESIS_UNLIKELY(!_data))
 			{
 				errnum = error_alloc_fail;
 				goto cleanup;
@@ -605,7 +605,7 @@ int	_json_append_array(
 	}
 
 	_node = _json_new_content(NULL, _type, _data);
-	if (unlikely(!_node))
+	if (GENESIS_UNLIKELY(!_node))
 	{
 		if (_type != json_tok_obj && _type != json_tok_array)
 			mem_free(_data);
@@ -664,25 +664,25 @@ int	_json_set_array_va_list(
 	size_t		_i = 0;
 	int			errnum = error_none;
 
-	if (unlikely(!_json || !_field || !_args))
+	if (GENESIS_UNLIKELY(!_json || !_field || !_args))
 		return (error_invalid_arg);
 
-	_str_field = _json_new_str(INTERFACE_JSON_STRING_ALLOC_SIZE);
-	if (unlikely(!_str_field))
+	_str_field = _json_new_str(GENESIS_INTERFACE_JSON_STRING_ALLOC_SIZE);
+	if (GENESIS_UNLIKELY(!_str_field))
 		return (error_alloc_fail);
 
 	errnum = _json_fill_format(_field, _str_field, _args);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		goto cleanup;
 
 	_array_node = _json_new_content(NULL, json_tok_array, NULL);
-	if (unlikely(!_array_node))
+	if (GENESIS_UNLIKELY(!_array_node))
 	{
 		errnum = error_alloc_fail;
 		goto cleanup;
 	}
 
-	if (unlikely(!_array && _type != json_tok_null && _length > 0))
+	if (GENESIS_UNLIKELY(!_array && _type != json_tok_null && _length > 0))
 	{
 		errnum = error_invalid_arg;
 		goto cleanup;
@@ -702,7 +702,7 @@ int	_json_set_array_va_list(
 				_data = _src ?
 							mem_dup(_src, strlen(_src) + 1) :
 							NULL;
-				if (unlikely(_src && !_data))
+				if (GENESIS_UNLIKELY(_src && !_data))
 				{
 					errnum = error_alloc_fail;
 					goto cleanup;
@@ -715,7 +715,7 @@ int	_json_set_array_va_list(
 				const int	_val = ((const int *)_array)[_i];
 
 				_data = _json_tool_itoa((long long)_val);
-				if (unlikely(!_data))
+				if (GENESIS_UNLIKELY(!_data))
 				{
 					errnum = error_alloc_fail;
 					goto cleanup;
@@ -730,7 +730,7 @@ int	_json_set_array_va_list(
 				_data = _val ?
 							mem_dup("true", sizeof("true")) :
 							mem_dup("false", sizeof("false"));
-				if (unlikely(!_data))
+				if (GENESIS_UNLIKELY(!_data))
 				{
 					errnum = error_alloc_fail;
 					goto cleanup;
@@ -743,14 +743,14 @@ int	_json_set_array_va_list(
 			{
 				const t_json	*_src = ((t_json *const *)_array)[_i];
 
-				if (unlikely(!_src || _src->type != _type))
+				if (GENESIS_UNLIKELY(!_src || _src->type != _type))
 				{
 					errnum = error_invalid_arg;
 					goto cleanup;
 				}
 
 				_node = _json_new_content(NULL, _type, NULL);
-				if (unlikely(!_node))
+				if (GENESIS_UNLIKELY(!_node))
 				{
 					errnum = error_alloc_fail;
 					goto cleanup;
@@ -759,7 +759,7 @@ int	_json_set_array_va_list(
 				if (_src->child)
 				{
 					_node->child = _json_clone_node(_src->child);
-					if (unlikely(!_node->child))
+					if (GENESIS_UNLIKELY(!_node->child))
 					{
 						_json_free_content(_node);
 						errnum = error_alloc_fail;
@@ -780,7 +780,7 @@ int	_json_set_array_va_list(
 		if (!_node)
 		{
 			_node = _json_new_content(NULL, _type, _data);
-			if (unlikely(!_node))
+			if (GENESIS_UNLIKELY(!_node))
 			{
 				mem_free(_data);
 				errnum = error_alloc_fail;
@@ -789,7 +789,7 @@ int	_json_set_array_va_list(
 		}
 
 		errnum = _json_add_child(&_array_node, _node);
-		if (unlikely(errnum != error_none))
+		if (GENESIS_UNLIKELY(errnum != error_none))
 		{
 			_node->next = NULL;
 			_json_free_content(_node);

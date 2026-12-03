@@ -13,12 +13,12 @@
 #include <stdlib.h>
 
 /* -----| Globals   |----- */
-# include "lib_config.h"
-# include "lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 # include "_types.h"
-# include "../../memory.h"
+# include "genesis/memory.h"
 
 /* -----| Modules   |----- */
 	//...
@@ -34,26 +34,26 @@
 
 /* -----| rb tree |----- */
 
-#if MEM_MANAGER_TYPE == 1
+#if GENESIS_MEM_MANAGER_TYPE == 1
 
-rb_tree	*rb_init(void);
+rb_tree	*mem_rb_init_(void);
 
-rb_node	*rb_create_node(
+rb_node	*mem_rb_create_node_(
 			rb_tree *T,
 			size_t size
 			);
 
-void	rb_insert(
+void	mem_rb_insert_(
 			rb_tree *T,
 			rb_node *z
 			);
 
-rb_node	*rb_search(
+rb_node	*mem_rb_search_(
 			rb_tree *T,
 			void *key
 			);
 
-void	rb_delete(
+void	mem_rb_delete_(
 			rb_tree *T,
 			rb_node *z,
 			const int _free
@@ -70,13 +70,13 @@ void	*mem_manager_(
 t_mem_manager	*mem_manager_instance_(void);
 size_t			mem_manager_size_(const void *ptr);
 void			mem_arena_release_all_(t_mem_manager *manager);
-MEM_ARENA		*arena_new_(void);
-void			arena_free_(MEM_ARENA *arena);
-void			arena_reset_(MEM_ARENA *arena);
-void			*arena_alloc_(MEM_ARENA *arena, size_t size);
-void			*arena_dup_(MEM_ARENA *arena, void *ptr, ssize_t size);
-t_arena_mark	arena_mark_(MEM_ARENA *arena);
-void			arena_rewind_(MEM_ARENA *arena, t_arena_mark mark);
-void			arena_trim_(MEM_ARENA *arena);
+MEM_ARENA		*mem_arena_new_(void);
+void			mem_arena_free_(MEM_ARENA *arena);
+void			mem_arena_reset_(MEM_ARENA *arena);
+void			*mem_arena_alloc_(MEM_ARENA *arena, size_t size);
+void			*mem_arena_dup_(MEM_ARENA *arena, void *ptr, ssize_t size);
+t_arena_mark	mem_arena_mark_(MEM_ARENA *arena);
+void			mem_arena_rewind_(MEM_ARENA *arena, t_arena_mark mark);
+void			mem_arena_trim_(MEM_ARENA *arena);
 
 #endif	// GENESIS_MEMORY_INTERNAL_MEMORY_H

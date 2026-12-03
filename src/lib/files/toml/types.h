@@ -20,7 +20,7 @@
 	//...
 
 /* -----| Globals   |----- */
-# include "standards/lib_config.h"
+# include "genesis/standards/lib_config.h"
 
 /* -----| Internals |----- */
 	//...

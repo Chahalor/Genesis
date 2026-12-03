@@ -9,7 +9,7 @@
 
 	/* Internal */
 # include "_setting.h"
-# include "../setting.h"
+# include "genesis/core/setting/setting.h"
 
 	/* External */
 		//...

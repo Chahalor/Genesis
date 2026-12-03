@@ -7,7 +7,7 @@
 # define GENESIS_INTERFACE_FORMAT_INTERNAL_H
 
 /* -----| Core      |----- */
-# include "../../../../core/setting/setting.h"
+# include "genesis/core/setting/setting.h"
 
 /* -----| Internals |----- */
 # include "_types.h"

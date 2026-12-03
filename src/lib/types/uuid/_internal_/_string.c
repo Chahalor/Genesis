@@ -12,7 +12,7 @@
 # include "_uuid.h"
 
 	/* Modules */
-# include "memory.h"
+# include "genesis/memory.h"
 
 /* ----| Local      |----- */
 /** @brief Locate the four canonical separator offsets. */

@@ -18,7 +18,7 @@
 // # include "lib_standards.h"
 
 /* -----| Internals |----- */
-# include "../_json.h"
+# include "genesis/files/json/_internal_/_json.h"
 
 /* -----| Modules   |----- */
 	//...

@@ -14,6 +14,8 @@ None.
   — core interne, standards partagé, lib publique ; écarts actuels listés.
 - [D-003 — Tests par contrôles C pilotés par Probe](knowledge/decisions/D-003-tests-probe-controls.md)
   — remplace CMocka ; Probe épinglé dans third_party/dist.
+- [D-004 — Includes publics genesis/ et préfixe des noms globaux](knowledge/decisions/D-004-public-include-and-naming.md)
+  — un seul `-I include`, macros `GENESIS_`, symboles static ou préfixés.
 
 ## Notes
 

@@ -14,7 +14,7 @@
 #include "_args.h"
 
 	/* External */
-#include "memory.h"
+#include "genesis/memory.h"
 
 /* ----| Prototypes |----- */
 	//...
@@ -142,7 +142,7 @@ _t_args_parser	*_args_mem_new_parser(
 	_t_args_parser	*new;
 
 	new = mem_alloc(_alloc_size);
-	if (unlikely(!new))
+	if (GENESIS_UNLIKELY(!new))
 	{
 		_args_config_set_errnum(error_alloc_fail);
 		goto error;
@@ -158,7 +158,7 @@ _t_args_parser	*_args_mem_new_parser(
 	if (_desc)
 	{
 		new->desc = mem_alloc(_desc_length + 1);
-		if (unlikely(!new->desc))
+		if (GENESIS_UNLIKELY(!new->desc))
 		{
 			_args_config_set_errnum(error_alloc_fail);
 			mem_free(new);
@@ -192,7 +192,7 @@ _t_args_option	*_args_mem_new_option(
 	_t_args_option	*new;
 
 	new = mem_alloc(_alloc_size);
-	if (unlikely(!new))
+	if (GENESIS_UNLIKELY(!new))
 	{
 		_args_config_set_errnum(error_alloc_fail);
 		goto error;
@@ -208,7 +208,7 @@ _t_args_option	*_args_mem_new_option(
 	if (_desc)
 	{
 		new->desc = mem_alloc(_desc_length + 1);
-		if (unlikely(!new->desc))
+		if (GENESIS_UNLIKELY(!new->desc))
 		{
 			_args_config_set_errnum(error_alloc_fail);
 			mem_free(new);
@@ -240,7 +240,7 @@ _t_args_param	*_args_mem_new_param(
 	_t_args_param	*new;
 
 	new = mem_alloc(_alloc_size);
-	if (unlikely(!new))
+	if (GENESIS_UNLIKELY(!new))
 	{
 		_args_config_set_errnum(error_alloc_fail);
 		goto error;
@@ -256,7 +256,7 @@ _t_args_param	*_args_mem_new_param(
 	if (_desc)
 	{
 		new->desc = mem_alloc(_desc_length + 1);
-		if (unlikely(!new->desc))
+		if (GENESIS_UNLIKELY(!new->desc))
 		{
 			_args_config_set_errnum(error_alloc_fail);
 			mem_free(new);
@@ -283,7 +283,7 @@ _t_args_output_value	*_args_mem_new_out_val(
 	_t_args_output_value	*result;
 
 	result = mem_alloc(_alloc_size);
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 	{
 		_args_config_set_errnum(error_alloc_fail);
 		goto error;
@@ -310,7 +310,7 @@ _t_args_output_param	*_args_mem_new_out_param(
 	_t_args_output_param	*result;
 
 	result = mem_alloc(_alloc_size);
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 	{
 		_args_config_set_errnum(error_alloc_fail);
 		goto error;
@@ -339,7 +339,7 @@ _t_args_output_option	*_args_mem_new_out_opt(
 	_t_args_output_option	*result;
 
 	result = mem_alloc(_alloc_size);
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 	{
 		_args_config_set_errnum(error_alloc_fail);
 		goto error;
@@ -369,7 +369,7 @@ _t_args_output_parser	*_args_mem_new_out_parser(
 	_t_args_output_parser	*result;
 
 	result = mem_alloc(_alloc_size);
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 	{
 		_args_config_set_errnum(error_alloc_fail);
 		goto error;
@@ -395,7 +395,7 @@ _t_args_output	*_args_mem_new_output(void)
 	_t_args_output	*result;
 
 	result = mem_alloc(sizeof(_t_args_output));
-	if (likely(result))
+	if (GENESIS_LIKELY(result))
 	{
 		result->root = NULL;
 		result->error = error_none;

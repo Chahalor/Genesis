@@ -6,14 +6,14 @@
 #include <stdlib.h>
 
 	/* Internal */
-#include "../_format.h"
+#include "genesis/interface/format/_internal_/_format.h"
 
 	/* External */
-#include "../../../../files/toml.h"
+#include "genesis/files/toml.h"
 
 /* ----| Prototypes |----- */
 
-int	str_to_number_(
+int	_format_str_to_number(
 	const char	*const	s,
 	int			*const	dest
 );
@@ -37,7 +37,7 @@ char	*genesis_format_builtin_toml(
 	int			pretty = 0;
 
 	if (param && *param)
-		str_to_number_(param, &pretty);
+		_format_str_to_number(param, &pretty);
 
 	result = toml_stringify((TOML *)toml, pretty);
 

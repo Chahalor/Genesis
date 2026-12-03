@@ -19,7 +19,7 @@
 
 /* ----| Public     |----- */
 
-int	str_to_number_(
+int	_format_str_to_number(
 	const char	*const	s,
 	int			*const	dest
 )

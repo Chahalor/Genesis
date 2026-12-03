@@ -19,7 +19,7 @@
 # include "_format.h"
 
 	/* External */
-# include "../../../memory.h"
+# include "genesis/memory.h"
 
 /* ----| Prototypes |----- */
 static int	emit(

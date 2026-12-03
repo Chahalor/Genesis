@@ -12,8 +12,8 @@
 #include "manager.h"
 
 	/* External */
-#include "files/toml.h"
-#include "interface/args.h"
+#include "genesis/files/toml.h"
+#include "genesis/interface/args.h"
 
 /* ----| Prototypes |----- */
 	//...
@@ -31,26 +31,26 @@ int main(int argc, char const *argv[])
 	t_args_output	*output = NULL;
 	int				err = 0;
 
-	if (unlikely(!parser))
+	if (GENESIS_UNLIKELY(!parser))
 	{
 		perror("parser setup");
 		return (errno);
 	}
 
 	output = args_parse(parser, argc, argv);
-	if (unlikely(!output))
+	if (GENESIS_UNLIKELY(!output))
 	{
 		perror("args parsing");
 		return (errno);
 	}
 
-	if (unlikely(args_error(output)))
+	if (GENESIS_UNLIKELY(args_error(output)))
 	{
 		fprintf(stderr, "invalid args during parsing: %s\n", args_error_str(args_error(output)));
 		return (EINVAL);
 	}
 
-	if (unlikely(arsg_extract(output, &config)))
+	if (GENESIS_UNLIKELY(arsg_extract(output, &config)))
 	{
 		fprintf(stderr, "invalid args found\n");
 		args_show_help(parser, EINVAL);
@@ -68,15 +68,15 @@ int main(int argc, char const *argv[])
 	case SETUP:
 	{
 		err = setup_setup(&config, output);
-		if (unlikely(err))
+		if (GENESIS_UNLIKELY(err))
 			return (err);
 
 		err = config_load(&config, config.consts.path_config_file, config.cli.init);
-		if (unlikely(err))
+		if (GENESIS_UNLIKELY(err))
 			return (err);
 
 		err = modules_load(&config, config.consts.path_modules_file);
-		if (unlikely(err))
+		if (GENESIS_UNLIKELY(err))
 			return (err);
 
 		exit_status = setup(&config);
@@ -89,11 +89,11 @@ int main(int argc, char const *argv[])
 	case LIST:
 	{
 		err = config_load(&config, config.consts.path_config_file, false);
-		if (unlikely(err))
+		if (GENESIS_UNLIKELY(err))
 			return (err);
 
 		err = modules_load(&config, config.consts.path_modules_file);
-		if (unlikely(err))
+		if (GENESIS_UNLIKELY(err))
 			return (err);
 
 		exit_status = list(&config);

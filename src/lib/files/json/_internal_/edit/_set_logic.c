@@ -26,9 +26,9 @@ int	_json_add_child(
 {
 	t_json	*_current;
 
-	if (unlikely(!_target))
+	if (GENESIS_UNLIKELY(!_target))
 		return (error_invalid_arg);
-	else if (unlikely(!(*_target)))
+	else if (GENESIS_UNLIKELY(!(*_target)))
 	{
 		*_target = _child;
 		return (error_none);
@@ -52,9 +52,9 @@ int	_json_add_next(
 {
 	t_json	*_current;
 
-	if (unlikely(!_target))
+	if (GENESIS_UNLIKELY(!_target))
 		return (error_invalid_arg);
-	else if (unlikely(!(*_target)))
+	else if (GENESIS_UNLIKELY(!(*_target)))
 	{
 		*_target = _next;
 		return (error_none);

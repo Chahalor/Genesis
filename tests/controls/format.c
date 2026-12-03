@@ -22,14 +22,14 @@
 #include "support/control.h"
 
 	/* External */
-#include "interface/format.h"
-#include "core/setting/setting.h"
-#include "interface/format/setting.h"
-#include "interface/format/error.h"
-#include "lib/error.h"
-#include "types/uuid.h"
-#include "interface/format/_internal_/_format.h"
-#include "standards/formating.h"
+#include "genesis/interface/format.h"
+#include "genesis/core/setting/setting.h"
+#include "genesis/interface/format/setting.h"
+#include "genesis/interface/format/error.h"
+#include "genesis/error.h"
+#include "genesis/types/uuid.h"
+#include "genesis/interface/format/_internal_/_format.h"
+#include "genesis/standards/formating.h"
 
 /*
  * Opaque JSON/TOML prototypes: the public files headers forward-declare

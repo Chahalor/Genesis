@@ -13,10 +13,10 @@
 /* -----| Systems   |----- */
 # include <stddef.h>
 # include <stdint.h>
-# include "../types.h"
+# include "genesis/memory/types.h"
 
 /* -----| Globals   |----- */
-# include "core/setting/setting.h"
+# include "genesis/core/setting/setting.h"
 
 /* -----| Internals |----- */
 	//...
@@ -27,11 +27,11 @@
 /* ************************************************************************** */
 /*                                 Typedefs                                   */
 /* ************************************************************************** */
-#if MEM_MANAGER_TYPE == 0
+#if GENESIS_MEM_MANAGER_TYPE == 0
 
 typedef struct s_mem_node		t_mem_node;
 
-#elif MEM_MANAGER_TYPE == 1
+#elif GENESIS_MEM_MANAGER_TYPE == 1
 
 typedef struct s_rb_node		rb_node;
 typedef struct s_rb_tree		rb_tree;
@@ -64,7 +64,7 @@ enum e_mem_manager_error
 	mem_manager_error_node_not_found,
 };
 
-typedef enum { RED, BLACK } rb_color;
+typedef enum { GENESIS_RED, GENESIS_BLACK } rb_color;
 
 /* ************************************************************************** */
 /*                                 Unions                                     */
@@ -97,7 +97,7 @@ struct s_mem_arena_mark
 	unsigned int		blocks;
 };
 
-#if MEM_MANAGER_TYPE == 0
+#if GENESIS_MEM_MANAGER_TYPE == 0
 
 struct s_mem_node
 {
@@ -106,7 +106,7 @@ struct s_mem_node
 	t_mem_node	*next;
 };
 
-#elif MEM_MANAGER_TYPE == 1
+#elif GENESIS_MEM_MANAGER_TYPE == 1
 
 struct s_rb_node
 {
@@ -133,11 +133,11 @@ struct s_rb_tree
 struct s_mem_manager
 {
 	MEM_ARENA	*arenas;
-	#if MEM_MANAGER_TYPE == 0
+	#if GENESIS_MEM_MANAGER_TYPE == 0
 
-	t_mem_node	*bucket[MEM_BUCKET_SIZE];
+	t_mem_node	*bucket[GENESIS_MEM_BUCKET_SIZE];
 
-	#elif MEM_MANAGER_TYPE == 1
+	#elif GENESIS_MEM_MANAGER_TYPE == 1
 
 	rb_tree	*T;	// the red black tree to store allocated memory
 

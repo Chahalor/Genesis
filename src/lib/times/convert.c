@@ -5,7 +5,7 @@
 		//...
 
 	/* Internal */
-#include "times.h"
+#include "genesis/times.h"
 #include <errno.h>
 #include <stdint.h>
 
@@ -47,7 +47,7 @@ static const uint64_t	_g_time_to_ns[] = {
  * @version	1.0.0
  * 
  */
-int	time_convert_checked(
+int	genesis_time_convert_checked(
 	const time_t src,
 	const unsigned char base_src,
 	const unsigned char base_dest,
@@ -94,7 +94,7 @@ int	time_convert_checked(
 	return (0);
 }
 
-time_t	time_convert(
+time_t	genesis_time_convert(
 	const time_t src,
 	const unsigned char base_src,
 	const unsigned char base_dest
@@ -103,7 +103,7 @@ time_t	time_convert(
 	time_t result;
 	int status;
 
-	status = time_convert_checked(src, base_src, base_dest, &result);
+	status = genesis_time_convert_checked(src, base_src, base_dest, &result);
 	errno = status;
 	if (status != 0)
 		return (0);

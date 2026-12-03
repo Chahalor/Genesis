@@ -15,7 +15,7 @@
 #include "_log.h"
 
 	/* External */
-#include "formating.h"
+#include "genesis/standards/formating.h"
 
 /* ----| Prototypes |----- */
 	//...
@@ -24,14 +24,14 @@
 
 // [year-mouth-day hour:minute:second] <ERROR> <function> (file:line)  code=<code> - <Logs summary>
 #ifdef DEBUG
-# define	FORMAT_SUM_TTY	GREY "%s" RESET " - %s%s" RESET " - %s - " GREY "(%s:%d)" RESET " code=%d - %s\n"
+# define	FORMAT_SUM_TTY	GENESIS_GREY "%s" GENESIS_RESET " - %s%s" GENESIS_RESET " - %s - " GENESIS_GREY "(%s:%d)" GENESIS_RESET " code=%d - %s\n"
 # define	FORMAT_SUM_FILE	     "%s - "         "%s"       " - %s - "      "(%s:%d)"       " code=%d - %s\n"
 #else
-# define	FORMAT_SUM_TTY	GREY "%s" RESET " - %s%s" RESET" code=%d - %s\n"
+# define	FORMAT_SUM_TTY	GENESIS_GREY "%s" GENESIS_RESET " - %s%s" GENESIS_RESET" code=%d - %s\n"
 # define	FORMAT_SUM_FILE	     "%s - "         "%s"      " code=%d - %s\n"
 #endif	// DEBUG
 
-# define FORMAT_BODY_TTY  " %*s%s|" RESET " %.*s\n"	//	"(depth * \t)|<line x>"
+# define FORMAT_BODY_TTY  " %*s%s|" GENESIS_RESET " %.*s\n"	//	"(depth * \t)|<line x>"
 # define FORMAT_BODY_FILE " %*s|"         " %.*s\n"	//	"(depth * \t)|<line x>"
 
 /**
@@ -79,10 +79,10 @@ static inline const char	*_log_level_color(
 )
 {
 	const char	*colors[5] = {
-		[log_error] = RED,
-		[log_warning] = YELLOW,
-		[log_info] = BLUE,
-		[log_debug] = GREEN,
+		[log_error] = GENESIS_RED,
+		[log_warning] = GENESIS_YELLOW,
+		[log_info] = GENESIS_BLUE,
+		[log_debug] = GENESIS_GREEN,
 		[log_other] = ""
 	};
 
@@ -105,7 +105,7 @@ static inline const char	*_log_level_color(
  * size_t n = _line_len("hello\nworld"); // 5
  * @endcode
  */
-size_t	_line_len(
+static size_t	_line_len(
 	const char *const src
 )
 {

@@ -26,7 +26,7 @@ t_json	*_json_new_content(
 	t_json	*result = NULL;
 	
 	result = mem_alloc(sizeof(t_json));
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 		return (NULL);
 	result->key = _key ?
 		mem_dup(_key, strlen(_key) + 1) :
@@ -42,7 +42,7 @@ void	_json_free_content(
 	t_json *_target
 )
 {
-	if (unlikely(!_target))
+	if (GENESIS_UNLIKELY(!_target))
 		return ;
 	if (_target->key)
 		mem_free(_target->key);
@@ -60,7 +60,7 @@ int	_json_remove_node(
 	t_json	*_curr;
 	t_json	*_prev;
 
-	if (unlikely(!_head || !*_head || !_target))
+	if (GENESIS_UNLIKELY(!_head || !*_head || !_target))
 		return (error_invalid_arg);
 
 	_curr = *_head;
@@ -91,7 +91,7 @@ int	_json_free_all(
 	t_json	*_content = NULL;
 	int		error = error_none;
 
-	if (unlikely(!_target))
+	if (GENESIS_UNLIKELY(!_target))
 		return (error_invalid_arg);
 	else
 		_content = _target;
@@ -114,17 +114,17 @@ t_json	*_json_clone_node(
 	else if (_src->data)
 	{
 		_data = mem_dup(_src->data, strlen(_src->data) + 1);
-		if (unlikely(!_data))
+		if (GENESIS_UNLIKELY(!_data))
 			goto error;
 	}
 
 	node = _json_new_content(_src->key, _src->type, _data);
-	if (unlikely(!node))
+	if (GENESIS_UNLIKELY(!node))
 		goto error;
 	else if (_src->child)
 	{
 		node->child = _json_clone_node(_src->child);
-		if (unlikely(!node->child))
+		if (GENESIS_UNLIKELY(!node->child))
 		{
 			node = NULL;
 			goto error;
@@ -133,7 +133,7 @@ t_json	*_json_clone_node(
 	else if (_src->next)
 	{
 		node->next = _json_clone_node(_src->next);
-		if (unlikely(!node->next))
+		if (GENESIS_UNLIKELY(!node->next))
 		{
 			node = NULL;
 			goto error;

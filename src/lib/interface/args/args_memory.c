@@ -8,7 +8,7 @@
 		//...
 
 	/* Internal */
-#include "../args.h"
+#include "genesis/interface/args.h"
 #include "_internal_/_args.h"
 
 	/* External */
@@ -28,13 +28,13 @@ t_args_parser	*args_parser_new(void)
 	return (_args_mem_new_parser(NULL, NULL));
 }
 
-# ifdef INTERFACE_ARGS_USE_JSON
+# ifdef GENESIS_INTERFACE_ARGS_USE_JSON
 
 t_args_parser	*args_parser_json(
 	JSON	*const	json
 )
 {
-	if (unlikely(!json))
+	if (GENESIS_UNLIKELY(!json))
 		return (NULL);
 
 	return (_args_parser_json(json));
@@ -53,7 +53,7 @@ t_args_parser	*args_parser_add_sub(
 {
 	t_args_parser	*result = NULL;
 
-	if (unlikely(!_parent || !_name))
+	if (GENESIS_UNLIKELY(!_parent || !_name))
 		return (NULL);
 
 	result = _args_parser_add_sub(_parent, _name, _desc);
@@ -73,7 +73,7 @@ t_args_option	*args_parser_add_option(
 {
 	t_args_option	*result = NULL;
 
-	if (unlikely(!_parser || (!_long_name && !_short_name)))
+	if (GENESIS_UNLIKELY(!_parser || (!_long_name && !_short_name)))
 		result = NULL;
 	else
 		result = _args_parser_add_option(_parser, _long_name, _short_name, _desc, _specs);
@@ -94,7 +94,7 @@ t_args_param	*args_parser_add_param(
 {
 	t_args_param	*result = NULL;
 
-	if (unlikely(!_parser || !_name))
+	if (GENESIS_UNLIKELY(!_parser || !_name))
 		return (NULL);
 
 	result = _args_parser_add_param(_parser, _name, _desc, _spec, _type);
@@ -112,7 +112,7 @@ t_args_param	*args_option_add_param(
 {
 	t_args_param	*result = NULL;
 
-	if (unlikely(!_parent || !_name))
+	if (GENESIS_UNLIKELY(!_parent || !_name))
 		return (NULL);
 
 	result = _args_option_add_param(_parent, _name, _desc, _spec, _type);
@@ -125,7 +125,7 @@ void			args_parser_free(
 	t_args_parser *const _parser
 )
 {
-	if (likely(_parser))
+	if (GENESIS_LIKELY(_parser))
 		_args_mem_free_parser(_parser, true);
 }
 
@@ -133,6 +133,6 @@ void			args_output_free(
 	t_args_output *const _out
 )
 {
-	if (likely(_out))
+	if (GENESIS_LIKELY(_out))
 		_args_mem_free_output(_out, true);
 }

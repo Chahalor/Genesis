@@ -15,13 +15,13 @@
 	//...
 
 /* -----| Globals   |----- */
-# include "lib_config.h"
-# include "lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 # include "_types.h"
-# include "../../toml.h"
-#include "../setting.h"
+# include "genesis/files/toml.h"
+#include "genesis/files/toml/setting.h"
 
 /* -----| Modules   |----- */
 	//...
@@ -30,7 +30,7 @@
 /*                                 Macros                                     */
 /* ************************************************************************** */
 
-# define setting (&g_toml_settings)
+# define setting (&genesis_toml_settings)
 
 /* ************************************************************************** */
 /*                                 Prototypes                                 */

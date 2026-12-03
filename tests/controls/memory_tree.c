@@ -17,11 +17,11 @@
 #include "support/control.h"
 
 	/* External */
-#include "memory.h"
-#include "lib/memory/_internal_/_memory.h"
-#include "core/setting/setting.h"
+#include "genesis/memory.h"
+#include "genesis/memory/_internal_/_memory.h"
+#include "genesis/core/setting/setting.h"
 
-#if MEM_MANAGER_TYPE != 1
+#if GENESIS_MEM_MANAGER_TYPE != 1
 # error "memory_tree requires the tree memory manager (MEM_MANAGER_TYPE == 1)"
 #endif
 
@@ -63,17 +63,17 @@ static int	scenario_tree_allocation_failures(
 	G_SETTINGS.allocator.alloc = fail_alloc;
 	G_SETTINGS.allocator.free = fail_free;
 	g_fail_at = 1;
-	ctl_bool("init_first_failure_null", rb_init() == NULL);
+	ctl_bool("init_first_failure_null", mem_rb_init_() == NULL);
 	ctl_uint("init_first_failure_releases", g_releases);
 	g_fail_at = 3;
-	ctl_bool("init_third_failure_null", rb_init() == NULL);
+	ctl_bool("init_third_failure_null", mem_rb_init_() == NULL);
 	ctl_uint("init_third_failure_releases", g_releases);
 	g_fail_at = 0;
-	tree = rb_init();
+	tree = mem_rb_init_();
 	ctl_bool("init_ok", tree != NULL);
 	g_fail_at = g_calls + 1;
 	errno = 0;
-	ctl_bool("node_failure_null", tree && rb_create_node(tree, 8) == NULL);
+	ctl_bool("node_failure_null", tree && mem_rb_create_node_(tree, 8) == NULL);
 	ctl_status("node_failure_errno", errno);
 	if (tree)
 	{

@@ -6,14 +6,14 @@
 #include <stdlib.h>
 
 	/* Internal */
-#include "../_format.h"
+#include "genesis/interface/format/_internal_/_format.h"
 
 	/* External */
-#include "../../../../files/json.h"
+#include "genesis/files/json.h"
 
 /* ----| Prototypes |----- */
 
-int	str_to_number_(
+int	_format_str_to_number(
 	const char	*const	s,
 	int			*const	dest
 );
@@ -37,7 +37,7 @@ char	*genesis_format_builtin_json(
 	char		*result = NULL;
 
 	if (param && *param)
-		str_to_number_(param, &pretty);
+		_format_str_to_number(param, &pretty);
 
 	result = json_stringify((JSON *)json, pretty);
 

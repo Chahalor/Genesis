@@ -14,8 +14,8 @@
 # include <time.h>
 
 /* -----| Globals   |----- */
-# include "standards/lib_config.h"
-# include "standards/lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 # include "times/types.h"
@@ -44,7 +44,7 @@
  * @param	dest_src	the unit to be converted in
  * 
  * @return Converted value. On error returns 0 and sets errno to EINVAL or
- * EOVERFLOW; valid zero sets errno to zero. Use time_convert_checked to
+ * EOVERFLOW; valid zero sets errno to zero. Use genesis_time_convert_checked to
  * distinguish errors without relying on errno.
  * 
  * @pre					base_src and base_dest should be from the enum `e_time_unity`
@@ -52,7 +52,7 @@
  * @ingroup times
  * @version	1.0.0
  */
-time_t	time_convert(
+time_t	genesis_time_convert(
 			const time_t	_src,
 			const unsigned char	_base_src,
 			const unsigned char	_base_dest
@@ -69,11 +69,11 @@ time_t	time_convert(
  * @par Example
  * @code{.c}
  * time_t hours;
- * if (time_convert_checked(7200, time_unity_sec, time_unity_hour, &hours) == 0)
+ * if (genesis_time_convert_checked(7200, time_unity_sec, time_unity_hour, &hours) == 0)
  *     use_hours(hours);
  * @endcode
  */
-int	time_convert_checked(
+int	genesis_time_convert_checked(
 	const time_t src,
 	const unsigned char base_src,
 	const unsigned char base_dest,

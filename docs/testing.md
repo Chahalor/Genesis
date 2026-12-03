@@ -94,7 +94,7 @@ make test
 | --- | --- |
 | `test-strict` | Compile the reviewed modules (core, error, memory, random, times, log, format, UUID) as ISO C11 with `-pedantic -Werror`, without output. |
 | `test-cases` | Run every case against the plain controls. |
-| `test-bucket` | Run the `memory/` and `memory_arena/` cases against controls built with the bucket memory manager (`MEM_MANAGER_TYPE=0`). |
+| `test-bucket` | Run the `memory/` and `memory_arena/` cases against controls built with the bucket memory manager (`GENESIS_MEM_MANAGER_TYPE=0`). |
 | `test-sanitize` | Run every case under AddressSanitizer and UndefinedBehaviorSanitizer, plus the bucket memory cases. |
 | `test-valgrind` | Run every case under Valgrind Memcheck; an error or a leak exits 99 and fails the case. |
 | `test-cppcheck` | Analyze all of standards, core and lib with Cppcheck warnings, style, performance and portability checks (project `tests/genesis.cppcheck`). |
@@ -126,7 +126,7 @@ LeakSanitizer cannot run under process tracing, use
 Cppcheck is configured by the project file `tests/genesis.cppcheck`: analyzed
 paths (`src/standards`, `src/core`, `src/lib`), include directories, the
 `gnu` library (Genesis uses GCC
-builtins such as `__builtin_expect` in `likely`/`unlikely`; without it
+builtins such as `__builtin_expect` in `GENESIS_LIKELY`/`GENESIS_UNLIKELY`; without it
 Cppcheck misreads those conditions) and suppressions. Cppcheck project
 files cannot hold the enabled checks, the exit code or inline suppressions, so
 `test-cppcheck` passes only `--enable`, `--error-exitcode=1` and

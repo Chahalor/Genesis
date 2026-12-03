@@ -25,16 +25,14 @@ MODULE_SOURCES := $(foreach dir,$(MODULE_DIRS),$(wildcard \
 MODULE_OBJECTS := $(patsubst %.c,$(BUILD_DIR)/obj/src/%.o,$(patsubst ../src/%,%,$(MODULE_SOURCES)))
 
 LIB_CFLAGS   := -std=gnu11 -Wall -Wextra -Werror -g3
-LIB_CPPFLAGS := -I../src/standards -I../src/core -I../src -I../src/lib \
-	-I../src/lib/files -I../src/lib/interface
+LIB_CPPFLAGS := -I../include
 
 CONTROLS     := $(sort $(basename $(notdir $(wildcard controls/*.c))))
 CTL_CFLAGS   := -std=c11 -pedantic -Wall -Wextra -Werror -Wstrict-prototypes -g3
-CTL_CPPFLAGS := -D_POSIX_C_SOURCE=200809L -Icontrols -I../src -I../src/core \
-	-I../src/lib -I../src/lib/interface -I../src/standards
+CTL_CPPFLAGS := -D_POSIX_C_SOURCE=200809L -Icontrols -I../include
 
 SAN_FLAGS    := -fno-omit-frame-pointer -fsanitize=address,undefined
-BUCKET_FLAGS := -DMEM_MANAGER_TYPE=0
+BUCKET_FLAGS := -DGENESIS_MEM_MANAGER_TYPE=0
 # Controls also built against the bucket memory manager.
 BUCKET_CONTROLS := memory memory_arena
 
@@ -158,8 +156,7 @@ test-valgrind: $(PLAIN_BINS) deps probe-available
 ## Compile the reviewed modules as strict ISO C11 (-pedantic), no output.
 test-strict:
 	$(CC) -std=c11 -pedantic -Wall -Wextra -Werror -Wstrict-prototypes \
-		-D_POSIX_C_SOURCE=200809L -fsyntax-only -I../src -I../src/core \
-		-I../src/lib -I../src/lib/interface -I../src/standards $(STRICT_SOURCES)
+		-D_POSIX_C_SOURCE=200809L -fsyntax-only -I../include $(STRICT_SOURCES)
 
 ## Cppcheck on standards, core and lib (project: genesis.cppcheck).
 ## Project files cannot hold the checks, exit code or inline suppressions.
@@ -182,8 +179,7 @@ norm: test-cppcheck
 test-dev-format:
 	$(MAKE) -C .. all
 	@mkdir -p $(TB)/dev
-	$(CC) -std=gnu11 -Wall -Wextra -Werror -g3 -I../src -I../src/core \
-		-I../src/lib -I../src/standards ../.dev/main.c $(TARGET) -lm \
+	$(CC) -std=gnu11 -Wall -Wextra -Werror -g3 -I../include ../.dev/main.c $(TARGET) -lm \
 		-o $(TB)/dev/format
 	sh dev/format_demo.sh $(TB)/dev/format
 

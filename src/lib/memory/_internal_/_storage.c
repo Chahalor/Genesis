@@ -21,9 +21,9 @@
 
 
 // --- utilitaires ---
-#if MEM_MANAGER_TYPE == 1
+#if GENESIS_MEM_MANAGER_TYPE == 1
 
-rb_node	*rb_create_node(
+rb_node	*mem_rb_create_node_(
 	rb_tree *T,
 	size_t size
 )
@@ -51,12 +51,12 @@ rb_node	*rb_create_node(
 
 	node->key = (node + 1);
 	node->size = size;
-	node->color = RED;
+	node->color = GENESIS_RED;
 	node->left = node->right = node->parent = T->nil;
 	return (node);
 }
 
-rb_tree	*rb_init(void)
+rb_tree	*mem_rb_init_(void)
 {
 	rb_tree	*T;
 	rb_node	*nil;
@@ -83,7 +83,7 @@ rb_tree	*rb_init(void)
 	}
 
 	memset(nil, 0, sizeof(rb_node));
-	nil->color = BLACK;
+	nil->color = GENESIS_BLACK;
 	nil->left = nil->right = nil->parent = nil;
 	T->nil = nil;
 	T->root = nil;
@@ -139,16 +139,16 @@ static void	rb_insert_fixup(
 	rb_node *z
 )
 {
-	while (z->parent->color == RED)
+	while (z->parent->color == GENESIS_RED)
 	{
 		if (z->parent == z->parent->parent->left)
 		{
 			rb_node	*y = z->parent->parent->right;
-			if (y->color == RED)
+			if (y->color == GENESIS_RED)
 			{
-				z->parent->color = BLACK;
-				y->color = BLACK;
-				z->parent->parent->color = RED;
+				z->parent->color = GENESIS_BLACK;
+				y->color = GENESIS_BLACK;
+				z->parent->parent->color = GENESIS_RED;
 				z = z->parent->parent;
 			}
 			else
@@ -158,19 +158,19 @@ static void	rb_insert_fixup(
 					z = z->parent;
 					rb_left_rotate(T, z);
 				}
-				z->parent->color = BLACK;
-				z->parent->parent->color = RED;
+				z->parent->color = GENESIS_BLACK;
+				z->parent->parent->color = GENESIS_RED;
 				rb_right_rotate(T, z->parent->parent);
 			}
 		}
 		else
 		{
 			rb_node	*y = z->parent->parent->left;
-			if (y->color == RED)
+			if (y->color == GENESIS_RED)
 			{
-				z->parent->color = BLACK;
-				y->color = BLACK;
-				z->parent->parent->color = RED;
+				z->parent->color = GENESIS_BLACK;
+				y->color = GENESIS_BLACK;
+				z->parent->parent->color = GENESIS_RED;
 				z = z->parent->parent;
 			}
 			else
@@ -180,17 +180,17 @@ static void	rb_insert_fixup(
 					z = z->parent;
 					rb_right_rotate(T, z);
 				}
-				z->parent->color = BLACK;
-				z->parent->parent->color = RED;
+				z->parent->color = GENESIS_BLACK;
+				z->parent->parent->color = GENESIS_RED;
 				rb_left_rotate(T, z->parent->parent);
 			}
 		}
 	}
-	T->root->color = BLACK;
+	T->root->color = GENESIS_BLACK;
 }
 
 // --- insertion ---
-void	rb_insert(
+void	mem_rb_insert_(
 	rb_tree *T,
 	rb_node *z
 )
@@ -218,7 +218,7 @@ void	rb_insert(
 }
 
 // --- recherche ---
-rb_node	*rb_search(
+rb_node	*mem_rb_search_(
 	rb_tree *T,
 	void *key
 )
@@ -267,36 +267,36 @@ static void	rb_delete_fixup(
 	rb_node *x
 )
 {
-	while (x != T->root && x->color == BLACK)
+	while (x != T->root && x->color == GENESIS_BLACK)
 	{
 		if (x == x->parent->left)
 		{
 			rb_node	*w = x->parent->right;
 
-			if (w->color == RED)
+			if (w->color == GENESIS_RED)
 			{
-				w->color = BLACK;
-				x->parent->color = RED;
+				w->color = GENESIS_BLACK;
+				x->parent->color = GENESIS_RED;
 				rb_left_rotate(T, x->parent);
 				w = x->parent->right;
 			}
-			if (w->left->color == BLACK && w->right->color == BLACK)
+			if (w->left->color == GENESIS_BLACK && w->right->color == GENESIS_BLACK)
 			{
-				w->color = RED;
+				w->color = GENESIS_RED;
 				x = x->parent;
 			}
 			else
 			{
-				if (w->right->color == BLACK)
+				if (w->right->color == GENESIS_BLACK)
 				{
-					w->left->color = BLACK;
-					w->color = RED;
+					w->left->color = GENESIS_BLACK;
+					w->color = GENESIS_RED;
 					rb_right_rotate(T, w);
 					w = x->parent->right;
 				}
 				w->color = x->parent->color;
-				x->parent->color = BLACK;
-				w->right->color = BLACK;
+				x->parent->color = GENESIS_BLACK;
+				w->right->color = GENESIS_BLACK;
 				rb_left_rotate(T, x->parent);
 				x = T->root;
 			}
@@ -305,40 +305,40 @@ static void	rb_delete_fixup(
 		{
 			rb_node	*w = x->parent->left;
 
-			if (w->color == RED)
+			if (w->color == GENESIS_RED)
 			{
-				w->color = BLACK;
-				x->parent->color = RED;
+				w->color = GENESIS_BLACK;
+				x->parent->color = GENESIS_RED;
 				rb_right_rotate(T, x->parent);
 				w = x->parent->left;
 			}
-			if (w->right->color == BLACK && w->left->color == BLACK)
+			if (w->right->color == GENESIS_BLACK && w->left->color == GENESIS_BLACK)
 			{
-				w->color = RED;
+				w->color = GENESIS_RED;
 				x = x->parent;
 			}
 			else
 			{
-				if (w->left->color == BLACK)
+				if (w->left->color == GENESIS_BLACK)
 				{
-					w->right->color = BLACK;
-					w->color = RED;
+					w->right->color = GENESIS_BLACK;
+					w->color = GENESIS_RED;
 					rb_left_rotate(T, w);
 					w = x->parent->left;
 				}
 				w->color = x->parent->color;
-				x->parent->color = BLACK;
-				w->left->color = BLACK;
+				x->parent->color = GENESIS_BLACK;
+				w->left->color = GENESIS_BLACK;
 				rb_right_rotate(T, x->parent);
 				x = T->root;
 			}
 		}
 	}
-	x->color = BLACK;
+	x->color = GENESIS_BLACK;
 }
 
 // --- suppression ---
-void	rb_delete(
+void	mem_rb_delete_(
 	rb_tree *T,
 	rb_node *z,
 	const int _free
@@ -375,7 +375,7 @@ void	rb_delete(
 		y->color = z->color;
 	}
 
-	if (y_original_color == BLACK)
+	if (y_original_color == GENESIS_BLACK)
 		rb_delete_fixup(T, x);
 	if (_free)
 		G_SETTINGS.allocator.free(z);

@@ -9,7 +9,7 @@
 # include <stdint.h>
 
 	/* Internal */
-# include "../format.h"
+# include "genesis/interface/format.h"
 # include "_internal_/_format.h"
 
 /* ----| Public     |----- */

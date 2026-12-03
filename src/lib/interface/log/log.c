@@ -22,7 +22,7 @@
 
 /* ----| Internals  |----- */
 #include "_internal_/_log.h"
-#include "log.h"
+#include "genesis/interface/log.h"
 
 /* ----| Public     |----- */
 
@@ -45,7 +45,7 @@ int	log_init(
 	const t_log_init *const data
 )
 {
-	if (unlikely(!data))
+	if (GENESIS_UNLIKELY(!data))
 		return (error_invalid_arg);
 
 	return (_log_init(_log_config(NULL), data));

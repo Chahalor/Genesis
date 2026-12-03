@@ -44,7 +44,7 @@ TOML	*_toml_find_child(
 {
 	TOML	*node;
 
-	if (unlikely(!parent || !key))
+	if (GENESIS_UNLIKELY(!parent || !key))
 		return (NULL);
 
 	node = parent->child;
@@ -70,11 +70,11 @@ TOML	*_toml_get_field(
 	size_t	limit = 0;
 	size_t	i = 0;
 
-	if (unlikely(!toml || !field))
+	if (GENESIS_UNLIKELY(!toml || !field))
 		return (NULL);
 
 	split = _toml_split(field);
-	if (unlikely(!split))
+	if (GENESIS_UNLIKELY(!split))
 		return (NULL);
 
 	limit = depth < 0 ? _toml_split_len(split) : (size_t)depth;
@@ -109,7 +109,7 @@ void	*_toml_get(
 	void		*result;
 	t_toml_str	str = {0};
 
-	if (unlikely(_toml_fill_format(key, &str, args) != error_none))
+	if (GENESIS_UNLIKELY(_toml_fill_format(key, &str, args) != error_none))
 	{
 		setting->free(str.content);
 		return (NULL);
@@ -118,7 +118,7 @@ void	*_toml_get(
 
 	node = _toml_get_field(obj, field, -1);
 	setting->free(field);
-	if (unlikely(!node))
+	if (GENESIS_UNLIKELY(!node))
 		return (NULL);
 
 	if (node->type == toml_tok_array || node->type == toml_tok_table)
@@ -135,7 +135,7 @@ size_t	_toml_node_size(
 {
 	size_t	size;
 
-	if (unlikely(!node))
+	if (GENESIS_UNLIKELY(!node))
 		return (0);
 
 	size = sizeof(TOML);
@@ -159,13 +159,13 @@ char	*_toml_stringify(
 
 	if (toml->type == toml_tok_table)
 	{
-		if (unlikely(_toml_append_table(&out, toml, NULL, pretty) != error_none))
+		if (GENESIS_UNLIKELY(_toml_append_table(&out, toml, NULL, pretty) != error_none))
 		{
 			setting->free(out.content);
 			return (NULL);
 		}
 	}
-	else if (unlikely(_toml_append_value(&out, toml, pretty) != error_none))
+	else if (GENESIS_UNLIKELY(_toml_append_value(&out, toml, pretty) != error_none))
 	{
 		setting->free(out.content);
 		return (NULL);
@@ -184,11 +184,11 @@ int	_toml_dump(
 	int		fd;
 
 	fd = fileno(file);
-	if (unlikely(fd < 0))
+	if (GENESIS_UNLIKELY(fd < 0))
 		return (error_invalid_file);
 
 	str = toml_stringify(toml, pretty);
-	if (unlikely(!str))
+	if (GENESIS_UNLIKELY(!str))
 		return (error_alloc_fail);
 
 	write(fd, str, strlen(str));

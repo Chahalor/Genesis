@@ -20,7 +20,7 @@
 
 static t_mem_manager	memory_manager = {0};
 
-#if MEM_MANAGER_TYPE == 0
+#if GENESIS_MEM_MANAGER_TYPE == 0
 t_mem_node	*_mem_find_node(const t_mem_manager *manager, const void *ptr);
 #endif
 
@@ -31,7 +31,7 @@ t_mem_manager	*mem_manager_instance_(void)
 
 size_t	mem_manager_size_(const void *ptr)
 {
-	#if MEM_MANAGER_TYPE == 0
+	#if GENESIS_MEM_MANAGER_TYPE == 0
 	t_mem_node	*node;
 
 	node = _mem_find_node(&memory_manager, ptr);
@@ -41,18 +41,18 @@ size_t	mem_manager_size_(const void *ptr)
 
 	if (!memory_manager.T || !ptr)
 		return (0);
-	node = rb_search(memory_manager.T, (void *)ptr);
+	node = mem_rb_search_(memory_manager.T, (void *)ptr);
 	return (node ? node->size : 0);
 	#endif
 }
 
-#if MEM_MANAGER_TYPE == 0
+#if GENESIS_MEM_MANAGER_TYPE == 0
 
 int	_hash(
 	const void *const ptr
 )
 {
-	return ((int)((uintptr_t)ptr % MEM_BUCKET_SIZE));
+	return ((int)((uintptr_t)ptr % GENESIS_MEM_BUCKET_SIZE));
 }
 
 t_mem_node	*_mem_find_node(
@@ -60,7 +60,7 @@ t_mem_node	*_mem_find_node(
 	const void *const ptr
 )
 {
-	if (unlikely(!manager || !ptr))
+	if (GENESIS_UNLIKELY(!manager || !ptr))
 		return (NULL);
 
 	const int	_id = _hash(ptr);
@@ -80,7 +80,7 @@ int	_mem_register_node(
 	int	_id;
 	t_mem_node	*_current;
 
-	if (unlikely(!manager || !_node))
+	if (GENESIS_UNLIKELY(!manager || !_node))
 		return (EINVAL);
 
 	_id = _hash(_node->content);
@@ -103,7 +103,7 @@ t_mem_node	*_mem_new_node(
 		return (NULL);
 	}
 	result = G_SETTINGS.allocator.alloc(size + sizeof(t_mem_node));
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 	{
 		errno = ENOMEM;
 		return (NULL);
@@ -124,7 +124,7 @@ int	_mem_unregister_node(
 	int	_id;
 	t_mem_node	**link;
 
-	if (unlikely(!manager || !_node))
+	if (GENESIS_UNLIKELY(!manager || !_node))
 		return (EINVAL);
 
 	_id = _hash(_node->content);
@@ -166,7 +166,7 @@ int	mem_alloc__(
 	if (size > SIZE_MAX - sizeof(t_mem_node))
 		return (EOVERFLOW);
 	_node = _mem_new_node(manager, size);
-	if (unlikely(!_node))
+	if (GENESIS_UNLIKELY(!_node))
 		return (errno ? errno : ENOMEM);
 
 	_mem_register_node(manager, _node);
@@ -336,7 +336,7 @@ int	mem_free__(
 	if (!_target)
 		return (0);
 	_node = _mem_find_node(manager, _target);
-	if (unlikely(!_node))
+	if (GENESIS_UNLIKELY(!_node))
 		return (EINVAL);
 	else
 		return (_mem_unregister_node(manager, _node, 1));
@@ -361,7 +361,7 @@ int	mem_free_all__(
 	t_mem_node	*_next;
 	int			_i = 0;
 
-	while (_i < MEM_BUCKET_SIZE)
+	while (_i < GENESIS_MEM_BUCKET_SIZE)
 	{
 		_current = manager->bucket[_i];
 		while (_current)
@@ -389,7 +389,7 @@ void	mem_remove__(t_mem_manager *manager, void *ptr)
 	(void)_mem_unregister_node(manager, node, 0);
 }
 
-# elif MEM_MANAGER_TYPE == 1
+# elif GENESIS_MEM_MANAGER_TYPE == 1
 
 /**
  * @brief	set *_output to a pointer to a newly allocated area and register the node into the manager
@@ -416,11 +416,11 @@ void	*mem_alloc__(
 		errno = EOVERFLOW;
 		return (NULL);
 	}
-	_node = rb_create_node(manager->T, size);
-	if (unlikely(!_node))
+	_node = mem_rb_create_node_(manager->T, size);
+	if (GENESIS_UNLIKELY(!_node))
 		return (NULL);
 
-	rb_insert(manager->T, _node);
+	mem_rb_insert_(manager->T, _node);
 	return (_node->key);
 }
 
@@ -450,7 +450,7 @@ void	*mem_realloc__(
 	if (!ptr)
 		return (mem_alloc__(manager, size));
 
-	_node = rb_search(manager->T, ptr);
+	_node = mem_rb_search_(manager->T, ptr);
 	if (!_node)
 	{
 		errno = EINVAL;
@@ -459,7 +459,7 @@ void	*mem_realloc__(
 
 	if (size == 0)
 	{
-		rb_delete(manager->T, _node, 1);
+		mem_rb_delete_(manager->T, _node, 1);
 		errno = 0;
 		return (NULL);
 	}
@@ -470,13 +470,13 @@ void	*mem_realloc__(
 		return (NULL);
 	}
 
-	_new = rb_create_node(manager->T, size);
-	if (unlikely(!_new))
+	_new = mem_rb_create_node_(manager->T, size);
+	if (GENESIS_UNLIKELY(!_new))
 		return (NULL);
 
 	memcpy(_new->key, _node->key, _node->size < size ? _node->size : size);
-	rb_insert(manager->T, _new);
-	rb_delete(manager->T, _node, true);
+	mem_rb_insert_(manager->T, _new);
+	mem_rb_delete_(manager->T, _node, true);
 	return (_new->key);
 }
 
@@ -510,10 +510,10 @@ void	*mem_dup__(
 		return (NULL);
 	}
 
-	_target = rb_search(manager->T, (void *)ptr);
+	_target = mem_rb_search_(manager->T, (void *)ptr);
 	if (size == -1)
 	{
-		if (unlikely(!_target))
+		if (GENESIS_UNLIKELY(!_target))
 		{
 			errno = EINVAL;
 			return (NULL);
@@ -536,12 +536,12 @@ void	*mem_dup__(
 		return (NULL);
 	}
 
-	_new = rb_create_node(manager->T, _copy_size);
+	_new = mem_rb_create_node_(manager->T, _copy_size);
 	if (!_new)
 		return (NULL);
 
 	memcpy(_new->key, ptr, _copy_size);
-	rb_insert(manager->T, _new);
+	mem_rb_insert_(manager->T, _new);
 	return (_new->key);
 }
 
@@ -562,15 +562,15 @@ int	mem_free__(
 	void *_target
 )
 {
-	rb_node	*_node = rb_search(manager->T, _target); // _mem_find_node(manager, _target);
+	rb_node	*_node = mem_rb_search_(manager->T, _target); // _mem_find_node(manager, _target);
 
 	if (!_target)
 		return (0);
 
-	if (unlikely(!_node))
+	if (GENESIS_UNLIKELY(!_node))
 		return (EINVAL);
 	else
-		return (rb_delete(manager->T, _node, true), error_none);
+		return (mem_rb_delete_(manager->T, _node, true), error_none);
 		// return (_mem_unregister_node(manager, _node, 1));
 }
 
@@ -590,7 +590,7 @@ static void	mem_free_all_recur__(
 	rb_node *_node
 )
 {
-	if (unlikely(_node == T->nil))
+	if (GENESIS_UNLIKELY(_node == T->nil))
 		return ;
 
 	mem_free_all_recur__(T, _node->left);
@@ -613,7 +613,7 @@ int	mem_free_all__(
 	t_mem_manager *const manager
 )
 {
-	if (unlikely(!manager->T))
+	if (GENESIS_UNLIKELY(!manager->T))
 		return (0);
 
 	mem_free_all_recur__(manager->T, manager->T->root);
@@ -628,12 +628,12 @@ void	mem_remove__(
 	void			*const	ptr
 )
 {
-	rb_node	*node = rb_search(manager->T, ptr);
+	rb_node	*node = mem_rb_search_(manager->T, ptr);
 
-	if (unlikely(!node))
+	if (GENESIS_UNLIKELY(!node))
 		return ;
 
-	rb_delete(manager->T, node, false);
+	mem_rb_delete_(manager->T, node, false);
 }
 
 #else
@@ -668,7 +668,7 @@ void	*mem_manager_(
 	if (_access == mem_manager_access_free_all)
 		mem_arena_release_all_(manager);
 
-	#if MEM_MANAGER_TYPE == 0
+	#if GENESIS_MEM_MANAGER_TYPE == 0
 	if (_access != mem_manager_access_free_all
 		&& (!G_SETTINGS.allocator.alloc || !G_SETTINGS.allocator.free))
 	{
@@ -677,11 +677,11 @@ void	*mem_manager_(
 	}
 	#endif
 
-	#if MEM_MANAGER_TYPE == 1
+	#if GENESIS_MEM_MANAGER_TYPE == 1
 
 	if (!manager->T && _access != mem_manager_access_free_all && _access != mem_manager_access_free)
 	{
-		manager->T = rb_init();
+		manager->T = mem_rb_init_();
 		if (!manager->T)
 			return (NULL);
 	}
@@ -698,7 +698,7 @@ void	*mem_manager_(
 	{
 		case (mem_manager_access_alloc):
 		{
-			#if MEM_MANAGER_TYPE == 0
+			#if GENESIS_MEM_MANAGER_TYPE == 0
 			int status = mem_alloc__(manager, size, &out);
 			if (status != 0)
 				errno = status;
@@ -709,7 +709,7 @@ void	*mem_manager_(
 		}
 		case (mem_manager_access_realloc):
 		{
-			#if MEM_MANAGER_TYPE == 0
+			#if GENESIS_MEM_MANAGER_TYPE == 0
 			int status = mem_realloc__(manager, (void *)ptr, size, &out);
 			if (status != 0)
 				errno = status;
@@ -722,7 +722,7 @@ void	*mem_manager_(
 		}
 		case (mem_manager_access_dup):
 		{
-			#if MEM_MANAGER_TYPE == 0
+			#if GENESIS_MEM_MANAGER_TYPE == 0
 			int status = mem_dup__(manager, ptr, (ssize_t)size, &out);
 			if (status != 0)
 				errno = status;

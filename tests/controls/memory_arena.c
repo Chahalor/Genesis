@@ -18,8 +18,8 @@
 #include "support/control.h"
 
 	/* External */
-#include "memory.h"
-#include "core/setting/setting.h"
+#include "genesis/memory.h"
+#include "genesis/core/setting/setting.h"
 
 /* ----| Internals  |----- */
 

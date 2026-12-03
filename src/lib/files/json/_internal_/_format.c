@@ -37,14 +37,14 @@ int	_json_fill_format(
 	size_t	_i = 0;
 	int		_errnum = error_none;
 
-	if (unlikely(!_str || !_result || !_args))
+	if (GENESIS_UNLIKELY(!_str || !_result || !_args))
 		return (error_invalid_arg);
 	while (_str[_i])
 	{
 		if (_str[_i] != '%')
 		{
 			_errnum = _json_str_append_char(_result, _str[_i]);
-			if (unlikely(_errnum != error_none))
+			if (GENESIS_UNLIKELY(_errnum != error_none))
 				return (_errnum);
 			_i++;
 			continue;
@@ -55,7 +55,7 @@ int	_json_fill_format(
 		if (_str[_i + 1] == '%')
 		{
 			_errnum = _json_str_append_char(_result, '%');
-			if (unlikely(_errnum != error_none))
+			if (GENESIS_UNLIKELY(_errnum != error_none))
 				return (_errnum);
 			_i += 2;
 			continue;
@@ -70,7 +70,7 @@ int	_json_fill_format(
 				long long	_value = va_arg(*_args, long);
 
 				_errnum = _json_add_value(_result, &_value, _json_format_type_long);
-				if (unlikely(_errnum != error_none))
+				if (GENESIS_UNLIKELY(_errnum != error_none))
 					return (_errnum);
 				_i += 3;
 				continue;
@@ -80,7 +80,7 @@ int	_json_fill_format(
 				unsigned long long	_value = va_arg(*_args, unsigned long);
 
 				_errnum = _json_add_value(_result, &_value, _json_format_type_hex);
-				if (unlikely(_errnum != error_none))
+				if (GENESIS_UNLIKELY(_errnum != error_none))
 					return (_errnum);
 				_i += 3;
 				continue;
@@ -111,7 +111,7 @@ int	_json_fill_format(
 				unsigned long long	_value = (unsigned long long)(uintptr_t)va_arg(*_args, void *);
 
 				_errnum = _json_str_append_n(_result, "0x", 2);
-				if (unlikely(_errnum != error_none))
+				if (GENESIS_UNLIKELY(_errnum != error_none))
 					return (_errnum);
 				_errnum = _json_add_value(_result, &_value, _json_format_type_hex);
 				break;
@@ -132,13 +132,13 @@ int	_json_fill_format(
 			}
 			default:
 				_errnum = _json_str_append_char(_result, '%');
-				if (unlikely(_errnum != error_none))
+				if (GENESIS_UNLIKELY(_errnum != error_none))
 					return (_errnum);
 				_errnum = _json_str_append_char(_result, c);
 				break;
 			}
 		}
-		if (unlikely(_errnum != error_none))
+		if (GENESIS_UNLIKELY(_errnum != error_none))
 			return (_errnum);
 		_i += 2;
 	}

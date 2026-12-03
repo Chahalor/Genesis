@@ -16,8 +16,8 @@
 #include "manager.h"
 
 	/* External */
-#include "files/toml.h"
-#include "interface/args.h"
+#include "genesis/files/toml.h"
+#include "genesis/interface/args.h"
 
 /* ----| Prototypes |----- */
 	//...
@@ -31,12 +31,12 @@ static char	*_str_dup(
 	char	*result;
 	size_t	len;
 
-	if (unlikely(!src))
+	if (GENESIS_UNLIKELY(!src))
 		return (NULL);
 
 	len = strlen(src);
 	result = mem_alloc(len + 1);
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 		return (NULL);
 
 	memcpy(result, src, len + 1);
@@ -59,18 +59,18 @@ static int	_set_default_config_path(
 	else
 	{
 		base = getenv("HOME");
-		if (unlikely(!base || !*base))
+		if (GENESIS_UNLIKELY(!base || !*base))
 			return (-ENOENT);
 
 		dir = path_join(base, ".config/" DEFAULT_CONFIG_DIR);
 	}
 
-	if (unlikely(!dir))
+	if (GENESIS_UNLIKELY(!dir))
 		return (error_alloc_fail);
 
 	config->consts.path_config_file = path_join(dir, DEFAULT_CONFIG_FILE);
 	mem_free(dir);
-	if (unlikely(!config->consts.path_config_file))
+	if (GENESIS_UNLIKELY(!config->consts.path_config_file))
 		return (error_alloc_fail);
 
 	config->config_file = config->consts.path_config_file;
@@ -92,13 +92,13 @@ static int	_set_default_cache_path(
 	else
 	{
 		base = getenv("HOME");
-		if (unlikely(!base || !*base))
+		if (GENESIS_UNLIKELY(!base || !*base))
 			return (-ENOENT);
 
 		config->consts.path_cache_dir = path_join(base, DEFAULT_CACHE_DIR);
 	}
 
-	if (unlikely(!config->consts.path_cache_dir))
+	if (GENESIS_UNLIKELY(!config->consts.path_cache_dir))
 		return (error_alloc_fail);
 
 	return (error_none);
@@ -112,7 +112,7 @@ static int	_set_default_modules_path(
 		return (error_none);
 
 	config->consts.path_modules_file = path_join(config->consts.path_cache_dir, DEFAULT_MODULES_FILE);
-	if (unlikely(!config->consts.path_modules_file))
+	if (GENESIS_UNLIKELY(!config->consts.path_modules_file))
 		return (error_alloc_fail);
 
 	return (error_none);
@@ -133,15 +133,15 @@ static int	_set_config_defaults(
 	}
 
 	err = _set_default_config_path(config);
-	if (unlikely(err))
+	if (GENESIS_UNLIKELY(err))
 		return (err);
 
 	err = _set_default_cache_path(config);
-	if (unlikely(err))
+	if (GENESIS_UNLIKELY(err))
 		return (err);
 
 	err = _set_default_modules_path(config);
-	if (unlikely(err))
+	if (GENESIS_UNLIKELY(err))
 		return (err);
 
 	if (!config->consts.url_git)
@@ -175,7 +175,7 @@ static int	_write_config(
 	int		mkdir_err;
 
 	config_file = toml_new();
-	if (unlikely(!config_file))
+	if (GENESIS_UNLIKELY(!config_file))
 	{
 		toml_error_dump(stderr);
 		return (toml_errno());
@@ -186,21 +186,21 @@ static int	_write_config(
 	toml_set(config_file, "url-remote", config->consts.url_git);
 	toml_set(config_file, "path-cache", config->consts.path_cache_dir);
 
-	if (unlikely((config->cli.verbose)))
+	if (GENESIS_UNLIKELY((config->cli.verbose)))
 		printf("Creating config parent directories\n");
 
 	mkdir_err = mkdir_parent(config->consts.path_config_file);
-	if (unlikely(mkdir_err))
+	if (GENESIS_UNLIKELY(mkdir_err))
 	{
 		toml_unload(config_file);
 		return (mkdir_err);
 	}
 
-	if (unlikely((config->cli.verbose)))
+	if (GENESIS_UNLIKELY((config->cli.verbose)))
 		printf("Writing config file: %s\n", config->consts.path_config_file);
 
 	file = fopen(config->consts.path_config_file, "w");
-	if (unlikely(!file))
+	if (GENESIS_UNLIKELY(!file))
 	{
 		fprintf(stderr, "could not open %s: %s\n",
 			config->consts.path_config_file, strerror(errno));
@@ -212,7 +212,7 @@ static int	_write_config(
 	fclose(file);
 	toml_unload(config_file);
 
-	if (unlikely((config->cli.verbose)))
+	if (GENESIS_UNLIKELY((config->cli.verbose)))
 		printf("Config file created\n");
 
 	return (error_none);
@@ -229,7 +229,7 @@ int	execute(
 	int		status;
 
 	pid = fork();
-	if (unlikely(pid == -1))
+	if (GENESIS_UNLIKELY(pid == -1))
 	{
 		perror("fork");
 		return (-errno);
@@ -269,12 +269,12 @@ int	config_load(
 	char	*version_str;
 
 	result = _set_default_config_path(config);
-	if (unlikely(result))
+	if (GENESIS_UNLIKELY(result))
 		return (result);
 
 	errno = 0;
 	file = toml_load_file(path);
-	if (unlikely(!file))
+	if (GENESIS_UNLIKELY(!file))
 	{
 		if (toml_errno())
 		{
@@ -292,13 +292,13 @@ int	config_load(
 		}
 
 		defaults_err = _set_config_defaults(config);
-		if (unlikely(defaults_err))
+		if (GENESIS_UNLIKELY(defaults_err))
 			return (defaults_err);
 
-		if (unlikely(_write_config(config)))
+		if (GENESIS_UNLIKELY(_write_config(config)))
 			return (1);
 
-		if (unlikely((config->cli.verbose)))
+		if (GENESIS_UNLIKELY((config->cli.verbose)))
 		{
 			printf("No default config file found, writing a new one at %s\n", config->consts.path_config_file);
 			printf("Defaults values:\n");
@@ -311,7 +311,7 @@ int	config_load(
 		return (result);
 	}
 
-	if (unlikely((config->cli.verbose)))
+	if (GENESIS_UNLIKELY((config->cli.verbose)))
 		printf("Loaded config file: %s\n", path ? path : config->consts.path_config_file);
 
 	if (!config->consts.url_git)
@@ -329,7 +329,7 @@ int	config_load(
 		config->consts.path_cache_dir = _str_dup(toml_get(file, "path-cache"));
 
 	result = _set_config_defaults(config);
-	if (unlikely(result))
+	if (GENESIS_UNLIKELY(result))
 	{
 		toml_unload(file);
 		return (result);
@@ -352,7 +352,7 @@ int	modules_load(
 	struct s_conf_file *const	f = &config->lib;
 
 	f->toml = toml_load_file(path);
-	if (unlikely(!f->toml))
+	if (GENESIS_UNLIKELY(!f->toml))
 	{
 		toml_error_dump(stderr);
 		return (toml_errno());
@@ -384,7 +384,7 @@ int	modules_load(
 			continue ;
 
 		new = module_new();
-		if (unlikely(!new))
+		if (GENESIS_UNLIKELY(!new))
 			return (1);
 
 		new->name = toml_get(array, "name");
@@ -436,21 +436,21 @@ int	init_cache(
 	int			empty;
 	int			err;
 
-	if (unlikely(!config->consts.url_git || !*config->consts.url_git))
+	if (GENESIS_UNLIKELY(!config->consts.url_git || !*config->consts.url_git))
 	{
 		fprintf(stderr, "missing cache remote url\n");
 		return (-EINVAL);
 	}
 
-	if (unlikely((config->cli.verbose)))
+	if (GENESIS_UNLIKELY((config->cli.verbose)))
 		printf("Checking cache directory: %s\n", config->consts.path_cache_dir);
 
 	if (!stat(config->consts.path_cache_dir, &st))
 	{
-		if (unlikely((config->cli.verbose)))
+		if (GENESIS_UNLIKELY((config->cli.verbose)))
 			printf("Cache path exists\n");
 
-		if (unlikely(!S_ISDIR(st.st_mode)))
+		if (GENESIS_UNLIKELY(!S_ISDIR(st.st_mode)))
 		{
 			fprintf(stderr, "cache path exists and is not a directory: %s\n", config->consts.path_cache_dir);
 			return (-ENOTDIR);
@@ -458,36 +458,36 @@ int	init_cache(
 
 		if (cache_has_git_metadata(config->consts.path_cache_dir))
 		{
-			if (unlikely((config->cli.verbose)))
+			if (GENESIS_UNLIKELY((config->cli.verbose)))
 				printf("Cache already initialized at %s\n", config->consts.path_cache_dir);
 			return (error_none);
 		}
 
 		empty = is_dir_empty(config->consts.path_cache_dir);
-		if (unlikely(empty < 0))
+		if (GENESIS_UNLIKELY(empty < 0))
 			return (empty);
-		if (unlikely(!empty))
+		if (GENESIS_UNLIKELY(!empty))
 		{
 			fprintf(stderr, "cache directory is not empty and is not a git repo: %s\n", config->consts.path_cache_dir);
 			return (-EEXIST);
 		}
 
-		if (unlikely((config->cli.verbose)))
+		if (GENESIS_UNLIKELY((config->cli.verbose)))
 			printf("Cache directory is empty, cloning into it\n");
 	}
 	else if (errno == ENOENT)
 	{
-		if (unlikely((config->cli.verbose)))
+		if (GENESIS_UNLIKELY((config->cli.verbose)))
 			printf("Cache directory does not exist, creating parent directories\n");
 
 		err = mkdir_parent(config->consts.path_cache_dir);
-		if (unlikely(err))
+		if (GENESIS_UNLIKELY(err))
 			return (err);
 	}
 	else
 		return (-errno);
 
-	if (unlikely((config->cli.verbose)))
+	if (GENESIS_UNLIKELY((config->cli.verbose)))
 	{
 		printf("Cloning cache from '%s' into '%s'\n",
 			config->consts.url_git, config->consts.path_cache_dir);
@@ -503,7 +503,7 @@ int	init_all(
 {
 	int	err = 0;
 
-	if (unlikely((config->cli.verbose)))
+	if (GENESIS_UNLIKELY((config->cli.verbose)))
 		printf("Initializing genesis manager session\n");
 
 	err = config_load(config, config->consts.path_config_file, true);
@@ -515,10 +515,10 @@ int	init_all(
 	if (err)
 	{
 		err = _write_config(config);
-		if (unlikely(err))
+		if (GENESIS_UNLIKELY(err))
 			return (err);
 	}
-	else if (unlikely((config->cli.verbose)))
+	else if (GENESIS_UNLIKELY((config->cli.verbose)))
 		printf("Config file already exists, keeping current settings\n");
 
 	err = init_cache(config);

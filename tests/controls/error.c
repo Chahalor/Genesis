@@ -12,7 +12,7 @@
 #include "support/control.h"
 
 	/* External */
-#include "lib/error.h"
+#include "genesis/error.h"
 
 /* ----| Internals  |----- */
 

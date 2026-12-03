@@ -18,7 +18,7 @@
 	//...
 
 /* -----| Internals |----- */
-#include "../types.h"
+#include "genesis/files/toml/types.h"
 
 /* -----| Modules   |----- */
 	//...

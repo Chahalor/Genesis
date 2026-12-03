@@ -7,19 +7,9 @@ CPPFLAGS        ?=
 REL_DIR         := $(shell realpath --relative-to="$(ROOT_DIR)" .)
 DIR_NAME        := $(notdir $(REL_DIR))
 
-# Each product sees headers from its dependencies (standards <- core <- lib). Lib also has temporary
-# short include paths for modules still being migrated to the src/ layout.
-INCLUDE_DIRS := $(ROOT_DIR)/src/standards
-ifneq ($(filter src/core% src/lib%,$(REL_DIR)),)
-INCLUDE_DIRS += $(ROOT_DIR)/src/core
-endif
-ifneq ($(filter src/lib%,$(REL_DIR)),)
-INCLUDE_DIRS += \
-	$(ROOT_DIR)/src \
-	$(ROOT_DIR)/src/lib \
-	$(ROOT_DIR)/src/lib/files \
-	$(ROOT_DIR)/src/lib/interface
-endif
+# Every product includes headers as "genesis/...", resolved through include/genesis (symlink to
+# src/lib, which links standards/ and core/), exactly as an installed copy would.
+INCLUDE_DIRS := $(ROOT_DIR)/include
 
 CPPFLAGS        += $(addprefix -I,$(INCLUDE_DIRS)) -MMD -MP
 

@@ -24,7 +24,7 @@ static char *_getline(
 	const char *_end
 )
 {
-	char	_buffer[BUFFER_SIZE];
+	char	_buffer[GENESIS_BUFFER_SIZE];
 	size_t	_endlen = strlen(_end);
 	size_t	_n;
 	long	_start;
@@ -38,7 +38,7 @@ static char *_getline(
 	if (_start < 0)
 		goto error;
 
-	while ((_n = fread(_buffer, 1, BUFFER_SIZE, _file)) > 0)
+	while ((_n = fread(_buffer, 1, GENESIS_BUFFER_SIZE, _file)) > 0)
 	{
 		void	*p = (_endlen == 1) ?
 						memchr(_buffer, _end[0], _n) :
@@ -128,7 +128,7 @@ static void	_trim_end(const char *start, char *end)
  *
  * @return One of e_interface_dotenv_error.
  */
-t_interface_dotenv_error	_parse_line(
+static t_interface_dotenv_error	_parse_line(
 	char		*const line,
 	t_env_pair	*const output
 )
@@ -216,11 +216,11 @@ t_interface_dotenv_error	_parse_line(
 	return (dotenv_error_success);
 }
 
-t_interface_dotenv_error	_export_variable(
+static t_interface_dotenv_error	_export_variable(
 	const t_env_pair	*const	pair
 )
 {
-	if (unlikely(!pair))
+	if (GENESIS_UNLIKELY(!pair))
 		return (0);
 
 	fprintf(stderr, "variable_overwrite = %d", SETTINGS.variable_overwrite);	//rm
@@ -243,7 +243,7 @@ t_interface_dotenv_error	_dotenv_load_file(
 	result = error_none;
 
 	_file = fopen(_path, "r");
-	if (unlikely(!_file))
+	if (GENESIS_UNLIKELY(!_file))
 	{
 		result = dotenv_error_system;
 		goto error;
@@ -255,14 +255,14 @@ t_interface_dotenv_error	_dotenv_load_file(
 
 		result = _parse_line(_line, &pair);
 
-		if (unlikely(result))
+		if (GENESIS_UNLIKELY(result))
 		{
 			mem_free(_line);
 			goto error;
 		}
 
 		result = _export_variable(&pair);
-		if (unlikely(result))
+		if (GENESIS_UNLIKELY(result))
 		{
 			mem_free(pair.key);
 			mem_free(pair.value);

@@ -25,13 +25,13 @@ static int	_toml_replace_node_value(
 {
 	char	*new_data = NULL;
 
-	if (unlikely(!target))
+	if (GENESIS_UNLIKELY(!target))
 		return (error_invalid_arg);
 
 	if (data)
 	{
 		new_data = setting->dup(data, strlen(data) + 1);
-		if (unlikely(!new_data))
+		if (GENESIS_UNLIKELY(!new_data))
 			return (error_alloc_fail);
 	}
 
@@ -54,7 +54,7 @@ static char	*_toml_format_field(
 {
 	t_toml_str	result = {0};
 
-	if (unlikely(_toml_fill_format(field, &result, args) != error_none))
+	if (GENESIS_UNLIKELY(_toml_fill_format(field, &result, args) != error_none))
 	{
 		setting->free(result.content);
 		return (NULL);
@@ -73,7 +73,7 @@ static int	_toml_detach_child(
 	TOML	*node;
 	TOML	*prev = NULL;
 
-	if (unlikely(!parent || !target))
+	if (GENESIS_UNLIKELY(!parent || !target))
 		return (error_invalid_arg);
 
 	node = parent->child;
@@ -106,16 +106,16 @@ static int	_toml_append_key_value(
 	int	errnum;
 
 	errnum = _toml_append_indent(out, 0, 0);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		return (errnum);
 	errnum = _toml_str_append_n(out, node->key, strlen(node->key));
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		return (errnum);
 	errnum = _toml_str_append_n(out, pretty ? " = " : "=", pretty ? 3 : 1);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		return (errnum);
 	errnum = _toml_append_value(out, node, pretty);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		return (errnum);
 	return (_toml_str_append_char(out, '\n'));
 }
@@ -146,7 +146,7 @@ int	_toml_add_child(
 {
 	TOML	*node;
 
-	if (unlikely(!parent || !child))
+	if (GENESIS_UNLIKELY(!parent || !child))
 		return (error_invalid_arg);
 
 	if (!parent->child)
@@ -177,18 +177,18 @@ int	_toml_set_field(
 	size_t	len;
 	int		errnum;
 
-	if (unlikely(!toml || !field))
+	if (GENESIS_UNLIKELY(!toml || !field))
 		return (error_invalid_arg);
 
-	if (unlikely(!*toml))
+	if (GENESIS_UNLIKELY(!*toml))
 	{
 		*toml = _toml_new_content(NULL, toml_tok_table, NULL);
-		if (unlikely(!*toml))
+		if (GENESIS_UNLIKELY(!*toml))
 			return (error_alloc_fail);
 	}
 
 	split = _toml_split(field);
-	if (unlikely(!split))
+	if (GENESIS_UNLIKELY(!split))
 		return (error_alloc_fail);
 
 	len = _toml_split_len(split);
@@ -201,14 +201,14 @@ int	_toml_set_field(
 		{
 			child = _toml_new_content(split[i],
 					i + 1 == len ? type : toml_tok_table, NULL);
-			if (unlikely(!child))
+			if (GENESIS_UNLIKELY(!child))
 			{
 				setting->free(split);
 				return (error_alloc_fail);
 			}
 
 			errnum = _toml_add_child(current, child);
-			if (unlikely(errnum != error_none))
+			if (GENESIS_UNLIKELY(errnum != error_none))
 			{
 				_toml_free_content(child);
 				setting->free(split);
@@ -242,15 +242,15 @@ int	_toml_set_node(
 	TOML	*clone;
 	int		errnum;
 
-	if (unlikely(!toml || !field || (value && value->type != type)))
+	if (GENESIS_UNLIKELY(!toml || !field || (value && value->type != type)))
 		return (error_invalid_arg);
 
 	errnum = _toml_set_field(toml, field, NULL, type);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		return (errnum);
 
 	target = _toml_get_field(*toml, field, -1);
-	if (unlikely(!target))
+	if (GENESIS_UNLIKELY(!target))
 		return (error_invalid_arg);
 
 	_toml_free_content(target->child);
@@ -259,7 +259,7 @@ int	_toml_set_node(
 		return (error_none);
 
 	clone = _toml_clone_node(value->child);
-	if (unlikely(!clone))
+	if (GENESIS_UNLIKELY(!clone))
 		return (error_alloc_fail);
 
 	target->child = clone;
@@ -279,14 +279,14 @@ int	_toml_unset(
 	int		depth;
 	int		errnum;
 
-	if (unlikely(!toml || !*toml || !field))
+	if (GENESIS_UNLIKELY(!toml || !*toml || !field))
 		return (error_invalid_arg);
 
 	field_buf = NULL;
 	if (args)
 	{
 		field_buf = _toml_format_field(field, args);
-		if (unlikely(!field_buf))
+		if (GENESIS_UNLIKELY(!field_buf))
 			return (error_alloc_fail);
 		field = field_buf;
 	}
@@ -318,7 +318,7 @@ int	_toml_set_number_va_args(
 
 	root = toml;
 	errnum = _toml_fill_format(field, &str_field, args);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		goto cleanup;
 
 	errnum = _toml_set_field(&root, str_field.content, data, toml_tok_int);
@@ -342,7 +342,7 @@ int	_toml_set_container_va(
 
 	root = toml;
 	errnum = _toml_fill_format(field, &str_field, args);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		goto cleanup;
 
 	errnum = _toml_set_node(&root, str_field.content, var, type);
@@ -368,7 +368,7 @@ int	_toml_set_wild(
 	root = toml;
 	data = NULL;
 	errnum = _toml_fill_format(field, &str_field, args);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		goto cleanup;
 	if (type == toml_tok_table || type == toml_tok_array)
 		errnum = _toml_set_node(&root, str_field.content, var, type);
@@ -389,7 +389,7 @@ int	_toml_set_wild(
 						*(const int *)var ? sizeof("true") : sizeof("false"));
 			else
 				data = setting->dup(var, strlen((const char *)var) + 1);
-			if (unlikely(!data))
+			if (GENESIS_UNLIKELY(!data))
 				errnum = error_alloc_fail;
 			else
 				errnum = _toml_set_field(&root, str_field.content, data, type);
@@ -413,13 +413,13 @@ static int	_toml_append_clone_child(
 	TOML	*node;
 
 	node = _toml_new_content(NULL, type, NULL);
-	if (unlikely(!node))
+	if (GENESIS_UNLIKELY(!node))
 		return (error_alloc_fail);
 
 	else if (src->child)
 	{
 		node->child = _toml_clone_node(src->child);
-		if (unlikely(!node->child))
+		if (GENESIS_UNLIKELY(!node->child))
 		{
 			_toml_free_content(node);
 			return (error_alloc_fail);
@@ -442,7 +442,7 @@ int	_toml_array_append(
 		return (_toml_append_clone_child(toml, value, type));
 
 	data = NULL;
-	if (unlikely(!value))
+	if (GENESIS_UNLIKELY(!value))
 		return (error_invalid_arg);
 	else if (type == toml_tok_int)
 		data = _toml_itoa(*(const int *)value);
@@ -454,11 +454,11 @@ int	_toml_array_append(
 	else
 		return (error_invalid_arg);
 
-	if (type != toml_tok_null && unlikely(!data))
+	if (type != toml_tok_null && GENESIS_UNLIKELY(!data))
 		return (error_alloc_fail);
 
 	node = _toml_new_content(NULL, type, data);
-	if (unlikely(!node))
+	if (GENESIS_UNLIKELY(!node))
 	{
 		setting->free(data);
 		return (error_alloc_fail);
@@ -476,7 +476,7 @@ int	_toml_array_pop(
 	TOML	*prev;
 	size_t	i;
 
-	if (unlikely(!toml || toml->type != toml_tok_array))
+	if (GENESIS_UNLIKELY(!toml || toml->type != toml_tok_array))
 		return (error_invalid_arg);
 
 	node = toml->child;
@@ -517,11 +517,11 @@ int	_toml_set_from_array(
 
 	memset(&str_field, 0, sizeof(str_field));
 	array_node = _toml_new_content(NULL, toml_tok_array, NULL);
-	if (unlikely(!array_node))
+	if (GENESIS_UNLIKELY(!array_node))
 		return (error_alloc_fail);
 
 	errnum = _toml_fill_format(field, &str_field, args);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		goto cleanup;
 
 	i = 0;
@@ -537,7 +537,7 @@ int	_toml_set_from_array(
 			errnum = toml_array_append(array_node, NULL, type);
 		else
 			errnum = error_invalid_arg;
-		if (unlikely(errnum != error_none))
+		if (GENESIS_UNLIKELY(errnum != error_none))
 			goto cleanup;
 		i++;
 	}
@@ -565,7 +565,7 @@ int	_toml_append_indent(
 	while (i < depth * pretty)
 	{
 		errnum = _toml_str_append_char(out, ' ');
-		if (unlikely(errnum != error_none))
+		if (GENESIS_UNLIKELY(errnum != error_none))
 			return (errnum);
 		i++;
 	}
@@ -581,7 +581,7 @@ static int	_toml_append_quoted(
 	int		errnum;
 
 	errnum = _toml_str_append_char(out, '"');
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		return (errnum);
 	i = 0;
 	while (value && value[i])
@@ -594,7 +594,7 @@ static int	_toml_append_quoted(
 			errnum = _toml_str_append_n(out, "\\t", 2);
 		else
 			errnum = _toml_str_append_char(out, value[i]);
-		if (unlikely(errnum != error_none))
+		if (GENESIS_UNLIKELY(errnum != error_none))
 			return (errnum);
 		if (value[i] == '\n' || value[i] == '\t')
 		{
@@ -621,20 +621,20 @@ int	_toml_append_value(
 	else if (node->type == toml_tok_array)
 	{
 		errnum = _toml_str_append_char(out, '[');
-		if (unlikely(errnum != error_none))
+		if (GENESIS_UNLIKELY(errnum != error_none))
 			return (errnum);
 
 		child = node->child;
 		while (child)
 		{
 			errnum = _toml_append_value(out, child, pretty);
-			if (unlikely(errnum != error_none))
+			if (GENESIS_UNLIKELY(errnum != error_none))
 				return (errnum);
 
 			else if (child->next)
 			{
 				errnum = _toml_str_append_n(out, pretty ? ", " : ",", pretty ? 2 : 1);
-				if (unlikely(errnum != error_none))
+				if (GENESIS_UNLIKELY(errnum != error_none))
 					return (errnum);
 			}
 			child = child->next;
@@ -662,13 +662,13 @@ int	_toml_append_table(
 	if (prefix && *prefix)
 	{
 		errnum = _toml_str_append_char(out, '[');
-		if (unlikely(errnum != error_none))
+		if (GENESIS_UNLIKELY(errnum != error_none))
 			return (errnum);
 		errnum = _toml_str_append_n(out, prefix, strlen(prefix));
-		if (unlikely(errnum != error_none))
+		if (GENESIS_UNLIKELY(errnum != error_none))
 			return (errnum);
 		errnum = _toml_str_append_n(out, "]\n", 2);
-		if (unlikely(errnum != error_none))
+		if (GENESIS_UNLIKELY(errnum != error_none))
 			return (errnum);
 	}
 
@@ -678,7 +678,7 @@ int	_toml_append_table(
 		if (node->type != toml_tok_table)
 		{
 			errnum = _toml_append_key_value(out, node, pretty);
-			if (unlikely(errnum != error_none))
+			if (GENESIS_UNLIKELY(errnum != error_none))
 				return (errnum);
 		}
 		node = node->next;
@@ -693,15 +693,15 @@ int	_toml_append_table(
 				_toml_str_append_char(out, '\n');
 
 			path = _toml_child_path(prefix, node->key);
-			if (unlikely(!path))
+			if (GENESIS_UNLIKELY(!path))
 				return (error_alloc_fail);
 
 			errnum = _toml_str_append_char(out, '\n');
-			if (unlikely(errnum == error_none))
+			if (GENESIS_UNLIKELY(errnum == error_none))
 				errnum = _toml_append_table(out, node, path, pretty);
 
 			setting->free(path);
-			if (unlikely(errnum != error_none))
+			if (GENESIS_UNLIKELY(errnum != error_none))
 				return (errnum);
 		}
 		node = node->next;

@@ -15,8 +15,8 @@
 #include "support/control.h"
 
 	/* External */
-#include "interface/log.h"
-#include "lib/interface/log/_internal_/_log.h"
+#include "genesis/interface/log.h"
+#include "genesis/interface/log/_internal_/_log.h"
 
 /* ----| Internals  |----- */
 

@@ -8,7 +8,7 @@
 
 /* ----| Internals |----- */
 # include "_types.h"
-# include "../../uuid.h"
+# include "genesis/types/uuid.h"
 
 /* ----| State      |----- */
 extern t_genesis_uuid_config	uuid_config;
@@ -18,8 +18,8 @@ int			_uuid_settings_apply(void);
 const char	*_uuid_strerror(int code);
 UUID		*uuid_new_(void);
 void		uuid_free_(UUID *uuid);
-int			set_uuid_v7(UUID *uuid);
-int			set_uuid_(UUID *uuid, int version);
+int			uuid_set_v7_(UUID *uuid);
+int			uuid_set_(UUID *uuid, int version);
 UUID		*genesis_uuid_generate_(int version);
 UUID		*_uuid_read(const char *str);
 int			uuid_parse_(UUID *dest, const char *str);

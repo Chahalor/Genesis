@@ -61,7 +61,7 @@ static inline char	**_merge_params(
 	}
 
 	result = mem_alloc(sizeof(char *) * (_total + 1));
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 	{
 		_args_config_set_errnum(error_alloc_fail);
 		return (NULL);
@@ -86,7 +86,7 @@ static inline char	**_merge_params(
 	return (result);
 }
 
-void	*_get_param(
+static void	*_get_param(
 	const _t_args_output_param *const params,
 	const char *const name,
 	size_t *const _count
@@ -118,7 +118,7 @@ void	*_get_param(
 			const char	*const	_val = _this->values->value;
 
 			result = mem_alloc(sizeof(char) * (strlen(_val) + 1));
-			if (unlikely(!result))
+			if (GENESIS_UNLIKELY(!result))
 			{
 				_args_config_set_errnum(error_alloc_fail);
 				goto error;
@@ -133,7 +133,7 @@ void	*_get_param(
 			unsigned int	_i = 0;
 			char			**_array = mem_alloc(sizeof(char *) * (_nb_values + 1));
 
-			if (unlikely(!_array))
+			if (GENESIS_UNLIKELY(!_array))
 			{
 				_args_config_set_errnum(error_alloc_fail);
 				goto error;
@@ -159,7 +159,7 @@ error:
 	return (NULL);
 }
 
-t_args_output_option	*_get_options(
+static t_args_output_option	*_get_options(
 	const t_args_output_option *const options,
 	const char *const name
 )

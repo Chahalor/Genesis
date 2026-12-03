@@ -7,7 +7,7 @@
 
 #include "_args.h"
 
-#ifdef INTERFACE_ARGS_USE_JSON
+#ifdef GENESIS_INTERFACE_ARGS_USE_JSON
 
 static t_json	*_get_field(
 	JSON *const json,

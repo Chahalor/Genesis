@@ -10,7 +10,7 @@
 
 	/* Internal */
 #include "_format.h"
-#include "../../format.h"
+#include "genesis/interface/format.h"
 
 	/* External */
 		//...
@@ -25,7 +25,7 @@ void	genesis_format_builtins_init(void)
 {
 	static char	is_init = 0;
 
-	if (likely(is_init))
+	if (GENESIS_LIKELY(is_init))
 		return ;
 
 	_format_set_safe(GENESIS_FORMAT_BLTN_COLOR,	genesis_format_builtin_colors);

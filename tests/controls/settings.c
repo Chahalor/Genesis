@@ -11,7 +11,7 @@
 #include "support/control.h"
 
 	/* External */
-#include "core/setting/setting.h"
+#include "genesis/core/setting/setting.h"
 
 /* ----| Internals  |----- */
 

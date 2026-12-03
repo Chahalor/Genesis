@@ -25,7 +25,7 @@ int	_json_tool_count_field(
 	bool	_in_segment = false;
 	size_t	_i = 0;
 
-	if (unlikely(!_str))
+	if (GENESIS_UNLIKELY(!_str))
 		return (0);
 
 	while (_str[_i])
@@ -110,10 +110,10 @@ char	*_json_tool_unsigned_itoa(
 	}
 
 	result = mem_alloc(sizeof(char) * (_size + 1));
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 		return (NULL);
 
-	if (unlikely(!_value))
+	if (GENESIS_UNLIKELY(!_value))
 	{
 		result[0] = '0';
 		result[1] = '\0';
@@ -146,7 +146,7 @@ char	**_json_tool_split(
 	_nb_sep = _json_tool_count_field(_field);
 
 	result = mem_alloc(sizeof(char *) * (_nb_sep + 1) + (_len + _nb_sep));
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 		return (NULL);
 
 	_str_zone = (char *)(result + (_nb_sep + 1));
@@ -164,7 +164,7 @@ char	**_json_tool_split(
 		result[_part][_part_len] = '\0';
 		_zone_offset += _part_len + 1;
 		_part++;
-		if (likely(_field[_i]))
+		if (GENESIS_LIKELY(_field[_i]))
 			_i++;
 	}
 	result[_part] = NULL;
@@ -178,7 +178,7 @@ size_t _json_tool_array_len(
 {
 	size_t	i = 0;
 
-	if (unlikely(!_array || _elt_size == 0))
+	if (GENESIS_UNLIKELY(!_array || _elt_size == 0))
 		return (0);
 
 	while (*(void * const *)((char *)_array + i * _elt_size))

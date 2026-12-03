@@ -45,7 +45,7 @@ int	_json_unset(
 	if (_args)
 	{
 		_field_buf = _json_unset_va(_args, _field);
-		if (unlikely(!_field_buf))
+		if (GENESIS_UNLIKELY(!_field_buf))
 		{
 			goto cleannup;
 		}

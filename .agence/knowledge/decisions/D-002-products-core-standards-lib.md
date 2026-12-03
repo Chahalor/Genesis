@@ -36,8 +36,8 @@ Non corrigés ; à traiter dans des tâches dédiées.
 - `src/lib/filesystem/types.h` inclut `core/buffer/buffer.h`.
 - `src/standards/lib_config.h` contient des réglages propres à des modules
   (`MEM_BUCKET_SIZE`, `NET_*`, `INTERFACE_JSON_STRING_ALLOC_SIZE`) et un
-  enum `e_error_standard` marqué à supprimer ; les macros de `standards`
-  (`RED`, `ERROR`, `likely`, `NULL`) ne sont pas préfixées.
+  enum `e_error_standard` marqué à supprimer (énumérateurs non préfixés).
+  Les macros de `standards` sont préfixées depuis D-004.
 - `README.md` décrit encore le lien des archives séparées dont
   `libgenesis-core.a` et un « core settings manager » (section settings).
 
