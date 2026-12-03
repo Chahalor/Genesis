@@ -16,7 +16,7 @@ PKGCONFIGDIR := $(LIBDIR)/pkgconfig
 MODULE_OBJECTS := $(patsubst %.c,$(BUILD_DIR)/obj/%.o,$(MODULE_SOURCES))
 
 .DEFAULT_GOAL := all
-.PHONY: all clean core fclean help install lib norm re standard standards test
+.PHONY: all clean core fclean help install lib norm re standard standards test uninstall
 
 ## Construit build/libgenesis.a (core, standards et lib).
 all: $(TARGET)
@@ -78,6 +78,11 @@ install: all
 	cd include && find -L genesis -name '*.h' -exec install -D -m 644 {} "$(DESTDIR)$(INCLUDEDIR)/{}" \;
 	sed -e 's|@PREFIX@|$(PREFIX)|' -e 's|@VERSION@|$(VERSION)|' genesis.pc.in \
 		> "$(DESTDIR)$(PKGCONFIGDIR)/genesis.pc"
+
+## Retire ce que make install a posé sous PREFIX (mêmes PREFIX et DESTDIR).
+uninstall:
+	$(RM) "$(DESTDIR)$(LIBDIR)/lib$(NAME).a" "$(DESTDIR)$(PKGCONFIGDIR)/genesis.pc"
+	$(RM) -r "$(DESTDIR)$(INCLUDEDIR)/genesis"
 
 ## Affiche cette aide.
 help:
