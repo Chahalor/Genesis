@@ -74,6 +74,17 @@ system headers such as `<math.h>` or `<memory.h>`:
 cc -Iinclude app.c build/libgenesis.a -o app
 ```
 
+Install the archive, the `genesis/` headers and `genesis.pc` under `PREFIX`
+(default `/usr/local`; `DESTDIR` is honoured for staging), then build with
+pkg-config:
+
+```bash
+make install PREFIX="$HOME/.local"
+cc app.c $(pkg-config --cflags --libs genesis) -o app
+```
+
+`make help` lists the documented rules.
+
 When linking the separate product archives, place them in dependency order:
 `build/libgenesis-lib.a`, `build/libgenesis-standards.a`, then
 `build/libgenesis-core.a`.

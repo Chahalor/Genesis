@@ -1,0 +1,9 @@
+prefix=@PREFIX@
+includedir=${prefix}/include
+libdir=${prefix}/lib
+
+Name: genesis
+Description: Genesis C library
+Version: @VERSION@
+Cflags: -I${includedir}
+Libs: -L${libdir} -lgenesis
