@@ -17,6 +17,19 @@
 
 /* ----| Internal  |----- */
 
+static int	_json_set_field_node(
+	t_json **_json,
+	const char *const restrict _field,
+	const char *const restrict _data,
+	const int _type,
+	t_json **_out
+);
+
+/**
+ * @brief	replace a field by a copy of an object or array
+ * @details	every allocation (copy of _value, field creation) happens before
+ * 			the document changes, so a failure leaves it untouched.
+ */
 static int	_json_set_container(
 	JSON **_json,
 	const char *const restrict _field,
@@ -24,69 +37,33 @@ static int	_json_set_container(
 	const int _type
 )
 {
-	const t_json	*_src = NULL;
+	const t_json	*_src = (const t_json *)_value;
 	t_json			*_target = NULL;
 	t_json			*_clone = NULL;
 	int				result = error_none;
 
-	if (GENESIS_UNLIKELY(!_json || !_field))
+	if (GENESIS_UNLIKELY(!_json || !*_json || !_field))
 		return (error_invalid_arg);
-	if (!*_json)
-	{
-		*_json = _json_new_content(NULL, json_tok_obj, NULL);
-		if (GENESIS_UNLIKELY(!*_json))
-			return (error_alloc_fail);
-	}
+	if (GENESIS_UNLIKELY(_src && _src->type != _type))
+		return (error_invalid_arg);
 
-	result = _json_set_field(_json, _field, NULL, _type);
-	if (GENESIS_UNLIKELY(result != error_none))
-		goto error;
-
-	_target = _json_get_field(*_json, _field, -1);
-	if (GENESIS_UNLIKELY(!_target))
-	{
-		result = error_invalid_arg;
-		goto error;
-	}
-
-	if (_value)
-	{
-		_src = (const t_json *)_value;
-		if (GENESIS_UNLIKELY(_src->type != _type))
-		{
-			result = error_invalid_arg;
-			goto error;
-		}
-	}
-	else
-	{
-		if (_target->child)
-		{
-			_json_free_content(_target->child);
-			_target->child = NULL;
-		}
-		goto error;
-	}
-
-	if (_src->child)
+	if (_src && _src->child)
 	{
 		_clone = _json_clone_node(_src->child);
 		if (GENESIS_UNLIKELY(!_clone))
-		{
-			result = error_alloc_fail;
-			goto error;
-		}
+			return (error_alloc_fail);
 	}
 
-	if (_target->child)
+	result = _json_set_field_node(_json, _field, NULL, _type, &_target);
+	if (GENESIS_UNLIKELY(result != error_none))
 	{
-		_json_free_content(_target->child);
-		_target->child = NULL;
+		_json_free_list(_clone);
+		return (result);
 	}
-	_target->child = _clone;
 
-error:
-	return (result);
+	_json_free_list(_target->child);
+	_target->child = _clone;
+	return (error_none);
 }
 
 static int	_json_set_nbr(
@@ -293,6 +270,18 @@ int	_json_set_field(
 	const int _type
 )
 {
+	return (_json_set_field_node(_json, _field, _data, _type, NULL));
+}
+
+/** @brief	_json_set_field that also returns the set node through _out. */
+static int	_json_set_field_node(
+	t_json **_json,
+	const char *const restrict _field,
+	const char *const restrict _data,
+	const int _type,
+	t_json **_out
+)
+{
 	t_json	*_target = NULL;
 	char	**_split = NULL;
 	t_json	*_dummy = NULL;
@@ -389,6 +378,8 @@ int	_json_set_field(
 	_target->data = _new_data;
 	_new_data = NULL;
 	_target->type = _type;
+	if (_out)
+		*_out = _target;
 
 cleanup:
 	if (result != error_none)

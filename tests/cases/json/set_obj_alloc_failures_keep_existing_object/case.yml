@@ -1,0 +1,7 @@
+description: un json_set_obj qui échoue laisse intact l'objet existant, et la copie finale remplace tous ses membres sans fuite
+kind: command
+run: [json, set_alloc_failures, obj, '{"o":{"x":1},"b":2}', '{"a":{"keep":1,"also":[2]},"z":0}']
+expect:
+  exit: 0
+  stdout:
+    json: {no_leak: true, failures_atomic: true, failures_seen: true, document: '{"a": {"o": {"x": 1},"b": 2},"z": 0}'}

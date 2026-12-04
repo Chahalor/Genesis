@@ -4,4 +4,4 @@ run: [json, set_alloc_failures, obj, '{"o":{"x":1},"b":2}']
 expect:
   exit: 0
   stdout:
-    json: {no_leak: true, failures_seen: true, document: '{"a": {"o": {"x": 1},"b": 2}}'}
+    json: {no_leak: true, failures_atomic: true, failures_seen: true, document: '{"a": {"o": {"x": 1},"b": 2}}'}

@@ -49,9 +49,10 @@ static void	counted_free(
 }
 
 /**
- * @brief Copy a parsed value into {"a": null} through json_set_obj or
+ * @brief Copy a parsed value into field "a" through json_set_obj or
  * json_set_array.
- * @details argv[0]: obj | array; argv[1]: JSON text of the value. Prints
+ * @details argv[0]: obj | array; argv[1]: JSON text of the value; argv[2]
+ * (optional): initial document, {"a": null} by default. Prints
  * the status, the compact stringified document and the blocks still
  * allocated once both trees are unloaded (the exit-time mem_free_all would
  * hide them from Valgrind). A first mem_alloc/mem_free pair sets up the
@@ -66,13 +67,13 @@ static int	scenario_set(
 	JSON	*value;
 	char	*text;
 
-	if (argc != 2)
+	if (argc != 2 && argc != 3)
 		return (2);
 	G_SETTINGS.allocator.alloc = counted_alloc;
 	G_SETTINGS.allocator.free = counted_free;
 	mem_free(mem_alloc(1));
 	g_live = 0;
-	doc = json_load_str("{\"a\": null}");
+	doc = json_load_str(argc == 3 ? argv[2] : "{\"a\": null}");
 	value = json_load_str(argv[1]);
 	if (!doc || !value)
 		return (2);
@@ -95,7 +96,9 @@ static int	scenario_set(
 static int	set_with_budget(
 	const char	*kind,
 	const char	*text,
+	const char	*initial,
 	long		budget,
+	char		**before,
 	char		**result
 )
 {
@@ -103,10 +106,11 @@ static int	set_with_budget(
 	JSON	*value;
 	int		status;
 
-	doc = json_load_str("{\"a\": null}");
+	doc = json_load_str(initial);
 	value = json_load_str(text);
 	if (!doc || !value)
 		return (-1);
+	*before = json_stringify(doc, 0);
 	g_budget = budget;
 	if (strcmp(kind, "obj") == 0)
 		status = json_set_obj(doc, "a", value);
@@ -122,38 +126,47 @@ static int	set_with_budget(
 /**
  * @brief Fail the n-th allocation of a json_set_* copy, for n = 0, 1, ...
  * until the copy succeeds.
- * @details argv[0]: obj | array; argv[1]: JSON text of the value. Every
- * failing run must report an error and free everything; the first run that
- * succeeds prints its document.
+ * @details argv[0]: obj | array; argv[1]: JSON text of the value; argv[2]
+ * (optional): initial document, {"a": null} by default. Every failing run
+ * must report an error, leave the document unchanged and free everything;
+ * the first run that succeeds prints its document.
  */
 static int	scenario_set_alloc_failures(
 	int		argc,
 	char	**argv
 )
 {
+	char	*before;
 	char	*text;
 	long	budget;
 	char	*document;
 	int		status;
 	int		clean;
+	int		atomic;
 
-	if (argc != 2)
+	if (argc != 2 && argc != 3)
 		return (2);
 	G_SETTINGS.allocator.alloc = counted_alloc;
 	G_SETTINGS.allocator.free = counted_free;
 	mem_free(mem_alloc(1));
 	clean = 1;
+	atomic = 1;
 	budget = 0;
 	document = NULL;
 	do
 	{
 		g_live = 0;
+		before = NULL;
 		text = NULL;
-		status = set_with_budget(argv[0], argv[1], budget, &text);
+		status = set_with_budget(argv[0], argv[1],
+				argc == 3 ? argv[2] : "{\"a\": null}", budget, &before, &text);
 		if (status == -1)
 			return (2);
 		if (status == 0 && text)
 			document = strdup(text);
+		else if (!before || !text || strcmp(before, text) != 0)
+			atomic = 0;
+		mem_free(before);
 		mem_free(text);
 		if (g_live != 0)
 			clean = 0;
@@ -161,6 +174,7 @@ static int	scenario_set_alloc_failures(
 	}	while (status != 0 && budget < 1000);
 	ctl_begin();
 	ctl_bool("no_leak", clean);
+	ctl_bool("failures_atomic", atomic);
 	ctl_bool("failures_seen", budget > 1);
 	ctl_str("document", document);
 	ctl_end();
