@@ -51,8 +51,14 @@ t_json	*_json_new_content(
 			char *_data
 			);
 
+/** @brief Free a node, its key, its data and all its children. */
 void	_json_free_content(
 			t_json *_content
+			);
+
+/** @brief Free a node and every sibling that follows it. */
+void	_json_free_list(
+			t_json *_node
 			);
 
 int		_json_remove_node(
@@ -65,7 +71,8 @@ int		_json_free_all(
 			);
 
 /**
- * @brief	clone the current node by duplicating it recursivly
+ * @brief	deep copy of a node and of every sibling that follows it
+ * @return	the copied list, or NULL if _src is NULL or an allocation fails
  */
 t_json	*_json_clone_node(
 			const t_json *_src

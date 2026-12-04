@@ -28,9 +28,16 @@ t_json	*_json_new_content(
 	result = mem_alloc(sizeof(t_json));
 	if (GENESIS_UNLIKELY(!result))
 		return (NULL);
-	result->key = _key ?
-		mem_dup(_key, strlen(_key) + 1) :
-		NULL;
+	result->key = NULL;
+	if (_key)
+	{
+		result->key = mem_dup(_key, strlen(_key) + 1);
+		if (GENESIS_UNLIKELY(!result->key))
+		{
+			mem_free(result);
+			return (NULL);
+		}
+	}
 	result->type = _type;
 	result->data = _data;
 	result->child = NULL;
@@ -44,12 +51,27 @@ void	_json_free_content(
 {
 	if (GENESIS_UNLIKELY(!_target))
 		return ;
+	_json_free_list(_target->child);
 	if (_target->key)
 		mem_free(_target->key);
 	if (_target->data)
 		mem_free(_target->data);
-	_json_free_content(_target->child);
 	mem_free(_target);
+}
+
+void	_json_free_list(
+	t_json *_node
+)
+{
+	t_json	*_next;
+
+	while (_node)
+	{
+		_next = _node->next;
+		_node->next = NULL;
+		_json_free_content(_node);
+		_node = _next;
+	}
 }
 
 int	_json_remove_node(
@@ -100,50 +122,47 @@ int	_json_free_all(
 }
 
 /**
- * @brief	clone the current node by duplicating it recursivly
+ * @brief	deep copy of a node and of every sibling that follows it
+ * @details	siblings are walked in a loop, so only the nesting depth
+ * 			recurses; on failure the partial copy is freed.
  */
 t_json	*_json_clone_node(
 	const t_json *_src
 )
 {
-	t_json	*node = NULL;
-	char	*_data = NULL;
+	t_json	*head = NULL;
+	t_json	**tail = &head;
+	t_json	*node;
+	char	*_data;
 
-	if (!_src)
-		goto error;
-	else if (_src->data)
+	while (_src)
 	{
-		_data = mem_dup(_src->data, strlen(_src->data) + 1);
-		if (GENESIS_UNLIKELY(!_data))
-			goto error;
-	}
-
-	node = _json_new_content(_src->key, _src->type, _data);
-	if (GENESIS_UNLIKELY(!node))
-		goto error;
-	else if (_src->child)
-	{
-		node->child = _json_clone_node(_src->child);
-		if (GENESIS_UNLIKELY(!node->child))
+		_data = NULL;
+		if (_src->data)
 		{
-			node = NULL;
+			_data = mem_dup(_src->data, strlen(_src->data) + 1);
+			if (GENESIS_UNLIKELY(!_data))
+				goto error;
+		}
+		node = _json_new_content(_src->key, _src->type, _data);
+		if (GENESIS_UNLIKELY(!node))
+		{
+			mem_free(_data);
 			goto error;
 		}
-	}
-	else if (_src->next)
-	{
-		node->next = _json_clone_node(_src->next);
-		if (GENESIS_UNLIKELY(!node->next))
+		*tail = node;
+		tail = &node->next;
+		if (_src->child)
 		{
-			node = NULL;
-			goto error;
+			node->child = _json_clone_node(_src->child);
+			if (GENESIS_UNLIKELY(!node->child))
+				goto error;
 		}
+		_src = _src->next;
 	}
-
-	return (node);
+	return (head);
 
 error:
-	mem_free(_data);
-	_json_free_content(node);
-	return (node);
+	_json_free_list(head);
+	return (NULL);
 }

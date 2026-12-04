@@ -1,0 +1,7 @@
+description: chaque échec d'allocation pendant json_set_array est signalé sans fuite, puis la copie complète réussit
+kind: command
+run: [json, set_alloc_failures, array, '[{"x":1},{"y":2}]']
+expect:
+  exit: 0
+  stdout:
+    json: {no_leak: true, failures_seen: true, document: '{"a": [{"x": 1},{"y": 2}]}'}

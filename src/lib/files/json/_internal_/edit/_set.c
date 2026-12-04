@@ -207,21 +207,6 @@ int	_json_set_unsigned_nb(
 		json, field, 0LL, (unsigned long long)var, 1, args));
 }
 
-static void	_json_free_list(
-	t_json *_node
-)
-{
-	t_json	*_next;
-
-	while (_node)
-	{
-		_next = _node->next;
-		_node->next = NULL;
-		_json_free_content(_node);
-		_node = _next;
-	}
-}
-
 /* ----| Public    |----- */
 #pragma region Public
 
