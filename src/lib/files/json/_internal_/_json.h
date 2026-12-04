@@ -13,17 +13,17 @@
 	//...
 
 /* -----| Globals   |----- */
-# include "standards/lib_config.h"
-# include "standards/lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 # include "./_types.h"
-# include "../types.h"
-# include "../../json.h"
+# include "genesis/files/json/types.h"
+# include "genesis/files/json.h"
 # include "edit/_json_edit.h"
 
 /* -----| Modules   |----- */
-# include "../../../genesis.h"
+# include "genesis/genesis.h"
 
 /* ************************************************************************** */
 /*                                 Macros                                     */
@@ -51,8 +51,14 @@ t_json	*_json_new_content(
 			char *_data
 			);
 
+/** @brief Free a node, its key, its data and all its children. */
 void	_json_free_content(
 			t_json *_content
+			);
+
+/** @brief Free a node and every sibling that follows it. */
+void	_json_free_list(
+			t_json *_node
 			);
 
 int		_json_remove_node(
@@ -65,7 +71,8 @@ int		_json_free_all(
 			);
 
 /**
- * @brief	clone the current node by duplicating it recursivly
+ * @brief	deep copy of a node and of every sibling that follows it
+ * @return	the copied list, or NULL if _src is NULL or an allocation fails
  */
 t_json	*_json_clone_node(
 			const t_json *_src
@@ -307,7 +314,7 @@ size_t	_json_tool_array_len(
 /* -----| debug |----- */
 #pragma region Debug
 
-void	print_json_tree(
+void	_json_print_tree(
 			t_json *node,
 			int depth
 			);

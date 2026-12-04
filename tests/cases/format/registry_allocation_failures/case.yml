@@ -1,0 +1,14 @@
+description: régression — un échec d'allocation partiel du registre libère tout et préserve les tags existants
+kind: command
+run: [format, registry_allocation_failures]
+expect:
+  exit: 0
+  stdout:
+    json:
+      rm_builtins: [OK, OK, OK, OK]
+      set_base: OK
+      alloc_limit_1: {set: ENOMEM, balanced: true}
+      base_kept: new
+      rm_base: OK
+      alloc_limit_2: {set: ENOMEM, balanced: true}
+      rm_partial: -2

@@ -21,16 +21,16 @@
 #include <stdint.h>
 
 /* -----| Globals   |----- */
-# include "standards/lib_config.h"
-# include "standards/lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 #include "json/_internal_/_json.h"
 # include "json/types.h"
 
 /* -----| Modules   |----- */
-#include "../memory.h"
-#include "../processor/processor.h"
+#include "genesis/memory.h"
+#include "genesis/processor/processor.h"
 
 /* ************************************************************************** */
 /*                                 Macros                                     */
@@ -244,7 +244,7 @@ int	json_set_array(
 int	json_set_wild(
 	JSON *const json,
 	const char *const field,
-	void *var,
+	const void *var,
 	int type, ...
 );
 

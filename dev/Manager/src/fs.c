@@ -44,15 +44,15 @@ static int	copy_file(
 	char		*p;
 	struct stat	st;
 
-	if (unlikely(stat(src, &st) < 0))
+	if (GENESIS_UNLIKELY(stat(src, &st) < 0))
 		return (-errno);
 
 	in = open(src, O_RDONLY);
-	if (unlikely(in < 0))
+	if (GENESIS_UNLIKELY(in < 0))
 		return (-errno);
 
 	out = open(dst, O_WRONLY | O_CREAT | O_TRUNC, st.st_mode & 0777);
-	if (unlikely(out < 0))
+	if (GENESIS_UNLIKELY(out < 0))
 	{
 		err = errno;
 		close(in);
@@ -76,7 +76,7 @@ static int	copy_file(
 				w = write(out, p, n);
 			while (w < 0 && errno == EINTR);
 
-			if (unlikely(w < 0))
+			if (GENESIS_UNLIKELY(w < 0))
 			{
 				err = errno;
 				close(in);
@@ -106,7 +106,7 @@ static char	*fs_str_dup(
 	const char *const	src
 )
 {
-	if (unlikely(!src))
+	if (GENESIS_UNLIKELY(!src))
 		return (NULL);
 
 	return (mem_dup(src, strlen(src) + 1));
@@ -124,7 +124,7 @@ static int	mkdir_checked(
 	if (errno != EEXIST)
 		return (-errno);
 
-	if (unlikely(stat(path, &st) || !S_ISDIR(st.st_mode)))
+	if (GENESIS_UNLIKELY(stat(path, &st) || !S_ISDIR(st.st_mode)))
 		return (-ENOTDIR);
 
 	return (error_none);
@@ -137,11 +137,11 @@ static int	mkdir_recursive(
 	char	*tmp;
 	int		err;
 
-	if (unlikely(!path || !*path))
+	if (GENESIS_UNLIKELY(!path || !*path))
 		return (error_none);
 
 	tmp = fs_str_dup(path);
-	if (unlikely(!tmp))
+	if (GENESIS_UNLIKELY(!tmp))
 		return (error_alloc_fail);
 
 	for (size_t i = tmp[0] == '/'; tmp[i]; ++i)
@@ -152,7 +152,7 @@ static int	mkdir_recursive(
 		tmp[i] = '\0';
 		err = mkdir_checked(tmp);
 		tmp[i] = '/';
-		if (unlikely(err))
+		if (GENESIS_UNLIKELY(err))
 		{
 			mem_free(tmp);
 			return (err);
@@ -172,7 +172,7 @@ static int	mkdir_parent_mode(
 	char	parent[PATH_MAX];
 	char	*slash;
 
-	if (unlikely(!path || snprintf(parent, sizeof(parent), "%s", path) >= (int)sizeof(parent)))
+	if (GENESIS_UNLIKELY(!path || snprintf(parent, sizeof(parent), "%s", path) >= (int)sizeof(parent)))
 		return (-ENAMETOOLONG);
 
 	slash = strrchr(parent, '/');
@@ -202,7 +202,7 @@ static int	copy_optional_file(
 	snprintf(dest, sizeof(dest), "%s/%s", config->dest, relative_path);
 
 	err = mkdir_parent_mode(dest, 0777);
-	if (unlikely(err < 0))
+	if (GENESIS_UNLIKELY(err < 0))
 		return (err);
 
 	return (copy_file(src, dest));
@@ -216,11 +216,11 @@ static int	write_genesis_header(
 	char	path[PATH_MAX];
 	FILE	*file;
 
-	if (unlikely(snprintf(path, sizeof(path), "%s/genesis.h", config->dest) >= (int)sizeof(path)))
+	if (GENESIS_UNLIKELY(snprintf(path, sizeof(path), "%s/genesis.h", config->dest) >= (int)sizeof(path)))
 		return (-ENAMETOOLONG);
 
 	file = fopen(path, "w");
-	if (unlikely(!file))
+	if (GENESIS_UNLIKELY(!file))
 		return (-errno);
 
 	fprintf(file,
@@ -262,14 +262,14 @@ int dir_rm(
 	if (rmdir(path) == 0)
 		return (0);
 
-	if (unlikely(errno != ENOTEMPTY && errno != EEXIST))
+	if (GENESIS_UNLIKELY(errno != ENOTEMPTY && errno != EEXIST))
 	{
 		fprintf(stderr, "cannot remove dir %s: %s\n", path, strerror(errno));
 		return (-errno);
 	}
 
 	dir = opendir(path);
-	if (unlikely(!dir))
+	if (GENESIS_UNLIKELY(!dir))
 	{
 		fprintf(stderr, "cannot open dir %s: %s\n", path, strerror(errno));
 		return (-errno);
@@ -282,7 +282,7 @@ int dir_rm(
 
 		snprintf(fullpath, sizeof(fullpath), "%s/%s", path, entry->d_name);
 
-		if (unlikely(lstat(fullpath, &st)))
+		if (GENESIS_UNLIKELY(lstat(fullpath, &st)))
 		{
 			fprintf(stderr, "stat failed on %s: %s\n", fullpath, strerror(errno)); 
 			closedir(dir);
@@ -294,7 +294,7 @@ int dir_rm(
 		else
 			err = unlink(fullpath);
 
-		if (unlikely(err))
+		if (GENESIS_UNLIKELY(err))
 		{
 			fprintf(stderr, "cannot remove %s: %s\n", fullpath, strerror(errno));
 			closedir(dir);
@@ -304,7 +304,7 @@ int dir_rm(
 
 	closedir(dir);
 
-	if (unlikely(rmdir(path)))
+	if (GENESIS_UNLIKELY(rmdir(path)))
 	{
 		fprintf(stderr, "cannot remove dir %s: %s\n", path, strerror(errno));
 		return (-errno);
@@ -323,14 +323,14 @@ char	*path_join(
 	size_t	right_len;
 	size_t	need_slash;
 
-	if (unlikely(!left || !*left || !right || !*right))
+	if (GENESIS_UNLIKELY(!left || !*left || !right || !*right))
 		return (NULL);
 
 	left_len = strlen(left);
 	right_len = strlen(right);
 	need_slash = left[left_len - 1] != '/';
 	result = mem_alloc(left_len + need_slash + right_len + 1);
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 		return (NULL);
 
 	memcpy(result, left, left_len);
@@ -349,11 +349,11 @@ int	mkdir_parent(
 	char	*slash;
 	int		err;
 
-	if (unlikely(!path || !*path))
+	if (GENESIS_UNLIKELY(!path || !*path))
 		return (-EINVAL);
 
 	parent = fs_str_dup(path);
-	if (unlikely(!parent))
+	if (GENESIS_UNLIKELY(!parent))
 		return (error_alloc_fail);
 
 	slash = strrchr(parent, '/');
@@ -377,7 +377,7 @@ int	is_dir_empty(
 	struct dirent	*entry;
 
 	dir = opendir(path);
-	if (unlikely(!dir))
+	if (GENESIS_UNLIKELY(!dir))
 		return (-errno);
 
 	while ((entry = readdir(dir)))
@@ -402,7 +402,7 @@ int	cache_has_git_metadata(
 	int			result;
 
 	git_path = path_join(path, ".git");
-	if (unlikely(!git_path))
+	if (GENESIS_UNLIKELY(!git_path))
 		return (0);
 
 	result = !stat(git_path, &st);
@@ -419,7 +419,7 @@ int mkdir_p(
 	char	*p;
 	int		nb_creation = 0;
 
-	if (unlikely(strlen(path) >= sizeof(tmp)))
+	if (GENESIS_UNLIKELY(strlen(path) >= sizeof(tmp)))
 		return (-ENAMETOOLONG);
 
 	strcpy(tmp, path);
@@ -430,7 +430,7 @@ int mkdir_p(
 		{
 			*p = '\0';
 
-			if (unlikely(mkdir(tmp, mode) < 0 && errno != EEXIST))
+			if (GENESIS_UNLIKELY(mkdir(tmp, mode) < 0 && errno != EEXIST))
 				return (-errno);
 
 			nb_creation++;
@@ -438,7 +438,7 @@ int mkdir_p(
 		}
 	}
 
-	if (unlikely(mkdir(tmp, mode) < 0 && errno != EEXIST))
+	if (GENESIS_UNLIKELY(mkdir(tmp, mode) < 0 && errno != EEXIST))
 		return (-errno);
 
 	return (nb_creation++);
@@ -459,14 +459,14 @@ int	copy_dir(
 	result = error_none;
 
 	dir = opendir(src);
-	if (unlikely(!dir))
+	if (GENESIS_UNLIKELY(!dir))
 		return (-errno);
 
-	if (unlikely(lstat(src, &st) < 0))
+	if (GENESIS_UNLIKELY(lstat(src, &st) < 0))
 		GOTO_ERROR();
 
 	result = mkdir_p(dst, st.st_mode & 0777);
-	if (unlikely(result < 0))
+	if (GENESIS_UNLIKELY(result < 0))
 		GOTO_ERROR();
 
 	while ((entry = readdir(dir)) != NULL)
@@ -486,21 +486,21 @@ int	copy_dir(
 			goto error;
 		}
 
-		if (unlikely(lstat(src_path, &st) < 0))
+		if (GENESIS_UNLIKELY(lstat(src_path, &st) < 0))
 			GOTO_ERROR();
 
 		if (S_ISDIR(st.st_mode))
 		{
 			result = copy_dir(src_path, dst_path);
 
-			if (unlikely(result < 0))
+			if (GENESIS_UNLIKELY(result < 0))
 				goto error;
 		}
 		else if (S_ISREG(st.st_mode))
 		{
 			result = copy_file(src_path, dst_path);
 
-			if (unlikely(result < 0))
+			if (GENESIS_UNLIKELY(result < 0))
 				goto error;
 		}
 		else if (S_ISLNK(st.st_mode))
@@ -510,12 +510,12 @@ int	copy_dir(
 
 			len = readlink(src_path, link_target, sizeof(link_target) - 1 );
 
-			if (unlikely(len < 0))
+			if (GENESIS_UNLIKELY(len < 0))
 				GOTO_ERROR();
 
 			link_target[len] = '\0';
 
-			if (unlikely(symlink(link_target, dst_path) < 0))
+			if (GENESIS_UNLIKELY(symlink(link_target, dst_path) < 0))
 			{
 				if (errno != EEXIST)
 					GOTO_ERROR();
@@ -540,7 +540,7 @@ static int	validate_modules(
 	{
 		const t_module *const	module = modules->data[i];
 
-		if (unlikely(!module || !module->path || !*module->path))
+		if (GENESIS_UNLIKELY(!module || !module->path || !*module->path))
 			return (-EINVAL);
 		if (snprintf(path, sizeof(path), "%s/%s",
 			config->consts.path_cache_dir, module->path) >= (int)sizeof(path))
@@ -550,7 +550,7 @@ static int	validate_modules(
 			fprintf(stderr, "module source is missing: %s\n", path);
 			return (-errno);
 		}
-		if (unlikely(!S_ISDIR(st.st_mode)))
+		if (GENESIS_UNLIKELY(!S_ISDIR(st.st_mode)))
 			return (-ENOTDIR);
 		if (!module->public_header || !*module->public_header)
 			continue ;
@@ -563,7 +563,7 @@ static int	validate_modules(
 			fprintf(stderr, "module public header is missing: %s\n", path);
 			return (-errno);
 		}
-		if (unlikely(!S_ISREG(st.st_mode)))
+		if (GENESIS_UNLIKELY(!S_ISREG(st.st_mode)))
 			return (-EINVAL);
 	}
 	return (error_none);
@@ -680,7 +680,7 @@ int	copy_modules(
 	int		err = 0;
 
 	err = validate_modules(config, modules);
-	if (unlikely(err))
+	if (GENESIS_UNLIKELY(err))
 		return (err);
 
 	for (size_t i = 0; i < modules->length; i++)
@@ -693,7 +693,7 @@ int	copy_modules(
 		if (!stat(src, &st) && S_ISDIR(st.st_mode))
 		{
 			err = copy_module_tree(src, dest, true);
-			if (unlikely(err))
+			if (GENESIS_UNLIKELY(err))
 			{
 				perror("copy dir");
 				return (err);
@@ -703,7 +703,7 @@ int	copy_modules(
 			return (-errno);
 
 		err = copy_optional_file(config, module->public_header);
-		if (unlikely(err))
+		if (GENESIS_UNLIKELY(err))
 		{
 			perror("copy file");
 			return (err);
@@ -725,7 +725,7 @@ int	count_dir_files(
 	char			_path[PATH_MAX];
 
 	dir = opendir(path);
-	if (unlikely(!dir))
+	if (GENESIS_UNLIKELY(!dir))
 		return (-errno);
 
 	while ((entry = readdir(dir)) != NULL)
@@ -743,7 +743,7 @@ int	count_dir_files(
 		{
 			const int	tmp = count_dir_files(_path, true);
 
-			if (unlikely(tmp < 0))
+			if (GENESIS_UNLIKELY(tmp < 0))
 				continue;
 
 			result += tmp;
@@ -767,7 +767,7 @@ size_t	dir_size(
 	char			_path[PATH_MAX];
 
 	dir = opendir(path);
-	if (unlikely(!dir))
+	if (GENESIS_UNLIKELY(!dir))
 	{
 		fprintf(stderr, "could not open dir %s: %s\n", path, strerror(errno));	//rm
 		return (0);

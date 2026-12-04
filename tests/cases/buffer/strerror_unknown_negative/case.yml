@@ -1,0 +1,7 @@
+description: un code négatif inconnu prend le message générique du module
+kind: command
+run: [buffer, strerror, "-1000"]
+expect:
+  exit: 0
+  stdout:
+    json: {message: "Unknown buffer error"}

@@ -1,0 +1,14 @@
+description: max_output à zéro n'autorise que la chaîne vide, puis la valeur par défaut est restaurée
+kind: command
+run: [format, settings_defaults_and_zero]
+expect:
+  exit: 0
+  stdout:
+    json:
+      default: ok
+      apply_zero: OK
+      empty: ""
+      over_zero_null: true
+      over_zero_errno: EOVERFLOW
+      restore: OK
+      restored: x

@@ -1,0 +1,7 @@
+description: valeurs publiques des codes d'erreur utilisés par les autres cas
+kind: command
+run: [args, error_codes]
+expect:
+  exit: 0
+  stdout:
+    json: {none: 0, internal: 1, unknown_option: 2, ambiguous_option: 3, unknown_command: 4, missing_param: 5, extra_param: 6, missing_value: 7, duplicate: 12}

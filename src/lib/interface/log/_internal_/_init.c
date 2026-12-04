@@ -67,7 +67,7 @@ int	_log_init(
 	const t_log_init	*const data
 )
 {
-	if (unlikely(!data || !config))
+	if (GENESIS_UNLIKELY(!data || !config))
 		return (error_invalid_arg);
 
 	_setup_log_file(&data->error, &config->fd[log_error]);

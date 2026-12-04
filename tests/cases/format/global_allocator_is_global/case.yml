@@ -1,0 +1,13 @@
+description: le registre et le formatage passent par l'allocateur global G_SETTINGS
+kind: command
+run: [format, global_allocator]
+expect:
+  exit: 0
+  stdout:
+    json:
+      set: OK
+      set_allocated: true
+      formatted: "value:x"
+      format_allocated: true
+      rm: OK
+      freed: true

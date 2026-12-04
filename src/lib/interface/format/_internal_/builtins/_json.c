@@ -2,16 +2,21 @@
 
 /* ----| Headers    |----- */
 	/* Standard */
+#include <limits.h>
 #include <stdlib.h>
 
 	/* Internal */
-#include "../_format.h"
+#include "genesis/interface/format/_internal_/_format.h"
 
 	/* External */
-#include "../../../../files/json.h"
+#include "genesis/files/json.h"
 
 /* ----| Prototypes |----- */
-	//...
+
+int	_format_str_to_number(
+	const char	*const	s,
+	int			*const	dest
+);
 
 /* ----| Internals  |----- */
 	//...
@@ -32,16 +37,7 @@ char	*genesis_format_builtin_json(
 	char		*result = NULL;
 
 	if (param && *param)
-	{
-		char	*end;
-		long	r;
-
-		r = strtol(param, &end, 10);
-		if (end)
-			pretty = 0;
-		else
-			pretty = (int)r;
-	}
+		_format_str_to_number(param, &pretty);
 
 	result = json_stringify((JSON *)json, pretty);
 

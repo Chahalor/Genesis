@@ -14,6 +14,6 @@ typedef struct s_interface_dotenv_settings
 }	t_interface_dotenv_settings;
 
 
-extern t_interface_dotenv_settings	g_dotenv_settings;
+extern t_interface_dotenv_settings	genesis_dotenv_settings;
 
 #endif //!GENESIS_INTERFACE_DOTENV_SETTINGS_H

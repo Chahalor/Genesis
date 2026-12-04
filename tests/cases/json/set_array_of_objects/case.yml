@@ -1,0 +1,7 @@
+description: json_set_array copie chaque objet d'un tableau d'objets
+kind: command
+run: [json, set, array, '[{"x":1},{"y":2}]']
+expect:
+  exit: 0
+  stdout:
+    json: {status: 0, document: '{"a": [{"x": 1},{"y": 2}]}', leaked_blocks: 0}

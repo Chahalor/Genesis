@@ -1,0 +1,7 @@
+description: genesis_uuid_read refuse un texte trop court avec errno EINVAL
+kind: command
+run: [uuid, read, bad]
+expect:
+  exit: 0
+  stdout:
+    json: {uuid_null: true, errno: EINVAL}

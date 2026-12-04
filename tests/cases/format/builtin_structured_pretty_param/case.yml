@@ -1,0 +1,17 @@
+description: régression — JSON et TOML n'indentent que pour un paramètre entièrement numérique
+kind: command
+run: [format, builtin_structured_pretty]
+expect:
+  exit: 0
+  stdout:
+    json:
+      json_loaded: true
+      toml_loaded: true
+      json.stringify_2: "{\n  \"a\": 1,\n  \"b\": [\n    2\n  ]\n}\n"
+      json.param_2: "{\n  \"a\": 1,\n  \"b\": [\n    2\n  ]\n}\n"
+      json.stringify_0: '{"a": 1,"b": [2]}'
+      json.param_2x: '{"a": 1,"b": [2]}'
+      toml.stringify_2: "a = 1\n\n[s]\nb = 2\n"
+      toml.param_2: "a = 1\n\n[s]\nb = 2\n"
+      toml.stringify_0: "a=1\n\n[s]\nb=2\n"
+      toml.param_abc: "a=1\n\n[s]\nb=2\n"

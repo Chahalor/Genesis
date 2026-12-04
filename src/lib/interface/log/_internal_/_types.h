@@ -22,7 +22,7 @@
 	//...
 
 /* -----| Internals |----- */
-#include "../../log.h"
+#include "genesis/interface/log.h"
 
 /* -----| Modules   |----- */
 	//...

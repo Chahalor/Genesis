@@ -49,14 +49,14 @@ static inline int	_check_options(
 		_this = _this->next
 	)
 	{
-		char	*_name1 = _this->long_name;
+		const char	*_name1 = _this->long_name;
 
-		if (unlikely(!_name1 && !_this->short_name))
+		if (GENESIS_UNLIKELY(!_name1 && !_this->short_name))
 		{
 			result = args_error_ambiguous_option;
 			break ;
 		}
-		else if (!strncmp(_name1, "--", 2))
+		else if (_name1 && !strncmp(_name1, "--", 2))
 			_name1 = _name1 + 2;
 
 		for (_t_args_option *_opt = options;
@@ -64,13 +64,13 @@ static inline int	_check_options(
 			_opt = _opt->next
 		)
 		{
-			char	*_name2 = _opt->long_name;
+			const char	*_name2 = _opt->long_name;
 
-			if (unlikely(_opt == _this))
+			if (GENESIS_UNLIKELY(_opt == _this))
 				continue ;
-			else if (!strncmp(_name2, "--", 2))
+			if (_name2 && !strncmp(_name2, "--", 2))
 				_name2 = _name2 + 2;
-			else if (unlikely(((_name2 && !strcmp(_name2, _name1)) ||
+			if (GENESIS_UNLIKELY(((_name1 && _name2 && !strcmp(_name2, _name1)) ||
 				(_opt->short_name == _this->short_name && _opt->short_name != '\0'))
 			))
 				result = args_error_duplicate;
@@ -91,7 +91,7 @@ static inline int	_check_params(
 		_this = _this->next
 	)
 	{
-		if (unlikely(!_this->name || !_this->name[0] || _this->name[0] == '-'))
+		if (GENESIS_UNLIKELY(!_this->name || !_this->name[0] || _this->name[0] == '-'))
 			result = args_error_ambiguous_option;
 		else if (_this->specs & args_param_specs_nargs && _this->next != NULL)
 			result = args_error_conflict;
@@ -122,7 +122,7 @@ static int __attribute__((unused))	_check_parser(
 		_this = _this->next
 	)
 	{
-		if (unlikely(!_this->name || !_this->name[0] || _this->name[0] == '-'))
+		if (GENESIS_UNLIKELY(!_this->name || !_this->name[0] || _this->name[0] == '-'))
 			result = args_error_ambiguous_option;
 		else
 		{
@@ -134,7 +134,9 @@ static int __attribute__((unused))	_check_parser(
 				if (_psr != _this && (!_psr->name || !strcmp(_this->name, _psr->name)))
 					result = args_error_duplicate;
 			}
-			result = _check_options(_this->options);
+			result = !result ?
+						_check_options(_this->options) :
+						result;
 			result = !result ?
 						_check_params(_this->params) :
 						result;
@@ -153,10 +155,9 @@ static inline int	_check_output_params(
 )
 {
 	const _t_args_output_param	*_param = _out;
-	int							result = error_none;
 
 	for (const _t_args_param	*_this = _params;
-		_this && !result;
+		_this;
 		_this = _this->next
 	)
 	{
@@ -176,7 +177,7 @@ static inline int	_check_output_params(
 	if (_param)
 		return (args_error_extra_param);
 
-	return (result);
+	return (error_none);
 }
 
 static inline const _t_args_option	*_find_option(
@@ -213,7 +214,10 @@ static inline int	_check_output_options(
 	)
 	{
 		if (_this->error)
+		{
 			result = _this->error;
+			continue ;
+		}
 
 		const _t_args_option	*_opt = _find_option(_options, _this);
 
@@ -279,7 +283,7 @@ bool	_args_output_has_param(
 {
 	bool	result = false;
 
-	if (unlikely(!_output || !_output->root))
+	if (GENESIS_UNLIKELY(!_output || !_output->root))
 		return (false);
 
 	for (_t_args_output_param	*_this = _output->root->params;
@@ -287,7 +291,7 @@ bool	_args_output_has_param(
 		_this = _this->next
 	)
 	{
-		if (unlikely(!strcmp(_this->name, _name)))
+		if (GENESIS_UNLIKELY(!strcmp(_this->name, _name)))
 			result = true;
 	}
 
@@ -299,22 +303,22 @@ bool	_args_output_has_option(
 	const char *const _name
 )
 {
-	char	*_lname = NULL;
-	char	_key = 0;
-	bool	result = false;
+	const char	*_lname = NULL;
+	char		_key = 0;
+	bool		result = false;
 
-	if (unlikely(!_output || !_output->root))
+	if (GENESIS_UNLIKELY(!_output || !_output->root))
 		return (false);
 
 	if (_name[0] == '-')
 	{
 		if (_name[1] == '-')
-			_lname = (char *)(_name + 2);
+			_lname = _name + 2;
 		else
 			_key = _name[1];
 	}
 	else if (strlen(_name) > 1)
-		_lname = (char *)_name;
+		_lname = _name;
 	else
 		_key = _name[0];
 
@@ -338,22 +342,22 @@ bool _args_output_parser_has_option(
 	const char *const _name
 )
 {
-	char	*_lname = NULL;
-	char	_key = 0;
-	bool	result = false;
+	const char	*_lname = NULL;
+	char		_key = 0;
+	bool		result = false;
 
-	if (unlikely(!_output || !_output->options))
+	if (GENESIS_UNLIKELY(!_output || !_output->options))
 		return (false);
 
 	if (_name[0] == '-')
 	{
 		if (_name[1] == '-')
-			_lname = (char *)(_name + 2);
+			_lname = _name + 2;
 		else
 			_key = _name[1];
 	}
 	else if (strlen(_name) > 1)
-		_lname = (char *)_name;
+		_lname = _name;
 	else
 		_key = _name[0];
 
@@ -378,7 +382,7 @@ char	_args_parser_has_sub(
 {
 	bool	result = false;
 
-	if (unlikely(!_output || !_output->root))
+	if (GENESIS_UNLIKELY(!_output || !_output->root))
 		return (false);
 
 	for (_t_args_output_parser	*_this = _output->root->sub;
@@ -386,7 +390,7 @@ char	_args_parser_has_sub(
 		_this = _this->next
 	)
 	{
-		if (unlikely(!strcmp(_this->name, _name)))
+		if (GENESIS_UNLIKELY(!strcmp(_this->name, _name)))
 			result = true;
 	}
 
@@ -400,7 +404,7 @@ char	_args_option_has_param(
 {
 	bool	result = false;
 
-	if (unlikely(!_option))
+	if (GENESIS_UNLIKELY(!_option))
 		return (false);
 
 	for (_t_args_output_param	*_this = _option->params;
@@ -408,7 +412,7 @@ char	_args_option_has_param(
 		_this = _this->next
 	)
 	{
-		if (unlikely(!strcmp(_this->name, _name)))
+		if (GENESIS_UNLIKELY(!strcmp(_this->name, _name)))
 			result = true;
 	}
 
@@ -422,7 +426,7 @@ int	_args_check_output(
 {
 	int	result;
 
-	if (unlikely(!_root || !_output || !_output->root))
+	if (GENESIS_UNLIKELY(!_root || !_output || !_output->root))
 		result = error_invalid_arg;
 	else if (_output->error)
 		result = _output->error;

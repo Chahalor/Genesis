@@ -1,0 +1,11 @@
+description: le builtin UUID rejette une option inconnue ou un séparateur vide avec EINVAL
+kind: command
+run: [format, uuid_invalid_options]
+expect:
+  exit: 0
+  stdout:
+    json:
+      read: true
+      unknown: {"null": true, errno: EINVAL}
+      trailing_separator: {"null": true, errno: EINVAL}
+      leading_separator: {"null": true, errno: EINVAL}

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	Cppcheck project for Genesis (make -C tests test-cppcheck).
+	Paths are relative to this file. Analyzes every product: standards,
+	core and lib. Cppcheck project files cannot hold the enabled checks,
+	the exit code or inline suppressions: those stay in tests/Makefile
+	(--enable, --error-exitcode, --inline-suppr).
+-->
+<project version="1">
+	<root name="."/>
+	<builddir>../build/tests/cppcheck</builddir>
+	<includedir>
+		<dir name="../include/"/>
+	</includedir>
+	<paths>
+		<dir name="../src/standards"/>
+		<dir name="../src/core"/>
+		<dir name="../src/lib"/>
+	</paths>
+	<libraries>
+		<!-- Genesis is built as gnu11 and uses GCC builtins
+		     (__builtin_expect in GENESIS_LIKELY/GENESIS_UNLIKELY) -->
+		<library>gnu</library>
+	</libraries>
+	<suppressions>
+		<!-- Cppcheck 2.13 false positive on the error message table bounds -->
+		<suppression>unsignedLessThanZero</suppression>
+		<!-- the norm declares variables at the start of their scope
+		     (docs/norm.md, Function format) -->
+		<suppression>variableScope</suppression>
+	</suppressions>
+</project>

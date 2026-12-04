@@ -1,0 +1,10 @@
+description: les conversions standard, drapeaux, largeur et précision sont formatées comme printf
+kind: command
+run: [format, basics]
+expect:
+  exit: 0
+  stdout:
+    json:
+      mixed_allocated: true
+      mixed: "hi -12 0x2a 0007 %"
+      width_precision: "    +012/hel   "

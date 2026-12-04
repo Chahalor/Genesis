@@ -10,7 +10,7 @@
 
 	/* Internal */
 # include "_format.h"
-# include "../types.h"
+# include "genesis/interface/format/types.h"
 
 /* ----| State      |----- */
 static const char *const	format_messages[] = {

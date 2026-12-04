@@ -15,13 +15,13 @@
 	//...
 
 /* -----| Globals   |----- */
-# include "lib_config.h"
-# include "lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 # include "_types.h"
-# include "../../toml.h"
-#include "../setting.h"
+# include "genesis/files/toml.h"
+#include "genesis/files/toml/setting.h"
 
 /* -----| Modules   |----- */
 	//...
@@ -30,7 +30,7 @@
 /*                                 Macros                                     */
 /* ************************************************************************** */
 
-# define setting (&g_toml_settings)
+# define setting (&genesis_toml_settings)
 
 /* ************************************************************************** */
 /*                                 Prototypes                                 */
@@ -124,7 +124,7 @@ int		_toml_set_number_va_args(
 int		_toml_set_container_va(
 			TOML *const toml,
 			const char *const field,
-			TOML *const var,
+			const TOML *const var,
 			const int type,
 			va_list *const args
 			);
@@ -140,7 +140,7 @@ int		_toml_set_wild(
 int		_toml_set_string(
 			TOML *const toml,
 			const char *const field,
-			char *var,
+			const char *var,
 			va_list *const args
 			);
 

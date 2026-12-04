@@ -1,0 +1,16 @@
+# Probe configuration for Genesis. Format: build/vendor/probe/README.md.
+# Each case runs: control <program> <scenario> [args...] (see control).
+binary: control
+cases: cases
+timeout: 60
+inherit_env:
+  - PATH
+  - GENESIS_CONTROLS
+  - GENESIS_CONTROL_WRAPPER
+  - ASAN_OPTIONS
+  - UBSAN_OPTIONS
+capabilities:
+  # The control runs unwrapped (not under Valgrind). Cases whose program
+  # exits from inside the library (args --help calls exit) leave memory
+  # Valgrind reports as leaked, so they require this capability.
+  unwrapped: 'test -z "$GENESIS_CONTROL_WRAPPER"'

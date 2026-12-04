@@ -17,16 +17,16 @@
 # include <stdint.h>
 
 /* -----| Globals   |----- */
-# include "standards/lib_config.h"
-# include "standards/lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 # include "toml/types.h"
 # include "toml/_internal_/_types.h"
 
 /* -----| Modules   |----- */
-# include "../memory.h"
-# include "../processor/processor.h"
+# include "genesis/memory.h"
+# include "genesis/processor/processor.h"
 
 /* ************************************************************************** */
 /*                                 Macros                                     */
@@ -584,7 +584,7 @@ int		toml_dump(
  * @brief Serialize a TOML document or node to a newly allocated string.
  *
  * The caller owns the returned string and must free it with the module allocator
- * (`g_toml_settings.free`) or the matching memory helper used by the project.
+ * (`genesis_toml_settings.free`) or the matching memory helper used by the project.
  *
  * @param toml TOML document or node to serialize. Must not be `NULL`.
  * @param pretty Number of spaces used for readable formatting; `0` is compact.
@@ -596,7 +596,7 @@ int		toml_dump(
  * @code
  * char *text = toml_stringify(doc, 2);
  * puts(text);
- * g_toml_settings.free(text);
+ * genesis_toml_settings.free(text);
  * @endcode
  */
 char	*toml_stringify(

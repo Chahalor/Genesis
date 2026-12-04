@@ -1,0 +1,7 @@
+description: json_set_obj copie un tableau d'objets et le membre qui le suit
+kind: command
+run: [json, set, obj, '{"items":[{"x":1},{"y":2}],"n":3}']
+expect:
+  exit: 0
+  stdout:
+    json: {status: 0, document: '{"a": {"items": [{"x": 1},{"y": 2}],"n": 3}}', leaked_blocks: 0}

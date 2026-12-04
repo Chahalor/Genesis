@@ -32,16 +32,16 @@
 	//...
 
 /* -----| Globals   |----- */
-# include "standards/lib_config.h"
-# include "standards/lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 # include "args/types.h"
 
 /* -----| Modules   |----- */
-# include "../processor/processor.h"
-# ifdef INTERFACE_ARGS_USE_JSON
-#  include "../files/json.h"
+# include "genesis/processor/processor.h"
+# ifdef GENESIS_INTERFACE_ARGS_USE_JSON
+#  include "genesis/files/json.h"
 # endif
 
 /* ************************************************************************** */
@@ -60,7 +60,7 @@
  */
 t_args_parser	*args_parser_new(void);
 
-# ifdef INTERFACE_ARGS_USE_JSON
+# ifdef GENESIS_INTERFACE_ARGS_USE_JSON
 
 /**
  * @brief	load the differents args for teh CLI parsing from a json file
@@ -303,7 +303,7 @@ int	args_option_set_desc(
  * @return `1` if present, `0` if absent, or `error_invalid_arg`.
  */
 char	args_has_param(
-	t_args_output *const _parser,
+	const t_args_output *const _parser,
 	const char *const _name
 );
 
@@ -318,7 +318,7 @@ char	args_has_param(
  * @return `1` if present, `0` if absent, or `error_invalid_arg`.
  */
 char	args_has_option(
-	t_args_output *const _parser,
+	const t_args_output *const _parser,
 	const char *const _name
 );
 
@@ -331,7 +331,7 @@ char	args_has_option(
  * @return `1` if present, `0` if absent, or `error_invalid_arg`.
  */
 char	args_has_sub(
-	t_args_output *const _parser,
+	const t_args_output *const _parser,
 	const char *const _name
 );
 
@@ -344,7 +344,7 @@ char	args_has_sub(
  * @return `1` if present, `0` if absent, or `error_invalid_arg`.
  */
 char	args_option_has_param(
-	t_args_output_option *const _option,
+	const t_args_output_option *const _option,
 	const char *const _name
 );
 
@@ -404,7 +404,7 @@ char	args_option_has_param(
  *         with `mem_free`.
  */
 void	*args_parser_get_param(
-	t_args_output *const output,
+	const t_args_output *const output,
 	const char *const name,
 	size_t *const n
 );
@@ -421,7 +421,7 @@ void	*args_parser_get_param(
  *         with `mem_free`.
  */
 void	*args_output_parser_get_param(
-	t_args_output_parser *const parser,
+	const t_args_output_parser *const parser,
 	const char *const name,
 	size_t *const n
 );
@@ -438,7 +438,7 @@ void	*args_output_parser_get_param(
  *         with `mem_free`.
  */
 void	*args_output_option_get_param(
-	t_args_output_option *const option,
+	const t_args_output_option *const option,
 	const char *const name,
 	size_t *const n
 );
@@ -452,7 +452,7 @@ void	*args_output_option_get_param(
  * @return Matching output option, or `NULL` if not found.
  */
 t_args_output_option	*args_parser_get_option(
-	t_args_output *const output,
+	const t_args_output *const output,
 	const char *const name
 );
 
@@ -465,7 +465,7 @@ t_args_output_option	*args_parser_get_option(
  * @return Matching output option, or `NULL` if not found.
  */
 t_args_output_option	*args_output_parser_get_option(
-	t_args_output_parser *const parser,
+	const t_args_output_parser *const parser,
 	const char *const name
 );
 

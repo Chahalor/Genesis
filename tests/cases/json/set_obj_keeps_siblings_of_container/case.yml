@@ -1,0 +1,7 @@
+description: json_set_obj copie les membres qui suivent un membre conteneur
+kind: command
+run: [json, set, obj, '{"o":{"x":1},"b":2}']
+expect:
+  exit: 0
+  stdout:
+    json: {status: 0, document: '{"a": {"o": {"x": 1},"b": 2}}', leaked_blocks: 0}

@@ -65,13 +65,13 @@ char	**_toml_split(
 	size_t	zone_offset;
 	int		count;
 
-	if (unlikely(!field))
+	if (GENESIS_UNLIKELY(!field))
 		return (NULL);
 
 	len = strlen(field);
 	count = _toml_count_field(field);
 	result = setting->alloc(sizeof(char *) * (count + 1) + len + count + 1);
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 		return (NULL);
 
 	zone = (char *)(result + count + 1);

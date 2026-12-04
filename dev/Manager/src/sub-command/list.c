@@ -15,8 +15,8 @@
 #include "manager.h"
 
 	/* External */
-#include "interface/args.h"
-#include "standards/formating.h"
+#include "genesis/interface/args.h"
+#include "genesis/standards/formating.h"
 
 /* ----| Prototypes |----- */
 
@@ -143,7 +143,7 @@ static int	_parse_all(
 
 
 		module = mem_alloc(sizeof(*module) + sizeof(char *) * this->dependencies.length);
-		if (unlikely(!module))
+		if (GENESIS_UNLIKELY(!module))
 		{
 			perror("mem_alloc");
 			return (-errno);
@@ -196,7 +196,7 @@ static int	_parse_all(
 		}
 
 		err = array_append(array, (void *)module);
-		if (unlikely(err))
+		if (GENESIS_UNLIKELY(err))
 			return (err);
 	}
 
@@ -212,14 +212,14 @@ static int	_list_modules(
 	t_array		arr = {0};
 	t_display	display = {0};
 
-	if (unlikely(array_alloc(&arr, 32)))
+	if (GENESIS_UNLIKELY(array_alloc(&arr, 32)))
 	{
 		perror("mem_alloc");
 		return (-errno);
 	}
 
 	err = _parse_all(config, &arr, &display);
-	if (unlikely(err))
+	if (GENESIS_UNLIKELY(err))
 	{
 		array_free(&arr, true);
 		return (err);

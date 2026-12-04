@@ -1,0 +1,15 @@
+description: le builtin UUID accepte upper, compact, leurs combinaisons et un UUID nul
+kind: command
+run: [format, uuid_options]
+expect:
+  exit: 0
+  stdout:
+    json:
+      read: true
+      default: 018f0e12-3456-7abc-8def-0123456789ab
+      upper: 018F0E12-3456-7ABC-8DEF-0123456789AB
+      compact: 018f0e1234567abc8def0123456789ab
+      upper_compact: 018F0E1234567ABC8DEF0123456789AB
+      compact_upper: 018F0E1234567ABC8DEF0123456789AB
+      expanded: 018F0E1234567ABC8DEF0123456789AB
+      null_uuid: 00000000-0000-0000-0000-000000000000

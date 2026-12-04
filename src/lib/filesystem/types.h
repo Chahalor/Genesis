@@ -19,7 +19,7 @@
 # include "filesystem.h"
 
 /* -----| Modules   |----- */
-# include "core/buffer/buffer.h"
+# include "genesis/core/buffer/buffer.h"
 
 /* ************************************************************************** */
 /*                                 Typedefs                                   */

@@ -31,7 +31,7 @@ static inline int	_set_desc(
 	{
 		_length_desc = strlen(_desc);
 		_new = mem_alloc(sizeof(char) * (_length_desc + 1));
-		if (unlikely(!_new))
+		if (GENESIS_UNLIKELY(!_new))
 		{
 			result = error_alloc_fail;
 			goto error;

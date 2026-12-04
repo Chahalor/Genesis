@@ -1,0 +1,7 @@
+description: régression — l'auto-append reste correct quand realloc déplace le bloc
+kind: command
+run: [buffer, self_append_after_move]
+expect:
+  exit: 0
+  stdout:
+    json: {init: OK, append: OK, self_append: OK, content: abab}

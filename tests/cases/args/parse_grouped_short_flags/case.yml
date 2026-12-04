@@ -1,0 +1,10 @@
+description: des options courtes groupées (-vg) activent chacune leur option
+kind: command
+run: [args, parse, -vg, in.txt]
+expect:
+  exit: 0
+  stdout:
+    json:
+      error: 0
+      options: {verbose: true, global: true}
+      input: [in.txt]

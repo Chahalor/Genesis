@@ -1,0 +1,7 @@
+description: json_set_obj sur un objet existant libère tous ses anciens membres
+kind: command
+run: [json, set, obj, '{"n":1}', '{"a":{"x":1,"y":2,"z":3}}']
+expect:
+  exit: 0
+  stdout:
+    json: {status: 0, document: '{"a": {"n": 1}}', leaked_blocks: 0}

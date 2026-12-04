@@ -14,7 +14,7 @@
 # include <stdint.h>
 
 /* -----| Internals |----- */
-# include "../types.h"
+# include "genesis/interface/format/types.h"
 
 /* -----| Typedefs  |----- */
 typedef struct s_genesis_format_bltn_color_	t_bltn_color;

@@ -23,7 +23,7 @@ static char	*g_default_env_paths[] = {
 	NULL
 };
 
-t_interface_dotenv_settings	g_dotenv_settings = {
+t_interface_dotenv_settings	genesis_dotenv_settings = {
 	.variable_overwrite = 0,
 	.ignore_invalid_line = 0,
 	.disallow_empty_variables = 0,

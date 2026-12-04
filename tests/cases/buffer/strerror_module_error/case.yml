@@ -1,0 +1,7 @@
+description: -BUFFER_ERROR_SOURCE_OUT_OF_RANGE a son message propre
+kind: command
+run: [buffer, strerror, "-1"]
+expect:
+  exit: 0
+  stdout:
+    json: {message: "Source range is outside the buffer contents"}

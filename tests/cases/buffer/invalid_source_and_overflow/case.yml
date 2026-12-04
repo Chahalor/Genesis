@@ -1,0 +1,14 @@
+description: source hors contenu (-BUFFER_ERROR_SOURCE_OUT_OF_RANGE = -1), NULL, débordement de taille ; la longueur ne change pas
+kind: command
+run: [buffer, invalid_source_and_overflow]
+expect:
+  exit: 0
+  stdout:
+    json:
+      init: OK
+      append: OK
+      source_past_length: -1
+      source_null: EINVAL
+      length_overflow: EOVERFLOW
+      fixed_too_long: ENOSPC
+      length: 3

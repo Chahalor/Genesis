@@ -10,7 +10,7 @@
 
 	/* Internal */
 # include "_error.h"
-# include "../types.h"
+# include "genesis/core/buffer/types.h"
 
 /* ----| Prototypes |----- */
 

@@ -11,8 +11,8 @@
 # include <sys/stat.h>
 
 /* -----| Globals   |----- */
-# include "lib_config.h"
-# include "lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 # include "types.h"
@@ -420,5 +420,11 @@ int	fs_chmod_view(
 int	fs_chown_path(
 	const PATH	*path,
 	uid_t		owner,
-	git_t		 	
-)
+	gid_t		group
+);
+
+int	fs_chown_view(
+	const PATH_VIEW	*path,
+	uid_t			owner,
+	gid_t			group
+);

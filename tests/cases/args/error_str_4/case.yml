@@ -1,0 +1,7 @@
+description: args_error_str(4) décrit le code d'erreur
+kind: command
+run: [args, error_str, "4"]
+expect:
+  exit: 0
+  stdout:
+    json: {message: "unknown command"}

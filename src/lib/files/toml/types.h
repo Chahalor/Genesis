@@ -20,7 +20,7 @@
 	//...
 
 /* -----| Globals   |----- */
-# include "standards/lib_config.h"
+# include "genesis/standards/lib_config.h"
 
 /* -----| Internals |----- */
 	//...
@@ -35,19 +35,6 @@
 	//...
 
 /* -----| Enums     |----- */
-
-/**
- * @typedef t_toml_type
- * @brief TOML value kind used by setters, appenders, and type checks.
- *
- * Values of this enum describe how a node's stored data should be interpreted.
- * The enum is also exposed through uppercase and lowercase aliases so callers
- * can use the style that best matches their codebase.
- *
- * @scope Public API. Pass these values to functions such as `toml_set_wild()`,
- * `toml_array_append()`, `toml_set_from_array()`, and `toml_assert_type()`.
- */
-typedef enum e_toml_type	t_toml_type;
 
 /* -----| Unions    |----- */
 	//...
@@ -140,6 +127,19 @@ enum e_toml_type
 	/** Short alias for `toml_tok_datetime`. */
 	toml_datetime = toml_tok_datetime
 };
+
+/**
+ * @typedef t_toml_type
+ * @brief TOML value kind used by setters, appenders, and type checks.
+ *
+ * Values of this enum describe how a node's stored data should be interpreted.
+ * The enum is also exposed through uppercase and lowercase aliases so callers
+ * can use the style that best matches their codebase.
+ *
+ * @scope Public API. Pass these values to functions such as `toml_set_wild()`,
+ * `toml_array_append()`, `toml_set_from_array()`, and `toml_assert_type()`.
+ */
+typedef enum e_toml_type	t_toml_type;
 
 enum e_toml_errors
 {

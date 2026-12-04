@@ -1,0 +1,12 @@
+description: sformat tronque dans un buffer fixe et renvoie la longueur complète
+kind: command
+run: [format, fixed]
+expect:
+  exit: 0
+  stdout:
+    json:
+      truncated_length: 5
+      truncated: hel
+      measure_length: 3
+      empty_length: 0
+      empty: ""

@@ -1,0 +1,9 @@
+description: logs_perror_report accepte un résumé NULL et le laisse NULL
+kind: command
+run: [log, perror_null_summary]
+expect:
+  exit: 0
+  stdout:
+    json:
+      perror: OK
+      summary_null: true

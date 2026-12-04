@@ -1,0 +1,15 @@
+description: l'arène s'épuise en ENOMEM, se réinitialise et reste alignée après trim
+kind: command
+run: [memory_arena, capacity_reset_and_trim]
+expect:
+  exit: 0
+  stdout:
+    json:
+      new_ok: true
+      alloc_full_ok: true
+      first_byte: 0
+      last_byte: 0
+      alloc_exhausted_null: true
+      alloc_exhausted_errno: ENOMEM
+      alloc_after_trim_ok: true
+      next_alignment_remainder: 0

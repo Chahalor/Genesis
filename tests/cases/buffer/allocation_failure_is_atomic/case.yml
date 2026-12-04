@@ -1,0 +1,14 @@
+description: un échec d'allocation renvoie ENOMEM sans modifier le buffer
+kind: command
+run: [buffer, allocation_failure_is_atomic]
+expect:
+  exit: 0
+  stdout:
+    json:
+      init_alloc_fails: ENOMEM
+      bytes_null: true
+      new_alloc_fails_null: true
+      init: OK
+      reserve_realloc_fails: ENOMEM
+      capacity_kept: 4
+      bytes_kept: true

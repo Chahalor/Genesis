@@ -1,0 +1,7 @@
+description: une version non supportée et un UUID NULL sont refusés avec EINVAL
+kind: command
+run: [uuid, invalid_generation_arguments]
+expect:
+  exit: 0
+  stdout:
+    json: {generate_4_null: true, generate_4_errno: EINVAL, set_null: EINVAL, free_null_returned: true}

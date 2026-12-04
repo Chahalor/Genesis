@@ -25,7 +25,7 @@ static bool	_options_match(
 	const t_args_option	*const	right
 )
 {
-	if (unlikely(!left || !right))
+	if (GENESIS_UNLIKELY(!left || !right))
 		return (false);
 
 	if (left->long_name && right->long_name && strcmp(left->long_name, right->long_name) == 0)
@@ -41,7 +41,7 @@ static bool	_parser_has_option(
 {
 	const t_args_option	*this;
 
-	if (unlikely(!parser || !option))
+	if (GENESIS_UNLIKELY(!parser || !option))
 		return (false);
 
 	this = parser->options;
@@ -61,7 +61,7 @@ static void	_inherit_options(
 	t_args_parser		*const	child
 )
 {
-	if (unlikely(!parent || !child))
+	if (GENESIS_UNLIKELY(!parent || !child))
 		return ;
 
 	for (const t_args_option *option = parent->options;
@@ -80,7 +80,7 @@ static void	_add_option(
 {
 	t_args_option	*last = NULL;
 
-	if (unlikely(!parent || !new))
+	if (GENESIS_UNLIKELY(!parent || !new))
 		return ;
 
 	for (t_args_option	*_this = parent->options;
@@ -118,7 +118,7 @@ void	_args_add_sub(
 {
 	t_args_parser	*_last = NULL;
 
-	if (unlikely(!_parent || !new))
+	if (GENESIS_UNLIKELY(!_parent || !new))
 		return ;
 
 	for (t_args_parser	*_this = _parent->sub_parsers;
@@ -144,7 +144,7 @@ t_args_parser	*_args_parser_add_sub(
 	t_args_parser	*new = NULL;
 
 	new = _args_mem_new_parser(_name, _desc);
-	if (unlikely(!new))
+	if (GENESIS_UNLIKELY(!new))
 		goto error;
 
 	_args_add_sub(_parent, new);
@@ -176,7 +176,7 @@ t_args_option	*_args_parser_add_option(
 		_lname = _long_name;
 
 	new = _args_mem_new_option(_lname, _sname, _desc);
-	if (unlikely(!new))
+	if (GENESIS_UNLIKELY(!new))
 		goto error;
 
 	new->spec = _spec;
@@ -198,7 +198,7 @@ t_args_param	*_args_parser_add_param(
 	t_args_param	*new = NULL;
 
 	new = _args_mem_new_param(_name, _desc, _spec, _type);
-	if (unlikely(!new))
+	if (GENESIS_UNLIKELY(!new))
 		goto error;
 
 	for (t_args_param	*_this = _parent->params;
@@ -230,7 +230,7 @@ t_args_param	*_args_option_add_param(
 	t_args_param	*new = NULL;
 
 	new = _args_mem_new_param(_name, _desc, _spec, _type);
-	if (unlikely(!new))
+	if (GENESIS_UNLIKELY(!new))
 		goto error;
 
 	for (t_args_param	*_this = _parent->params;

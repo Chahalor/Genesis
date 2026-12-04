@@ -1,0 +1,21 @@
+description: régression — les fonctions publiques refusent un parser, une option ou une sortie NULL sans planter ; args_has_* renvoient error_invalid_arg (1)
+kind: command
+run: [args, null_arguments]
+expect:
+  exit: 0
+  stdout:
+    json:
+      add_option_null_parser: true
+      add_sub_null_parent: true
+      add_param_null_parser: true
+      option_add_param_null: true
+      parse_null_parser: true
+      error_invalid_arg: 1
+      has_option_null: 1
+      has_param_null: 1
+      has_sub_null: 1
+      get_param_null: true
+      get_option_null: true
+      active_subcommand_null: true
+      sub_output_null: true
+      free_null_returned: true

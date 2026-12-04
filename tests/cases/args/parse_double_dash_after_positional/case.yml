@@ -1,0 +1,7 @@
+description: -- après le premier positionnel envoie la suite dans le positionnel multiple
+kind: command
+run: [args, parse, in.txt, --, -v]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 0, options: {verbose: false}, input: [in.txt], rest: ["-v"]}

@@ -211,7 +211,6 @@ static char	*_toml_dup_unquoted(
 		return (setting->dup(value, strlen(value) + 1));
 
 	i = 1;
-	errnum = error_none;
 	while (value[i] && value[i] != quote)
 	{
 		if (quote == '"' && value[i] == '\\' && value[i + 1])
@@ -226,7 +225,7 @@ static char	*_toml_dup_unquoted(
 		}
 		else
 			errnum = _toml_str_append_char(&result, value[i]);
-		if (unlikely(errnum != error_none))
+		if (GENESIS_UNLIKELY(errnum != error_none))
 		{
 			setting->free(result.content);
 			return (NULL);
@@ -316,14 +315,14 @@ static int	_toml_set_parsed_scalar(
 	int		errnum = error_none;
 	int		col;
 
-	if (unlikely(!*value))
+	if (GENESIS_UNLIKELY(!*value))
 		return (_toml_parse_error(line, file, line_nb, value_col, TOML_ERROR_INVALID_VALUE));
 
 	type = _toml_value_type(value);
 	if (type == toml_tok_str && (*value == '"' || *value == '\''))
 	{
 		errnum = _toml_validate_quoted(value, &col);
-		if (unlikely(errnum != TOML_ERROR_NONE))
+		if (GENESIS_UNLIKELY(errnum != TOML_ERROR_NONE))
 			return (_toml_parse_error(line, file, line_nb, value_col + col - 1, errnum));
 	}
 	if (type == toml_tok_str)
@@ -331,12 +330,12 @@ static int	_toml_set_parsed_scalar(
 	else
 		data = setting->dup(value, strlen(value) + 1);
 
-	if (unlikely(!data))
+	if (GENESIS_UNLIKELY(!data))
 		return (_toml_parse_error(line, file, line_nb, value_col, TOML_ERROR_ALLOC_FAIL));
 
 	errnum = _toml_set_field(toml, path, data, type);
 	setting->free(data);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		_toml_parse_error(line, file, line_nb, value_col, errnum);
 
 	return (errnum);
@@ -358,14 +357,14 @@ static int	_toml_parse_array_item(
 	int		errnum;
 
 	item = _toml_trim(item);
-	if (unlikely(!*item))
+	if (GENESIS_UNLIKELY(!*item))
 		return (_toml_parse_error(line, file, line_nb, item_col, TOML_ERROR_INVALID_ARRAY));
 
 	type = _toml_value_type(item);
 	if (type == toml_tok_str && (*item == '"' || *item == '\''))
 	{
 		errnum = _toml_validate_quoted(item, &col);
-		if (unlikely(errnum != TOML_ERROR_NONE))
+		if (GENESIS_UNLIKELY(errnum != TOML_ERROR_NONE))
 			return (_toml_parse_error(line, file, line_nb,
 					item_col + col - 1, errnum));
 	}
@@ -375,18 +374,18 @@ static int	_toml_parse_array_item(
 	else
 		data = setting->dup(item, strlen(item) + 1);
 
-	if (unlikely(!data))
+	if (GENESIS_UNLIKELY(!data))
 		return (_toml_parse_error(line, file, line_nb, item_col, TOML_ERROR_ALLOC_FAIL));
 
 	node = _toml_new_content(NULL, type, data);
-	if (unlikely(!node))
+	if (GENESIS_UNLIKELY(!node))
 	{
 		setting->free(data);
 		return (_toml_parse_error(line, file, line_nb, item_col, TOML_ERROR_ALLOC_FAIL));
 	}
 
 	errnum = _toml_add_child(array, node);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		_toml_parse_error(line, file, line_nb, item_col, errnum);
 
 	return (errnum);
@@ -395,6 +394,7 @@ static int	_toml_parse_array_item(
 static int	_toml_set_parsed_array(
 	TOML **const toml,
 	const char *const path,
+	// cppcheck-suppress constParameterPointer ; mutated in place through strchr/strrchr results (not read-only)
 	char *value,
 	const char *const line,
 	const char *const file,
@@ -414,7 +414,7 @@ static int	_toml_set_parsed_array(
 	int			errnum;
 	int			item_col;
 
-	if (unlikely(!array))
+	if (GENESIS_UNLIKELY(!array))
 	{
 		setting->free(line_copy);
 		return (_toml_parse_error(line, file, line_nb, value_col, TOML_ERROR_ALLOC_FAIL));
@@ -422,13 +422,13 @@ static int	_toml_set_parsed_array(
 
 	start = strchr(value, '[');
 	end = strrchr(value, ']');
-	if (unlikely(!start || !end || end < start))
+	if (GENESIS_UNLIKELY(!start || !end || end < start))
 	{
 		_toml_free_content(array);
 		setting->free(line_copy);
 		return (_toml_parse_error(line, file, line_nb, value_col, TOML_ERROR_UNTERMINATED_ARRAY));
 	}
-	if (unlikely(!_toml_only_space(end + 1)))
+	if (GENESIS_UNLIKELY(!_toml_only_space(end + 1)))
 	{
 		_toml_free_content(array);
 		setting->free(line_copy);
@@ -460,14 +460,14 @@ static int	_toml_set_parsed_array(
 			item_col = value_col + (int)(item_start - value);
 			errnum = _toml_parse_array_item(array, item_start, err_line, file,
 					line_nb, item_col);
-			if (unlikely(errnum != error_none))
+			if (GENESIS_UNLIKELY(errnum != error_none))
 				goto cleanup;
 			item_start = start + i + 1;
 		}
 
 		i++;
 	}
-	if (unlikely(in_quote))
+	if (GENESIS_UNLIKELY(in_quote))
 	{
 		errnum = _toml_parse_error(err_line, file, line_nb, value_col,
 				TOML_ERROR_UNTERMINATED_STRING);
@@ -480,12 +480,12 @@ static int	_toml_set_parsed_array(
 		item_col = value_col + (int)(item_start - value);
 		errnum = _toml_parse_array_item(array, item_start, err_line, file,
 				line_nb, item_col);
-		if (unlikely(errnum != error_none))
+		if (GENESIS_UNLIKELY(errnum != error_none))
 			goto cleanup;
 	}
 
 	errnum = _toml_set_node(toml, path, array, toml_tok_array);
-	if (unlikely(errnum != error_none))
+	if (GENESIS_UNLIKELY(errnum != error_none))
 		_toml_parse_error(err_line, file, line_nb, value_col, errnum);
 
 cleanup:
@@ -501,8 +501,8 @@ static int	_toml_collect_array_value(
 	int *const			line_nb
 )
 {
-	char	*trimmed;
-	int		errnum;
+	const char	*trimmed;
+	int			errnum;
 
 	while (*next && !_toml_array_is_closed(out->content))
 	{
@@ -514,10 +514,10 @@ static int	_toml_collect_array_value(
 		_toml_strip_comment(*line);
 		trimmed = _toml_trim(*line);
 		errnum = _toml_str_append_char(out, '\n');
-		if (unlikely(errnum != error_none))
+		if (GENESIS_UNLIKELY(errnum != error_none))
 			return (errnum);
 		errnum = _toml_str_append_n(out, trimmed, strlen(trimmed));
-		if (unlikely(errnum != error_none))
+		if (GENESIS_UNLIKELY(errnum != error_none))
 			return (errnum);
 	}
 	return (error_none);
@@ -538,11 +538,11 @@ int	_toml_parse_string(
 	int		line_nb;
 	int		errnum;
 
-	if (unlikely(!toml || !str))
+	if (GENESIS_UNLIKELY(!toml || !str))
 		return (_toml_parse_error(NULL, file, 0, 1, TOML_ERROR_INVALID_ARG));
 
 	copy = setting->dup(str, strlen(str) + 1);
-	if (unlikely(!copy))
+	if (GENESIS_UNLIKELY(!copy))
 		return (_toml_parse_error(NULL, file, 0, 1, TOML_ERROR_ALLOC_FAIL));
 
 	_toml_error_set(NULL, NULL, 0, 0, TOML_ERROR_NONE);
@@ -579,7 +579,7 @@ int	_toml_parse_string(
 						TOML_ERROR_INVALID_TABLE);
 				break ;
 			}
-			if (unlikely(!_toml_only_space(end + 1)))
+			if (GENESIS_UNLIKELY(!_toml_only_space(end + 1)))
 			{
 				errnum = _toml_parse_error(line, file, line_nb,
 						_toml_col(line, end + 1),
@@ -591,7 +591,7 @@ int	_toml_parse_string(
 			*end = '\0';
 			setting->free(current_table);
 			trimmed = _toml_trim(trimmed + 1);
-			if (unlikely(!*trimmed))
+			if (GENESIS_UNLIKELY(!*trimmed))
 			{
 				*end = saved_end;
 				errnum = _toml_parse_error(line, file, line_nb,
@@ -601,7 +601,7 @@ int	_toml_parse_string(
 				break ;
 			}
 			current_table = setting->dup(trimmed, strlen(trimmed) + 1);
-			if (unlikely(!current_table))
+			if (GENESIS_UNLIKELY(!current_table))
 			{
 				*end = saved_end;
 				errnum = _toml_parse_error(line, file, line_nb,
@@ -610,7 +610,7 @@ int	_toml_parse_string(
 				break ;
 			}
 
-			if (unlikely(_toml_get_field(*toml, current_table, -1)))
+			if (GENESIS_UNLIKELY(_toml_get_field(*toml, current_table, -1)))
 			{
 				*end = saved_end;
 				errnum = _toml_parse_error(line, file, line_nb,
@@ -620,7 +620,7 @@ int	_toml_parse_string(
 			}
 			*end = saved_end;
 			errnum = _toml_set_field(toml, current_table, NULL, toml_tok_table);
-			if (unlikely(errnum != error_none))
+			if (GENESIS_UNLIKELY(errnum != error_none))
 			{
 				_toml_parse_error(line, file, line_nb,
 					_toml_col(line, trimmed), errnum);
@@ -649,7 +649,7 @@ int	_toml_parse_string(
 			int		value_line_nb;
 			char	*value_line;
 
-			if (unlikely(!*key))
+			if (GENESIS_UNLIKELY(!*key))
 			{
 				*eq = '=';
 				errnum = _toml_parse_error(line, file, line_nb,
@@ -657,7 +657,7 @@ int	_toml_parse_string(
 						TOML_ERROR_EMPTY_KEY);
 				break ;
 			}
-			if (unlikely(!*value))
+			if (GENESIS_UNLIKELY(!*value))
 			{
 				*eq = '=';
 				errnum = _toml_parse_error(line, file, line_nb,
@@ -669,7 +669,7 @@ int	_toml_parse_string(
 			value_line_nb = line_nb;
 			value_line = line;
 			path = _toml_join_path(current_table, key);
-			if (unlikely(!path))
+			if (GENESIS_UNLIKELY(!path))
 			{
 				*eq = '=';
 				errnum = _toml_parse_error(line, file, line_nb,
@@ -677,7 +677,7 @@ int	_toml_parse_string(
 						TOML_ERROR_ALLOC_FAIL);
 				break ;
 			}
-			if (unlikely(_toml_get_field(*toml, path, -1)))
+			if (GENESIS_UNLIKELY(_toml_get_field(*toml, path, -1)))
 			{
 				*eq = '=';
 				errnum = _toml_parse_error(line, file, line_nb,
@@ -693,10 +693,10 @@ int	_toml_parse_string(
 				t_toml_str	array_value = {0};
 
 				errnum = _toml_str_append_n(&array_value, value, strlen(value));
-				if (unlikely(errnum == error_none))
+				if (GENESIS_UNLIKELY(errnum == error_none))
 					errnum = _toml_collect_array_value(&array_value,
 							&line, &next, &line_nb);
-				if (unlikely(errnum != error_none))
+				if (GENESIS_UNLIKELY(errnum != error_none))
 					_toml_parse_error(line, file, line_nb, value_col,
 						TOML_ERROR_ALLOC_FAIL);
 				else
@@ -710,7 +710,7 @@ int	_toml_parse_string(
 						line_nb, value_col);
 
 			setting->free(path);
-			if (unlikely(errnum != error_none))
+			if (GENESIS_UNLIKELY(errnum != error_none))
 				break ;
 		}
 
@@ -734,7 +734,7 @@ TOML	*_toml_load_file(
 	TOML	*result;
 
 	file = fopen(path, "rb");
-	if (unlikely(!file))
+	if (GENESIS_UNLIKELY(!file))
 	{
 		_toml_error_set(NULL, path, 0, 0, TOML_ERROR_INVALID_FILE);
 		return (NULL);
@@ -756,7 +756,7 @@ TOML	*_toml_load_file(
 	}
 
 	buffer = setting->alloc((size_t)size + 1);
-	if (unlikely(!buffer))
+	if (GENESIS_UNLIKELY(!buffer))
 	{
 		_toml_error_set(NULL, path, 0, 0, TOML_ERROR_ALLOC_FAIL);
 		fclose(file);
@@ -774,9 +774,9 @@ TOML	*_toml_load_file(
 	fclose(file);
 	buffer[size] = '\0';
 	result = toml_new();
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 		_toml_error_set(NULL, path, 0, 0, TOML_ERROR_ALLOC_FAIL);
-	else if (unlikely(_toml_parse_string(&result, buffer, path) != error_none))
+	else if (GENESIS_UNLIKELY(_toml_parse_string(&result, buffer, path) != error_none))
 	{
 		toml_unload(result);
 		result = NULL;
@@ -793,7 +793,7 @@ TOML	*_toml_load_str(
 	t_toml_str	str = {0};
 	TOML		*result;
 
-	if (unlikely(_toml_fill_format(format, &str, args) != error_none))
+	if (GENESIS_UNLIKELY(_toml_fill_format(format, &str, args) != error_none))
 	{
 		_toml_error_set(NULL, NULL, 0, 0, TOML_ERROR_ALLOC_FAIL);
 		setting->free(str.content);
@@ -801,14 +801,14 @@ TOML	*_toml_load_str(
 	}
 
 	result = toml_new();
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 	{
 		_toml_error_set(NULL, NULL, 0, 0, TOML_ERROR_ALLOC_FAIL);
 		setting->free(str.content);
 		return (NULL);
 	}
 
-	else if (unlikely(_toml_parse_string(&result, str.content, NULL) != error_none))
+	else if (GENESIS_UNLIKELY(_toml_parse_string(&result, str.content, NULL) != error_none))
 	{
 		toml_unload(result);
 		result = NULL;

@@ -36,18 +36,18 @@ int	_json_str_reserve(
 	size_t	_new_size;
 	char	*_new;
 
-	if (unlikely(!_dest))
+	if (GENESIS_UNLIKELY(!_dest))
 		return (error_invalid_arg);
 
 	_need = (size_t)_dest->len + _add + 1;
 	if (_dest->size >= (int)_need)
 		return (error_none);
 
-	_new_size = _dest->size > 0 ? (size_t)_dest->size : INTERFACE_JSON_STRING_ALLOC_SIZE;
+	_new_size = _dest->size > 0 ? (size_t)_dest->size : GENESIS_INTERFACE_JSON_STRING_ALLOC_SIZE;
 	while (_new_size < _need)
 		_new_size *= 2;
 	_new = mem_alloc(_new_size);
-	if (unlikely(!_new))
+	if (GENESIS_UNLIKELY(!_new))
 		return (error_alloc_fail);
 
 	if (_dest->content && _dest->len > 0)
@@ -76,10 +76,10 @@ int	_json_str_append_n(
 {
 	int	_errnum;
 
-	if (unlikely(!_dest || !_src))
+	if (GENESIS_UNLIKELY(!_dest || !_src))
 		return (error_invalid_arg);
 	_errnum = _json_str_reserve(_dest, _len);
-	if (unlikely(_errnum != error_none))
+	if (GENESIS_UNLIKELY(_errnum != error_none))
 		return (_errnum);
 	memcpy(_dest->content + _dest->len, _src, _len);
 	_dest->len += (int)_len;
@@ -103,7 +103,7 @@ int	_json_str_append_char(
 	int	_errnum;
 
 	_errnum = _json_str_reserve(_dest, 1);
-	if (unlikely(_errnum != error_none))
+	if (GENESIS_UNLIKELY(_errnum != error_none))
 		return (_errnum);
 	_dest->content[_dest->len++] = _c;
 	_dest->content[_dest->len] = '\0';
@@ -130,7 +130,7 @@ int	_json_append_uint_base(
 	int					_len = 0;
 	int					_errnum;
 
-	if (unlikely(_base < 2 || _base > 16))
+	if (GENESIS_UNLIKELY(_base < 2 || _base > 16))
 		return (error_invalid_arg);
 	if (_value == 0)
 		_buf[_len++] = '0';
@@ -169,7 +169,7 @@ int	_json_append_int(
 	if (_value < 0)
 	{
 		_errnum = _json_str_append_char(_dest, '-');
-		if (unlikely(_errnum != error_none))
+		if (GENESIS_UNLIKELY(_errnum != error_none))
 			return (_errnum);
 		_uvalue = (unsigned long long)(-(_value + 1)) + 1;
 	}
@@ -193,7 +193,7 @@ int	_json_add_value(
 	const int type
 )
 {
-	if (unlikely(!_dest))
+	if (GENESIS_UNLIKELY(!_dest))
 		return (error_invalid_arg);
 	else if (type == _json_format_type_str)
 	{
@@ -230,7 +230,7 @@ t_json_str	*_json_new_str(
 	t_json_str	*result = NULL;
 
 	result = mem_alloc(sizeof(t_json_str) + sizeof(char) * (_size + 1));
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 		goto error;
 	result->content = (char *)(result + 1);
 	result->size = _size;

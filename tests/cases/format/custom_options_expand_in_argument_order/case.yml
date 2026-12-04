@@ -1,0 +1,18 @@
+description: les options d'un tag consomment leurs arguments avant la valeur du tag
+kind: command
+run: [format, custom_options_order]
+expect:
+  exit: 0
+  stdout:
+    json:
+      set: OK
+      ordered_allocated: true
+      ordered: "item:wide-7:tail"
+      fixed_length: 11
+      fixed: "value:short"
+      star_allocated: true
+      star: "[value:%/  5]"
+      count_allocated: true
+      option_count: 3
+      count: "value:prelate"
+      rm: OK

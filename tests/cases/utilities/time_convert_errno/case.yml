@@ -1,0 +1,11 @@
+description: time_convert remet errno à zéro pour un zéro valide et met EINVAL pour une unité inconnue
+kind: command
+run: [utilities, convert_errno]
+expect:
+  exit: 0
+  stdout:
+    json:
+      zero_value: 0
+      zero_errno: OK
+      bad_unit_value: 0
+      bad_unit_errno: EINVAL

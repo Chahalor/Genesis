@@ -7,7 +7,7 @@
 #include <unistd.h>
 
 	/* Internal */
-#include "toml.h"
+#include "genesis/files/toml.h"
 #include "setting.h"
 #include "_internal_/_toml.h"
 
@@ -23,7 +23,7 @@
 
 /* ----| Public     |----- */
 
-t_toml_settings	g_toml_settings = {
+t_toml_settings	genesis_toml_settings = {
 	.alloc = mem_alloc,
 	.realloc = mem_realloc,
 	.free = mem_free,
@@ -39,7 +39,7 @@ TOML	*toml_load_file(
 	const char *const restrict path
 )
 {
-	if (unlikely(!path))
+	if (GENESIS_UNLIKELY(!path))
 		return (NULL);
 	else
 		return (_toml_load_file(path));
@@ -53,7 +53,7 @@ TOML	*toml_load_str(
 	va_list	args;
 	TOML	*result;
 
-	if (unlikely(!format))
+	if (GENESIS_UNLIKELY(!format))
 		return (NULL);
 
 	va_start(args, format);
@@ -66,7 +66,7 @@ int	toml_unload(
 	TOML *toml
 )
 {
-	if (unlikely(!toml))
+	if (GENESIS_UNLIKELY(!toml))
 		return (-error_invalid_arg);
 
 	_toml_free_content(toml);
@@ -77,7 +77,7 @@ void	toml_free(
 	TOML *const restrict obj
 )
 {
-	if (likely(obj))
+	if (GENESIS_LIKELY(obj))
 		_toml_free_content(obj);
 }
 
@@ -90,7 +90,7 @@ void	*toml_get(
 	va_list	args;
 	void	*result;
 
-	if (unlikely(!obj || !key))
+	if (GENESIS_UNLIKELY(!obj || !key))
 		return (NULL);
 
 	va_start(args, key);
@@ -103,7 +103,7 @@ size_t	toml_sizeof(
 	const TOML *const restrict toml
 )
 {
-	if (unlikely(!toml))
+	if (GENESIS_UNLIKELY(!toml))
 		return (0);
 
 	return (_toml_node_size(toml));
@@ -116,7 +116,7 @@ size_t	toml_len(
 	size_t		count;
 	const TOML	*node;
 
-	if (unlikely(!toml || (toml->type != toml_tok_array && toml->type != toml_tok_table)))
+	if (GENESIS_UNLIKELY(!toml || (toml->type != toml_tok_array && toml->type != toml_tok_table)))
 		return (0);
 
 	count = 0;
@@ -141,11 +141,11 @@ int	toml_set_signed_nb(
 	char	*data;
 	int		errnum;
 
-	if (unlikely(!toml || !field))
+	if (GENESIS_UNLIKELY(!toml || !field))
 		return (error_invalid_arg);
 
 	data = _toml_itoa(var);
-	if (unlikely(!data))
+	if (GENESIS_UNLIKELY(!data))
 		return (error_alloc_fail);
 
 	va_start(args, var);
@@ -166,11 +166,11 @@ int	toml_set_unsigned_nb(
 	char	*data;
 	int		errnum;
 
-	if (unlikely(!toml || !field))
+	if (GENESIS_UNLIKELY(!toml || !field))
 		return (error_invalid_arg);
 
 	data = _toml_uitoa(var);
-	if (unlikely(!data))
+	if (GENESIS_UNLIKELY(!data))
 		return (error_alloc_fail);
 
 	va_start(args, var);
@@ -190,7 +190,7 @@ int	toml_set_string(
 	va_list	args;
 	int		result = error_none;
 
-	if (unlikely(!toml || !field || !var))
+	if (GENESIS_UNLIKELY(!toml || !field || !var))
 		return (error_invalid_arg);
 
 	va_start(args, var);
@@ -209,7 +209,7 @@ int	toml_set_obj(
 	va_list	args;
 	int		errnum;
 
-	if (unlikely(!toml || !field))
+	if (GENESIS_UNLIKELY(!toml || !field))
 		return (error_invalid_arg);
 
 	va_start(args, var);
@@ -228,7 +228,7 @@ int	toml_set_array(
 	va_list	args;
 	int		errnum;
 
-	if (unlikely(!toml || !field))
+	if (GENESIS_UNLIKELY(!toml || !field))
 		return (error_invalid_arg);
 
 	va_start(args, var);
@@ -248,7 +248,7 @@ int	toml_set_wild(
 	va_list	args;
 	int		result;
 
-	if (unlikely(!toml || !field || !var))
+	if (GENESIS_UNLIKELY(!toml || !field || !var))
 		return (error_invalid_arg);
 
 	va_start(args, type);
@@ -263,7 +263,7 @@ int	toml_array_append(
 	const int type
 )
 {
-	if (unlikely(!toml || toml->type != toml_tok_array))
+	if (GENESIS_UNLIKELY(!toml || toml->type != toml_tok_array))
 		return (error_invalid_arg);
 
 	return (_toml_array_append(toml, value, type));
@@ -274,7 +274,7 @@ int	toml_array_pop(
 	const size_t	index
 )
 {
-	if (unlikely(!toml || toml->type != toml_tok_array))
+	if (GENESIS_UNLIKELY(!toml || toml->type != toml_tok_array))
 		return (error_invalid_arg);
 
 	return (_toml_array_pop(toml, index));
@@ -292,7 +292,7 @@ int	toml_set_from_array(
 	va_list		args;
 	int			result;
 
-	if (unlikely(!toml || !field || (!array && type != toml_tok_null && length > 0)))
+	if (GENESIS_UNLIKELY(!toml || !field || (!array && type != toml_tok_null && length > 0)))
 		return (error_invalid_arg);
 
 	va_start(args, type);
@@ -310,7 +310,7 @@ int	toml_unset(
 	va_list	args;
 	int		errnum;
 
-	if (unlikely(!toml || !field))
+	if (GENESIS_UNLIKELY(!toml || !field))
 		return (error_invalid_arg);
 
 	va_start(args, field);
@@ -328,7 +328,7 @@ int	toml_remove(
 	va_list	args;
 	int		errnum;
 
-	if (unlikely(!toml || !field))
+	if (GENESIS_UNLIKELY(!toml || !field))
 		return (error_invalid_arg);
 
 	va_start(args, field);
@@ -342,7 +342,7 @@ char	*toml_stringify(
 	const int pretty
 )
 {
-	if (unlikely(!toml))
+	if (GENESIS_UNLIKELY(!toml))
 		return (NULL);
 
 	return (_toml_stringify(toml, pretty));
@@ -354,7 +354,7 @@ int	toml_dump(
 	const int pretty
 )
 {
-	if (unlikely(!toml || !file))
+	if (GENESIS_UNLIKELY(!toml || !file))
 		return (error_invalid_arg);
 
 	return (_toml_dump(toml, file, pretty));

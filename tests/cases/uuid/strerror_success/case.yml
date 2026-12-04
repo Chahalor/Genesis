@@ -1,0 +1,7 @@
+description: le code 0 est décrit comme un succès
+kind: command
+run: [uuid, strerror, "0"]
+expect:
+  exit: 0
+  stdout:
+    json: {message: Success}

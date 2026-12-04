@@ -17,12 +17,7 @@ DEPS := $(OBJS:.o=.d)
 
 CPPFLAGS := \
 	-I$(SRC_DIR) \
-	-I$(GENESIS_ROOT)/src \
-	-I$(GENESIS_ROOT)/src/core \
-	-I$(GENESIS_ROOT)/src/standards \
-	-I$(GENESIS_ROOT)/src/lib \
-	-I$(GENESIS_ROOT)/src/lib/files \
-	-I$(GENESIS_ROOT)/src/lib/interface
+	-I$(GENESIS_ROOT)/include
 
 CFLAGS	:= -Wall -Wextra -Werror -g3 -O0 -MMD -MP
 LDFLAGS	:=

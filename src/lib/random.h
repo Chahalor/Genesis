@@ -14,8 +14,8 @@
 	//...
 
 /* -----| Globals   |----- */
-# include "standards/lib_config.h"
-# include "standards/lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 // # include "types.h"
@@ -44,7 +44,7 @@
  * 
  * @version 0.0.1
  */
-int	randint(
+int	genesis_randint(
 		const int _val1,
 		const int _val2
 		);
@@ -64,7 +64,7 @@ int	randint(
  * 
  * @version	0.0.1
 */
-int	*rand_range(
+int	*genesis_rand_range(
 		const unsigned int _size,
 		const int _val1,
 		const int _val2

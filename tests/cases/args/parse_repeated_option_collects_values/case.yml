@@ -1,0 +1,7 @@
+description: une option à valeur répétée accumule ses valeurs dans l'ordre
+kind: command
+run: [args, parse, -o, a, -o, b, in.txt]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 0, output_file: [a, b], input: [in.txt]}

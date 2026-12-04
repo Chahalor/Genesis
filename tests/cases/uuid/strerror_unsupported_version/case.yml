@@ -1,0 +1,7 @@
+description: -UUID_ERROR_UNSUPPORTED_VERSION a son message propre
+kind: command
+run: [uuid, strerror, "-2"]
+expect:
+  exit: 0
+  stdout:
+    json: {message: "Unsupported UUID version"}

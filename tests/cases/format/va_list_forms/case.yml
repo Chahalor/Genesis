@@ -1,0 +1,15 @@
+description: vformat et vsformat formatent depuis une va_list, tags compris, avec troncature
+kind: command
+run: [format, va_forms]
+expect:
+  exit: 0
+  stdout:
+    json:
+      vformat: "v:9"
+      set: OK
+      vformat_tag: "value:42"
+      vsformat_tag_length: 7
+      vsformat_tag: "v:sm"
+      rm: OK
+      vsformat_length: 6
+      vsformat: abcd

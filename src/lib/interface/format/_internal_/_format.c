@@ -19,7 +19,7 @@
 # include "_format.h"
 
 	/* External */
-# include "../../../memory.h"
+# include "genesis/memory.h"
 
 /* ----| Prototypes |----- */
 static int	emit(
@@ -509,7 +509,7 @@ static int	render_standard(
 	if (strchr("diouxX", c))
 	{
 		bool	  signed_conversion = c == 'd' || c == 'i';
-		intmax_t  signed_value		= 0;
+		intmax_t  signed_value;
 		uintmax_t value				= 0;
 		bool	  negative			= false;
 
@@ -573,11 +573,11 @@ static int	render_standard(
 	if (c == 's')
 	{
 		if (l == 'l')
-			RENDER_TYPED(wchar_t *);
-		RENDER_TYPED(char *);
+			RENDER_TYPED(const wchar_t *);
+		RENDER_TYPED(const char *);
 	}
 	if (c == 'p')
-		RENDER_TYPED(void *);
+		RENDER_TYPED(const void *);
 	return (EINVAL);
 }
 #undef RENDER_TYPED

@@ -7,7 +7,7 @@
 
 #include "_args.h"
 
-#ifdef INTERFACE_ARGS_USE_JSON
+#ifdef GENESIS_INTERFACE_ARGS_USE_JSON
 
 static t_json	*_get_field(
 	JSON *const json,
@@ -122,7 +122,7 @@ static int	_add_param(
 {
 	t_json			*name_node;
 	t_json			*desc_node;
-	t_json			*type_node;
+	const t_json	*type_node;
 	t_json			*specs_node;
 	const char		*name;
 	const char		*desc;
@@ -170,7 +170,7 @@ static int	_add_option(
 	t_args_parser *const parser
 )
 {
-	t_json			*short_node;
+	const t_json	*short_node;
 	t_json			*long_node;
 	t_json			*desc_node;
 	const char		*short_name;

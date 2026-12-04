@@ -1,0 +1,21 @@
+description: les échecs de génération et de réglages invalides laissent l'UUID et la configuration active intacts
+kind: command
+run: [uuid, failed_settings_are_atomic]
+expect:
+  exit: 0
+  stdout:
+    json:
+      uuid_allocated: true
+      apply_failed_random: OK
+      set_failed_random: EIO
+      text_after_failed_set: "ffffffff-ffff-ffff-ffff-ffffffffffff"
+      generate_null: true
+      generate_errno: EIO
+      apply_version_4: EINVAL
+      set_after_version_4: EIO
+      apply_null_random: EINVAL
+      set_after_null_random: EIO
+      apply_empty_random: OK
+      set_empty_random: EIO
+      text_after_empty_random: "ffffffff-ffff-ffff-ffff-ffffffffffff"
+      restore: OK

@@ -13,8 +13,8 @@
 # include "_setting.h"
 
 	/* External */
-# include "../../../../core/setting/setting.h"
-# include "../../../memory.h"
+# include "genesis/core/setting/setting.h"
+# include "genesis/memory.h"
 
 /* ----| Prototypes |----- */
 static int	format_configure(

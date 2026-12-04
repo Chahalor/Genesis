@@ -10,7 +10,7 @@
 # include <stdint.h>
 
 /* ----| Internals |----- */
-# include "../setting.h"
+# include "genesis/types/uuid/setting.h"
 
 /* ----| Typedefs  |----- */
 typedef struct s_genesis_uuid_config	t_genesis_uuid_config;

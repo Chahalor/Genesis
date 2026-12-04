@@ -1,0 +1,18 @@
+description: les échecs d'allocation de l'arène sont signalés en ENOMEM sans fuite
+kind: command
+run: [memory_arena, allocation_failures]
+expect:
+  exit: 0
+  stdout:
+    json:
+      new_first_failure_null: true
+      new_first_failure_errno: ENOMEM
+      new_third_failure_null: true
+      new_third_failure_errno: ENOMEM
+      new_failures_balanced: true
+      new_ok: true
+      mark_failure_null: true
+      mark_failure_errno: ENOMEM
+      alloc_failure_null: true
+      alloc_failure_errno: ENOMEM
+      final_balanced: true

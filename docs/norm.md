@@ -79,7 +79,7 @@ directly for allocations and releases; it keeps no module-owned copy.
 - A function returning an error code returns `0` on success, a positive standard `errno` value (`ENOMEM`, `EINVAL`, etc.) for a system error, or a negative module-specific error code.
 - Each module defines its errors in an enum named for that module. Its first value is `MODULE_ERROR_SUCCESS = 0`; its last value is `MODULE_ERROR_UNKNOWN`. The enum values are nonnegative array indices. Return `-MODULE_ERROR_NAME` for a module-specific error.
 - Each module exposes a `strerror` function that accepts its returned code. It describes `0`, positive standard errors, known negative module errors and unknown negative codes. Module messages are stored in a `const char *const` array using designated initializers such as `[MODULE_ERROR_NAME] = "message"`; the lookup uses `-code` as its index. Positive standard errors use the platform `strerror`. Error messages must not be selected by a chain of `if` or `switch` cases.
-- Each module exports a constant `t_genesis_error_module` descriptor containing its name and `strerror` function. `genesis_strerror(&module_descriptor, code)` dispatches through that descriptor, so a new module does not require a core enum or dispatcher edit. The returned string is borrowed and must not be freed.
+- Each module exports a constant `t_genesis_error_module` descriptor containing its name and `strerror` function. The descriptor type is fixed in `standards/lib_error.h`. `genesis_strerror(&module_descriptor, code)`, from the public `lib/error.h`, dispatches through that descriptor, so a new module does not require a central enum or dispatcher edit. The returned string is borrowed and must not be freed.
 
 ```c
 enum e_genesis_core_buffer_error
@@ -195,9 +195,9 @@ implementation. Complete these steps in order:
 2. Document each function's contract: valid and invalid inputs, return value
    and error codes, output and state changes, ownership and lifetime, defaults,
    and boundary behavior where applicable.
-3. Write CMocka tests from those contracts. Include normal, invalid and
-   boundary cases before implementing the function.
-4. Connect the module's tests to the Make targets. The public headers,
+3. Write the control scenarios and Probe cases from those contracts. Include
+   normal, invalid and boundary cases before implementing the function.
+4. Add the module's control program under `tests/controls/`. The public headers,
    contracts, test suite and build skeleton form the module's initial template.
 5. Only then implement the module and make the contract tests pass.
 
@@ -206,12 +206,14 @@ fix first adds a test that reproduces the bug, then changes the implementation.
 The regression test remains in the suite. Existing modules can adopt this
 sequence as their public APIs are reviewed.
 
-Public module APIs are tested with CMocka. Each public contract needs a test
+Public module APIs are tested with Probe cases driving control programs. Each
+public contract needs a case
 for return values, error codes, defaults, boundary behavior and ownership when
 applicable. Every corrected behavior bug gets a regression test that fails
 before the fix and remains in the suite.
 
-`make test` runs strict compilation, AddressSanitizer and
-UndefinedBehaviorSanitizer, Valgrind Memcheck and Cppcheck. Each check also has
+`make test` runs strict compilation, the Probe cases (also under the bucket
+memory manager, AddressSanitizer, UndefinedBehaviorSanitizer and Valgrind
+Memcheck) and Cppcheck. Each check also has
 an individual Make target. See [testing.md](testing.md) for the current suite
 and commands.

@@ -11,7 +11,7 @@
 # include <string.h>
 
 	/* External */
-# include "../../../../types/uuid.h"
+# include "genesis/types/uuid.h"
 
 /* ----| Public     |----- */
 /** @brief Apply exact upper and compact options without changing the input. */

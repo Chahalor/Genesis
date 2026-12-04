@@ -14,7 +14,7 @@
 
 /* ----| Internals  |----- */
 /** @brief Build a v7 value only after clock and random input succeed. */
-int set_uuid_v7(
+int uuid_set_v7_(
 	UUID *uuid
 )
 {
@@ -58,7 +58,7 @@ int set_uuid_v7(
 }
 
 /** @brief Dispatch generation for the supported UUID version. */
-int set_uuid_(
+int uuid_set_(
 	UUID *uuid,
 	int version
 )
@@ -69,7 +69,7 @@ int set_uuid_(
 	if (version != 7)
 		return (-UUID_ERROR_UNSUPPORTED_VERSION);
 
-	return (set_uuid_v7(uuid));
+	return (uuid_set_v7_(uuid));
 }
 
 /** @brief Allocate a generated UUID and release it on any failure. */
@@ -90,7 +90,7 @@ UUID *genesis_uuid_generate_(
 	if (!uuid)
 		return (NULL);
 
-	status = set_uuid_(uuid, version);
+	status = uuid_set_(uuid, version);
 	if (status != 0)
 	{
 		uuid_free_(uuid);

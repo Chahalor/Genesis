@@ -1,0 +1,11 @@
+description: time_convert_checked convertit 3600 s en 1 h et 0 s en 0 h
+kind: command
+run: [utilities, convert_checked_valid]
+expect:
+  exit: 0
+  stdout:
+    json:
+      hour_status: OK
+      hour_result: 1
+      zero_status: OK
+      zero_result: 0

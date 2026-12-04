@@ -22,7 +22,7 @@
 # include "types.h"
 
 /* -----| Modules   |----- */
-# include "interface/args.h"
+# include "genesis/interface/args.h"
 
 /* ************************************************************************** */
 /*                                 Macros                                     */

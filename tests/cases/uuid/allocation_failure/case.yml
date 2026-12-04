@@ -1,0 +1,7 @@
+description: un échec d'allocation fait échouer génération et formatage avec ENOMEM
+kind: command
+run: [uuid, allocation_failure]
+expect:
+  exit: 0
+  stdout:
+    json: {uuid_null: true, uuid_errno: ENOMEM, text_null: true, text_errno: ENOMEM}

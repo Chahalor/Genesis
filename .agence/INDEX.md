@@ -10,6 +10,12 @@ None.
 
 - [D-001 — Cardinalité, ordre CLI et commandes multiples](knowledge/decisions/D-001-args-cardinality-order-commands.md)
   — Choix utilisateur ; remplace les restrictions correspondantes de R-001/R-002.
+- [D-002 — Rôle des produits core, standards et lib](knowledge/decisions/D-002-products-core-standards-lib.md)
+  — core interne, standards partagé, lib publique ; écarts actuels listés.
+- [D-003 — Tests par contrôles C pilotés par Probe](knowledge/decisions/D-003-tests-probe-controls.md)
+  — remplace CMocka ; Probe épinglé dans third_party/dist.
+- [D-004 — Includes publics genesis/ et préfixe des noms globaux](knowledge/decisions/D-004-public-include-and-naming.md)
+  — un seul `-I include`, macros `GENESIS_`, symboles static ou préfixés.
 
 ## Notes
 

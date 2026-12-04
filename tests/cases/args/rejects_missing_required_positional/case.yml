@@ -1,0 +1,7 @@
+description: sans argument, le positionnel requis manque (args_error_missing_param = 5)
+kind: command
+run: [args, parse]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 5, error_str: missing required parameter}

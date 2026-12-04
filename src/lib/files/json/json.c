@@ -6,7 +6,7 @@
 
 	/* Internal */
 #include "_internal_/_json.h"
-#include "json.h"
+#include "genesis/files/json.h"
 	/* External */
 		//...
 
@@ -26,7 +26,7 @@ JSON	*json_load(
 {
 	JSON	*result = NULL;
 
-	if (unlikely(!_filename))
+	if (GENESIS_UNLIKELY(!_filename))
 		return (NULL);
 	else
 		return (_json_parser_file(&result, _filename), result);
@@ -40,11 +40,11 @@ JSON	*json_load_str(
 	JSON	*result = NULL;
 	va_list	_args;
 
-	if (unlikely(!_str))
+	if (GENESIS_UNLIKELY(!_str))
 		return (NULL);
 
 	va_start(_args, _str);
-	if (unlikely(_json_parser_va_string(&result, _str, &_args) != error_none))
+	if (GENESIS_UNLIKELY(_json_parser_va_string(&result, _str, &_args) != error_none))
 	{
 		_json_free_all(result);
 		result = NULL;
@@ -63,7 +63,7 @@ int		json_unload(
 	JSON *_json
 )
 {
-	if (unlikely(!_json))
+	if (GENESIS_UNLIKELY(!_json))
 		return (-(error_invalid_arg));
 	else
 		return (_json_free_all(_json));
@@ -81,7 +81,7 @@ void	*json_get(
 	va_list	_args;
 	void	*result = NULL;
 
-	if (unlikely(!_json || !_format))
+	if (GENESIS_UNLIKELY(!_json || !_format))
 		return (NULL);
 
 	va_start(_args, _format);
@@ -103,7 +103,7 @@ size_t	json_sizeof(
 	const JSON *const restrict _json
 )
 {
-	if (unlikely(!_json))
+	if (GENESIS_UNLIKELY(!_json))
 		return (0);
 	else
 		return (_json_node_size(_json));
@@ -120,7 +120,7 @@ size_t	json_len(
 	const JSON *const restrict _json
 )
 {
-	if (unlikely(!_json))
+	if (GENESIS_UNLIKELY(!_json))
 		return (0);
 	else
 		return (_json_access_len(_json));
@@ -138,7 +138,7 @@ int	json_set_signed_nb(
 	va_list	_args;
 	int		result = error_none;
 
-	if (unlikely(!json || !field))
+	if (GENESIS_UNLIKELY(!json || !field))
 		return (error_invalid_arg);
 
 	va_start(_args, var);
@@ -158,7 +158,7 @@ int	json_set_unsigned_nb(
 	va_list	_args;
 	int		result = error_none;
 
-	if (unlikely(!json || !field))
+	if (GENESIS_UNLIKELY(!json || !field))
 		return (error_invalid_arg);
 
 	va_start(_args, var);
@@ -179,7 +179,7 @@ int	json_set_string(
 	int		result = error_none;
 	JSON	*_json = json;
 
-	if (unlikely(!json || !field || !var))
+	if (GENESIS_UNLIKELY(!json || !field || !var))
 		return (error_invalid_arg);
 
 	va_start(_args, var);
@@ -200,7 +200,7 @@ int	json_set_obj(
 	int		result = error_none;
 	JSON	*_json = json;
 
-	if (unlikely(!json || !field))
+	if (GENESIS_UNLIKELY(!json || !field))
 		return (error_invalid_arg);
 
 	va_start(_args, var);
@@ -221,7 +221,7 @@ int	json_set_array(
 	int		result = error_none;
 	JSON	*_json = json;
 
-	if (unlikely(!json || !field))
+	if (GENESIS_UNLIKELY(!json || !field))
 		return (error_invalid_arg);
 
 	va_start(_args, var);
@@ -235,7 +235,7 @@ int	json_set_array(
 int	json_set_wild(
 	JSON *const json,
 	const char *const field,
-	void *var,
+	const void *var,
 	int type, ...
 )
 {
@@ -243,7 +243,7 @@ int	json_set_wild(
 	int		result = error_none;
 	JSON	*_json = json;
 
-	if (unlikely(!json || !field))
+	if (GENESIS_UNLIKELY(!json || !field))
 		return (error_invalid_arg);
 
 	va_start(_args, type);
@@ -303,7 +303,7 @@ int		json_unset(
 	va_list	_args;
 	int		result = error_none;
 
-	if (unlikely(!_json || !_field))
+	if (GENESIS_UNLIKELY(!_json || !_field))
 		return (error_invalid_arg);
 	
 	va_start(_args, _field);
@@ -322,7 +322,7 @@ int	json_remove(
 	va_list	_args;
 	int		result = error_none;
 
-	if (unlikely(!_json || !_field))
+	if (GENESIS_UNLIKELY(!_json || !_field))
 		return (error_invalid_arg);
 
 	va_start(_args, _field);
@@ -341,7 +341,7 @@ int		json_dump(
 	const int _pretty
 )
 {
-	if (unlikely(!_json || !_file))
+	if (GENESIS_UNLIKELY(!_json || !_file))
 		return (error_invalid_arg);
 	else
 		return (_json_dump(_json, _file, _pretty));
@@ -355,7 +355,7 @@ char	*json_stringify(
 	int		_errnum = error_none;
 	char	*result = NULL;
 
-	if (unlikely(!_json))
+	if (GENESIS_UNLIKELY(!_json))
 		return (NULL);
 
 	result = _json_stringify(_json, _pretty, &_errnum);

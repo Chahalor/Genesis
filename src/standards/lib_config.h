@@ -25,21 +25,21 @@
 /*                                 Macros                                     */
 /* ************************************************************************** */
 
-# ifndef BUFFER_SIZE
-#  define BUFFER_SIZE	1024
+# ifndef GENESIS_BUFFER_SIZE
+#  define GENESIS_BUFFER_SIZE	1024
 # endif //!BUFFER_SIZE
 
-# define MEM_BUCKET_SIZE	1021
+# define GENESIS_MEM_BUCKET_SIZE	1021
 
-# define INTERFACE_JSON_STRING_ALLOC_SIZE	128
+# define GENESIS_INTERFACE_JSON_STRING_ALLOC_SIZE	128
 
-# ifndef MEM_MANAGER_TYPE
-#  define MEM_MANAGER_TYPE	1
+# ifndef GENESIS_MEM_MANAGER_TYPE
+#  define GENESIS_MEM_MANAGER_TYPE	1
 # endif //!MEM_MANAGER_TYPE
 
-# define NET_MAX_LISTEN			16
-# define NET_MAX_RETRY			128
-# define NET_DEFAULT_NB_TRY	16
+# define GENESIS_NET_MAX_LISTEN			16
+# define GENESIS_NET_MAX_RETRY			128
+# define GENESIS_NET_DEFAULT_NB_TRY	16
 
 enum e_error_standard	// TODO: remove after checking it compile
 {
@@ -56,8 +56,8 @@ enum e_error_standard	// TODO: remove after checking it compile
 /*                                 Configs                                    */
 /* ************************************************************************** */
 
-# ifndef INTERFACE_ARGS_USE_JSON
-#  define	INTERFACE_ARGS_USE_JSON	1
+# ifndef GENESIS_INTERFACE_ARGS_USE_JSON
+#  define	GENESIS_INTERFACE_ARGS_USE_JSON	1
 # endif	// !INTERFACE_ARGS_USE_JSON
 
 #endif	// !GENESIS_STANDARDS_LIB_CONFIG_H

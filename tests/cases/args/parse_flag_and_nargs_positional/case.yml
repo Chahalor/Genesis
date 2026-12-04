@@ -1,0 +1,11 @@
+description: une option courte sans valeur, puis un positionnel requis et un positionnel multiple
+kind: command
+run: [args, parse, -v, in.txt, a, b]
+expect:
+  exit: 0
+  stdout:
+    json:
+      error: 0
+      options: {verbose: true}
+      input: [in.txt]
+      rest: [a, b]

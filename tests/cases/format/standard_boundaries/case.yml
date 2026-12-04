@@ -1,0 +1,12 @@
+description: largeur négative, précision nulle et drapeaux # suivent snprintf
+kind: command
+run: [format, standard_boundaries]
+expect:
+  exit: 0
+  stdout:
+    json:
+      flags_length: 23
+      flags: "[-0012   ][0x00002a][0]"
+      zero_precision_length: 19
+      zero_precision: "[+0000042][][Q    ]"
+      long_size_pointer_allocated: true

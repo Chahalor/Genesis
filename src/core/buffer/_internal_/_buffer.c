@@ -13,9 +13,9 @@
 # include "_buffer.h"
 
 	/* External */
-# include "../error.h"
-# include "../setting.h"
-# include "../../setting/setting.h"
+# include "genesis/core/buffer/error.h"
+# include "genesis/core/buffer/setting.h"
+# include "genesis/core/setting/setting.h"
 
 /* ----| Prototypes |----- */
 static int	_buffer_source_offset(

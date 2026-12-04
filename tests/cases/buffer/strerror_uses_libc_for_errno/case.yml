@@ -1,0 +1,7 @@
+description: un errno positif (EINVAL = 22 sous Linux) est décrit par strerror de la libc
+kind: command
+run: [buffer, strerror, "22"]
+expect:
+  exit: 0
+  stdout:
+    json: {message: "Invalid argument", libc_message: "Invalid argument"}

@@ -1,0 +1,13 @@
+description: un seul paramètre positionnel requis, aucune option
+kind: command
+run: [args, parse, in.txt]
+expect:
+  exit: 0
+  stdout:
+    json:
+      error: 0
+      error_str: no error
+      subcommand: null
+      options: {verbose: false, global: false, output: false, tag: false}
+      input: [in.txt]
+      rest: []

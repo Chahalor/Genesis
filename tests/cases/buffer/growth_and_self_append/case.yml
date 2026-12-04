@@ -1,0 +1,16 @@
+description: append de son propre contenu pendant la croissance, resize remplit de zéros, clear vide
+kind: command
+run: [buffer, growth_and_self_append]
+expect:
+  exit: 0
+  stdout:
+    json:
+      init: OK
+      append: OK
+      self_append: OK
+      content: abab
+      resize: OK
+      resized_length: 6
+      byte_4: 0
+      byte_5: 0
+      cleared_length: 0

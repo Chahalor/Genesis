@@ -1,7 +1,7 @@
 /**
  * @file error.h
  * @brief Public error messages for the format module.
- * @details Depends on core error dispatch and the format error enum.
+ * @details Depends on the standards error descriptor and the format error enum.
  */
 #ifndef GENESIS_INTERFACE_FORMAT_ERROR_H
 # define GENESIS_INTERFACE_FORMAT_ERROR_H
@@ -11,7 +11,7 @@
 # include "types.h"
 
 /* -----| Modules   |----- */
-# include "../../../core/error/types.h"
+# include "genesis/standards/lib_error.h"
 
 /**
  * @brief Describe a format status code.

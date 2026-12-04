@@ -1,0 +1,7 @@
+description: les codes d'erreur UUID exportés valent -1 et -2
+kind: command
+run: [uuid, error_codes]
+expect:
+  exit: 0
+  stdout:
+    json: {invalid_format: -1, unsupported_version: -2}

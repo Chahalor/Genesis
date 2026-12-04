@@ -1,0 +1,7 @@
+description: un descripteur valide reçoit le code -1 inchangé et son message est renvoyé
+kind: command
+run: [error, dispatch, valid, "-1"]
+expect:
+  exit: 0
+  stdout:
+    json: {message: fake message, describe_called: true, forwarded_code: -1}

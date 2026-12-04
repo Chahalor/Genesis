@@ -1,0 +1,7 @@
+description: un texte trop court est refusé sans modifier l'UUID existant
+kind: command
+run: [uuid, read_set, "018F0E12-3456-7ABC-8DEF-0123456789AB", bad]
+expect:
+  exit: 0
+  stdout:
+    json: {status: -1, text: "018f0e12-3456-7abc-8def-0123456789ab"}

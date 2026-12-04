@@ -1,0 +1,7 @@
+description: json_set_array copie chaque tableau d'un tableau de tableaux
+kind: command
+run: [json, set, array, '[[1,2],[3]]']
+expect:
+  exit: 0
+  stdout:
+    json: {status: 0, document: '{"a": [[1,2],[3]]}', leaked_blocks: 0}

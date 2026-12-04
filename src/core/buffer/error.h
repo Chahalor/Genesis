@@ -15,7 +15,7 @@
 # include "types.h"
 
 /* -----| Modules   |----- */
-# include "../error/types.h"
+# include "genesis/standards/lib_error.h"
 
 /* ************************************************************************** */
 /*                                 Macros                                     */

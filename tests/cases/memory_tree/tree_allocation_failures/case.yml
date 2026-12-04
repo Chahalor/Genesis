@@ -1,0 +1,15 @@
+description: les échecs d'allocation de l'arbre sont propres et signalés en ENOMEM
+kind: command
+run: [memory_tree, tree_allocation_failures]
+expect:
+  exit: 0
+  stdout:
+    json:
+      init_first_failure_null: true
+      init_first_failure_releases: 0
+      init_third_failure_null: true
+      init_third_failure_releases: 1
+      init_ok: true
+      node_failure_null: true
+      node_failure_errno: ENOMEM
+      final_releases: 3

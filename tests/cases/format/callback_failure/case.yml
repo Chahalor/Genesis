@@ -1,0 +1,15 @@
+description: l'échec d'un callback propage son errno et vide la sortie fixe
+kind: command
+run: [format, callback_failure]
+expect:
+  exit: 0
+  stdout:
+    json:
+      set: OK
+      format_null: true
+      format_errno: EIO
+      sformat: 18446744073709551615
+      sformat_output: ""
+      expanded_null: true
+      expanded_errno: EIO
+      rm: OK

@@ -1,0 +1,7 @@
+description: genesis_uuid_stringify(NULL) renvoie l'UUID nul
+kind: command
+run: [uuid, stringify_null]
+expect:
+  exit: 0
+  stdout:
+    json: {text: "00000000-0000-0000-0000-000000000000"}

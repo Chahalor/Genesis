@@ -1,0 +1,9 @@
+description: les flottants sont formatés et %n reçoit le nombre de caractères écrits
+kind: command
+run: [format, floats_and_n]
+expect:
+  exit: 0
+  stdout:
+    json:
+      formatted: "1.25/2"
+      count: 6

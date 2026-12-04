@@ -1,0 +1,7 @@
+description: la forme courte -o équivaut à --output
+kind: command
+run: [args, parse, -o, out.bin, in.txt]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 0, output_file: [out.bin], input: [in.txt]}

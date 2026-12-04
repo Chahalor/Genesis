@@ -1,0 +1,25 @@
+description: rewind conserve les données avant la marque et rejette les marques invalides
+kind: command
+run: [memory_arena, rewind_preserves_before_mark]
+expect:
+  exit: 0
+  stdout:
+    json:
+      new_ok: true
+      other_ok: true
+      before_ok: true
+      first_mark_ok: true
+      after_ok: true
+      later_mark_ok: true
+      third_alloc_ok: true
+      rewind_foreign_errno: EINVAL
+      after_kept_byte: 165
+      before_first_byte: 90
+      before_last_byte: 90
+      again_reuses_after: true
+      again_first_byte: 0
+      rewind_discarded_errno: EINVAL
+      replacement_ok: true
+      replacement_differs: true
+      rewind_stale_errno: EINVAL
+      before_after_second_rewind: 90

@@ -9,9 +9,9 @@
 #include <string.h>
 
 	/* Internal */
-#include "../_format.h"
-#include "../../../format.h"
-#include "standards/formating.h"
+#include "genesis/interface/format/_internal_/_format.h"
+#include "genesis/interface/format.h"
+#include "genesis/standards/formating.h"
 
 	/* External */
 		//...
@@ -174,44 +174,44 @@ char	*genesis_format_builtin_colors(
 )
 {
 	static const t_bltn_color	builtins[] = {
-		{"AQUA", AQUA},
-		{"BEIGE", BEIGE},
-		{"BLACK", BLACK},
-		{"BLUE", BLUE},
-		{"BRIGHT_BLACK", BRIGHT_BLACK},
-		{"BRIGHT_BLUE", BRIGHT_BLUE},
-		{"BRIGHT_CYAN", BRIGHT_CYAN},
-		{"BRIGHT_GREEN", BRIGHT_GREEN},
-		{"BRIGHT_MAGENTA", BRIGHT_MAGENTA},
-		{"BRIGHT_RED", BRIGHT_RED},
-		{"BRIGHT_WHITE", BRIGHT_WHITE},
-		{"BRIGHT_YELLOW", BRIGHT_YELLOW},
-		{"BROWN", BROWN},
-		{"CORAL", CORAL},
-		{"CRIMSON", CRIMSON},
-		{"CYAN", CYAN},
-		{"GOLD", GOLD},
-		{"GRAY", GRAY},
-		{"GREEN", GREEN},
-		{"GREY", GREY},
-		{"INDIGO", INDIGO},
-		{"KHAKI", KHAKI},
-		{"LIME", LIME},
-		{"MAGENTA", MAGENTA},
-		{"MAROON", MAROON},
-		{"NAVY", NAVY},
-		{"OLIVE", OLIVE},
-		{"ORANGE", ORANGE},
-		{"PINK", PINK},
-		{"PURPLE", PURPLE},
-		{"RED", RED},
-		{"SALMON", SALMON},
-		{"SILVER", SILVER},
-		{"TEAL", TEAL},
-		{"TURQUOISE", TURQUOISE},
-		{"VIOLET", VIOLET},
-		{"WHITE", WHITE},
-		{"YELLOW", YELLOW}
+		{"AQUA", GENESIS_AQUA},
+		{"BEIGE", GENESIS_BEIGE},
+		{"BLACK", GENESIS_BLACK},
+		{"BLUE", GENESIS_BLUE},
+		{"BRIGHT_BLACK", GENESIS_BRIGHT_BLACK},
+		{"BRIGHT_BLUE", GENESIS_BRIGHT_BLUE},
+		{"BRIGHT_CYAN", GENESIS_BRIGHT_CYAN},
+		{"BRIGHT_GREEN", GENESIS_BRIGHT_GREEN},
+		{"BRIGHT_MAGENTA", GENESIS_BRIGHT_MAGENTA},
+		{"BRIGHT_RED", GENESIS_BRIGHT_RED},
+		{"BRIGHT_WHITE", GENESIS_BRIGHT_WHITE},
+		{"BRIGHT_YELLOW", GENESIS_BRIGHT_YELLOW},
+		{"BROWN", GENESIS_BROWN},
+		{"CORAL", GENESIS_CORAL},
+		{"CRIMSON", GENESIS_CRIMSON},
+		{"CYAN", GENESIS_CYAN},
+		{"GOLD", GENESIS_GOLD},
+		{"GRAY", GENESIS_GRAY},
+		{"GREEN", GENESIS_GREEN},
+		{"GREY", GENESIS_GREY},
+		{"INDIGO", GENESIS_INDIGO},
+		{"KHAKI", GENESIS_KHAKI},
+		{"LIME", GENESIS_LIME},
+		{"MAGENTA", GENESIS_MAGENTA},
+		{"MAROON", GENESIS_MAROON},
+		{"NAVY", GENESIS_NAVY},
+		{"OLIVE", GENESIS_OLIVE},
+		{"ORANGE", GENESIS_ORANGE},
+		{"PINK", GENESIS_PINK},
+		{"PURPLE", GENESIS_PURPLE},
+		{"RED", GENESIS_RED},
+		{"SALMON", GENESIS_SALMON},
+		{"SILVER", GENESIS_SILVER},
+		{"TEAL", GENESIS_TEAL},
+		{"TURQUOISE", GENESIS_TURQUOISE},
+		{"VIOLET", GENESIS_VIOLET},
+		{"WHITE", GENESIS_WHITE},
+		{"YELLOW", GENESIS_YELLOW}
 	};
 	char	*result;
 	int		err;

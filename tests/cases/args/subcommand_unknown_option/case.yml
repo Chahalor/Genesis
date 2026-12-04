@@ -1,0 +1,7 @@
+description: une option inconnue de la sous-commande est refusée
+kind: command
+run: [args, parse, build, --nope, tgt]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 2, subcommand: build}

@@ -1,0 +1,11 @@
+description: mem_free désenregistre le bloc et rejette les pointeurs inconnus
+kind: command
+run: [memory, free_unregisters_and_rejects_unknown]
+expect:
+  exit: 0
+  stdout:
+    json:
+      alloc_ok: true
+      realloc_freed_null: true
+      realloc_freed_errno: EINVAL
+      free_foreign_errno: EINVAL

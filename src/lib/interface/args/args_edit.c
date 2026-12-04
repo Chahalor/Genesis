@@ -8,7 +8,7 @@
 #include <stdarg.h>
 
 	/* Internal */
-#include "../args.h"
+#include "genesis/interface/args.h"
 #include "_internal_/_args.h"
 
 	/* External */
@@ -27,7 +27,7 @@ int	args_parser_set_desc(
 	const char *const _desc
 )
 {
-	if (unlikely(!_parser))
+	if (GENESIS_UNLIKELY(!_parser))
 		return (error_invalid_arg);
 	else
 		return (_args_parser_set_desc(_parser, _desc));
@@ -38,7 +38,7 @@ int	args_param_set_desc(
 	const char *const _desc
 )
 {
-	if (unlikely(!_param))
+	if (GENESIS_UNLIKELY(!_param))
 		return (error_invalid_arg);
 	else
 		return (_args_param_set_desc(_param, _desc));
@@ -49,7 +49,7 @@ int	args_option_set_desc(
 	const char *const _desc
 )
 {
-	if (unlikely(!_option))
+	if (GENESIS_UNLIKELY(!_option))
 		return (error_invalid_arg);
 	else
 		return (_args_option_set_desc(_option, _desc));
@@ -60,7 +60,7 @@ void	args_option_add_spec(
 	const int				specs
 )
 {
-	if (unlikely(!opt))
+	if (GENESIS_UNLIKELY(!opt))
 		return ;
 
 	_args_option_add_spec(opt, specs);

@@ -28,7 +28,7 @@ t_args_output	*args_parse(
 	const char *const _argv[]
 )
 {
-	if (unlikely(!_parser || _argc < 1 || !_argv))
+	if (GENESIS_UNLIKELY(!_parser || _argc < 1 || !_argv))
 	{
 		_args_config_set_errnum(error_invalid_arg);
 		return (NULL);

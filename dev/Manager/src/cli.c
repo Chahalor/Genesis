@@ -9,7 +9,7 @@
 #include "manager.h"
 
 	/* External */
-#include "interface/args.h"
+#include "genesis/interface/args.h"
 
 /* ----| Prototypes |----- */
 	//...
@@ -75,7 +75,7 @@ t_args_parser	*setup_args(void)
 	t_args_parser	*list;
 
 	result = args_parser_new();
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 		return (NULL);
 
 	/* Main parser options */

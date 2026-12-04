@@ -8,7 +8,7 @@
 # include "_uuid.h"
 
 	/* Modules */
-# include "memory.h"
+# include "genesis/memory.h"
 
 /* ----| Internals  |----- */
 /** @brief Allocate a tracked UUID value. */

@@ -29,14 +29,14 @@ TOML	*_toml_new_content(
 	TOML	*result = NULL;
 
 	result = setting->alloc(sizeof(TOML));
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 		return (NULL);
 
 	memset(result, 0, sizeof(TOML));
 	if (key)
 	{
 		result->key = setting->dup(key, strlen(key) + 1);
-		if (unlikely(!result->key))
+		if (GENESIS_UNLIKELY(!result->key))
 		{
 			setting->free(result);
 			return (NULL);
@@ -52,7 +52,7 @@ void	_toml_free_content(
 	TOML *node
 )
 {
-	if (unlikely(!node))
+	if (GENESIS_UNLIKELY(!node))
 		return ;
 
 	setting->free(node->key);
@@ -69,19 +69,19 @@ TOML	*_toml_clone_node(
 	TOML	*node;
 	char	*data;
 
-	if (unlikely(!src))
+	if (GENESIS_UNLIKELY(!src))
 		return (NULL);
 
 	data = NULL;
 	if (src->data)
 	{
 		data = setting->dup(src->data, strlen(src->data) + 1);
-		if (unlikely(!data))
+		if (GENESIS_UNLIKELY(!data))
 			return (NULL);
 	}
 
 	node = _toml_new_content(src->key, src->type, data);
-	if (unlikely(!node))
+	if (GENESIS_UNLIKELY(!node))
 	{
 		setting->free(data);
 		return (NULL);
@@ -89,14 +89,14 @@ TOML	*_toml_clone_node(
 	else if (src->child)
 	{
 		node->child = _toml_clone_node(src->child);
-		if (unlikely(!node->child))
+		if (GENESIS_UNLIKELY(!node->child))
 			goto error;
 	}
 
 	if (src->next)
 	{
 		node->next = _toml_clone_node(src->next);
-		if (unlikely(!node->next))
+		if (GENESIS_UNLIKELY(!node->next))
 			goto error;
 	}
 

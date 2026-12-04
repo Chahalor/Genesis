@@ -103,8 +103,8 @@ static void	_dump_parser_tree(
 
 /* ----| Public     |----- */
 
-void	_dump_parser(
-	t_args_parser	*const	parser
+void	_args_dump_parser(
+	const t_args_parser	*const	parser
 )
 {
 	if (!parser)

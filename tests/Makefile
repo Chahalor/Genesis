@@ -1,232 +1,197 @@
-CC ?= cc
-AR ?= ar
-RM ?= rm -f
+# Genesis tests: control programs (controls/) driven by Probe cases (cases/).
+# Probe is pinned in ../third_party/dist and extracted by ../scripts/build-deps.sh.
+#
+# Variables: CASES="<Probe selectors>" (e.g. CASES="buffer/ 3-9"), PYTHON,
+#            CC, AR, CPPCHECK, VALGRIND.
+
+CC       ?= cc
+AR       ?= ar
+RM       ?= rm -f
+PYTHON   ?= python3
+CPPCHECK ?= cppcheck
+VALGRIND ?= valgrind
+CASES    ?=
+
 BUILD_DIR := ../build
-TARGET := $(BUILD_DIR)/libgenesis.a
-MODULE_DIRS := $(patsubst %/,%,$(dir $(shell find ../src/core ../src/standards ../src/lib -name makefile -print)))
+TB        := $(BUILD_DIR)/tests
+TARGET    := $(BUILD_DIR)/libgenesis.a
+PROBE_DIR := $(BUILD_DIR)/vendor/probe
+PROBE     = PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$(PROBE_DIR)" $(PYTHON) -m probe
+
+# Library sources: every module directory that has a makefile (as ../Makefile).
+MODULE_DIRS    := $(patsubst %/,%,$(dir $(shell find ../src/core ../src/standards ../src/lib -name makefile -print)))
 MODULE_SOURCES := $(foreach dir,$(MODULE_DIRS),$(wildcard \
 	$(dir)/*.c $(dir)/_internal_/*.c $(dir)/_internal_/*/*.c))
 MODULE_OBJECTS := $(patsubst %.c,$(BUILD_DIR)/obj/src/%.o,$(patsubst ../src/%,%,$(MODULE_SOURCES)))
 
-TEST_GROUPS := settings buffer errors
-TEST_SOURCES := $(wildcard ../src/core/*/*.c ../src/core/*/_internal_/*.c \
-	../src/core/*/_internal_/*/*.c)
-MEMORY_SOURCES := $(wildcard ../src/lib/memory/*.c ../src/lib/memory/_internal_/*.c)
-UTILITIES_SOURCES := ../src/lib/random/random.c ../src/lib/times/convert.c
-FORMAT_SOURCES := $(wildcard ../src/lib/interface/format/*.c ../src/lib/interface/format/_internal_/*.c) \
-	../src/lib/interface/format/_internal_/builtins/_colors.c \
-	../src/lib/interface/format/_internal_/builtins/_uuid.c
-FORMAT_HEADERS := $(wildcard ../src/lib/interface/format.h ../src/lib/interface/format/*.h ../src/lib/interface/format/_internal_/*.h)
-UUID_SOURCES := $(wildcard ../src/lib/types/uuid/*.c ../src/lib/types/uuid/_internal_/*.c)
-UUID_HEADERS := $(wildcard ../src/lib/types/uuid.h ../src/lib/types/uuid/*.h ../src/lib/types/uuid/_internal_/*.h)
-LOG_SOURCES := ../src/lib/interface/log/log.c $(wildcard ../src/lib/interface/log/_internal_/*.c)
-TEST_CFLAGS := -std=c11 -pedantic -Wall -Wextra -Werror -Wstrict-prototypes -g3
-TEST_CPPFLAGS := -I../src -I../src/core -I../src/lib -I../src/standards $(CMOCKA_CFLAGS)
-CMOCKA_CFLAGS ?= $(shell pkg-config --cflags cmocka 2>/dev/null)
-CMOCKA_LIBS ?= $(shell pkg-config --libs cmocka 2>/dev/null)
-CPPCHECK ?= cppcheck
-VALGRIND ?= valgrind
-ASAN_OPTIONS ?= detect_leaks=1:halt_on_error=1
-UBSAN_OPTIONS ?= halt_on_error=1:print_stacktrace=1
-TEST_BINS := $(addprefix $(BUILD_DIR)/tests/core/,$(TEST_GROUPS))
-SANITIZER_BINS := $(addsuffix .san,$(TEST_BINS))
-MEMORY_TEST_BIN := $(BUILD_DIR)/tests/lib/memory
-MEMORY_SANITIZER_BIN := $(MEMORY_TEST_BIN).san
-MEMORY_BUCKET_TEST_BIN := $(BUILD_DIR)/tests/lib/memory.bucket
-MEMORY_BUCKET_SANITIZER_BIN := $(MEMORY_BUCKET_TEST_BIN).san
-MEMORY_ARENA_TEST_BIN := $(BUILD_DIR)/tests/lib/memory_arena
-MEMORY_ARENA_SANITIZER_BIN := $(MEMORY_ARENA_TEST_BIN).san
-MEMORY_ARENA_BUCKET_TEST_BIN := $(BUILD_DIR)/tests/lib/memory_arena.bucket
-MEMORY_ARENA_BUCKET_SANITIZER_BIN := $(MEMORY_ARENA_BUCKET_TEST_BIN).san
-UTILITIES_TEST_BIN := $(BUILD_DIR)/tests/lib/utilities
-UTILITIES_SANITIZER_BIN := $(UTILITIES_TEST_BIN).san
-LOG_TEST_BIN := $(BUILD_DIR)/tests/lib/log
-LOG_SANITIZER_BIN := $(LOG_TEST_BIN).san
-UUID_TEST_BIN := $(BUILD_DIR)/tests/lib/uuid
-UUID_SANITIZER_BIN := $(UUID_TEST_BIN).san
-FORMAT_TEST_BIN := $(BUILD_DIR)/tests/lib/format
-FORMAT_SANITIZER_BIN := $(FORMAT_TEST_BIN).san
-DEV_FORMAT_TEST_BIN := $(BUILD_DIR)/tests/dev/format
+LIB_CFLAGS   := -std=gnu11 -Wall -Wextra -Werror -g3
+LIB_CPPFLAGS := -I../include
 
-.PHONY: test norm test-core test-strict test-sanitize test-dev-format dev-library \
-	test-valgrind test-cppcheck test-deps test-memory test-memory-bucket test-memory-arena test-memory-arena-bucket \
-	test-utilities test-log test-format test-uuid test-archive clean \
-	$(addprefix test-,$(TEST_GROUPS))
+CONTROLS     := $(sort $(basename $(notdir $(wildcard controls/*.c))))
+CTL_CFLAGS   := -std=c11 -pedantic -Wall -Wextra -Werror -Wstrict-prototypes -g3
+CTL_CPPFLAGS := -D_POSIX_C_SOURCE=200809L -Icontrols -I../include
+
+SAN_FLAGS    := -fno-omit-frame-pointer -fsanitize=address,undefined
+BUCKET_FLAGS := -DGENESIS_MEM_MANAGER_TYPE=0
+# Controls also built against the bucket memory manager.
+BUCKET_CONTROLS := memory memory_arena
+
+ASAN_OPTIONS  ?= detect_leaks=1:halt_on_error=1
+UBSAN_OPTIONS ?= halt_on_error=1:print_stacktrace=1
+VALGRIND_CMD  = $(VALGRIND) --quiet --leak-check=full --show-leak-kinds=all \
+	--errors-for-leak-kinds=all --error-exitcode=99
+
+# Sources held to strict ISO C11 (-pedantic): the reviewed modules.
+STRICT_SOURCES := $(wildcard \
+	../src/core/*/*.c ../src/core/*/_internal_/*.c \
+	../src/lib/error/*.c ../src/lib/error/_internal_/*.c \
+	../src/lib/memory/*.c ../src/lib/memory/_internal_/*.c \
+	../src/lib/random/random.c ../src/lib/times/convert.c \
+	../src/lib/interface/log/*.c ../src/lib/interface/log/_internal_/*.c \
+	../src/lib/interface/format/*.c ../src/lib/interface/format/_internal_/*.c \
+	../src/lib/interface/format/_internal_/builtins/_colors.c \
+	../src/lib/interface/format/_internal_/builtins/_uuid.c \
+	../src/lib/types/uuid/*.c ../src/lib/types/uuid/_internal_/*.c)
+
+.PHONY: test test-strict test-cases test-cases-list test-sanitize test-bucket \
+	test-valgrind test-cppcheck norm test-archive test-dev-format controls deps probe-available \
+	clean distclean
 
 .DEFAULT_GOAL := test
 
+## Full suite: strict C11, Probe cases (plain, bucket), sanitizers,
+## Valgrind and Cppcheck.
 test:
 	$(MAKE) test-strict
+	$(MAKE) test-cases
+	$(MAKE) test-bucket
 	$(MAKE) test-sanitize
 	$(MAKE) test-valgrind
 	$(MAKE) test-cppcheck
 
-test-core: test-settings test-buffer test-errors
+# --- flavors: one object tree and archive each --------------------------------
+# $(1) flavor name, $(2) extra compile/link flags.
+define FLAVOR_RULES
+$(TB)/$(1)/obj/%.o: ../src/%.c
+	@mkdir -p $$(@D)
+	$$(CC) $$(LIB_CFLAGS) $(2) $$(LIB_CPPFLAGS) -MMD -MP -c $$< -o $$@
 
-test-deps:
-	@test -n "$(CMOCKA_LIBS)" || { \
-		echo 'CMocka is required: install libcmocka-dev or set CMOCKA_CFLAGS and CMOCKA_LIBS'; \
-		exit 1; \
-	}
-
-$(BUILD_DIR)/tests/core/%: core/%.c $(TEST_SOURCES) | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) $(TEST_CPPFLAGS) $^ $(CMOCKA_LIBS) -o $@
-
-$(BUILD_DIR)/tests/core/%.san: core/%.c $(TEST_SOURCES) | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) -fno-omit-frame-pointer \
-		-fsanitize=address,undefined $(TEST_CPPFLAGS) $^ \
-		$(CMOCKA_LIBS) -fsanitize=address,undefined -o $@
-
-$(MEMORY_TEST_BIN): lib/memory.c $(MEMORY_SOURCES) $(TEST_SOURCES) | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) $(TEST_CPPFLAGS) $^ $(CMOCKA_LIBS) -o $@
-
-$(MEMORY_SANITIZER_BIN): lib/memory.c $(MEMORY_SOURCES) $(TEST_SOURCES) | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) -fno-omit-frame-pointer \
-		-fsanitize=address,undefined $(TEST_CPPFLAGS) $^ \
-		$(CMOCKA_LIBS) -fsanitize=address,undefined -o $@
-
-$(MEMORY_BUCKET_TEST_BIN): lib/memory.c $(MEMORY_SOURCES) $(TEST_SOURCES) | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) -DMEM_MANAGER_TYPE=0 $(TEST_CPPFLAGS) $^ $(CMOCKA_LIBS) -o $@
-
-$(MEMORY_BUCKET_SANITIZER_BIN): lib/memory.c $(MEMORY_SOURCES) $(TEST_SOURCES) | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) -DMEM_MANAGER_TYPE=0 -fno-omit-frame-pointer \
-		-fsanitize=address,undefined $(TEST_CPPFLAGS) $^ \
-		$(CMOCKA_LIBS) -fsanitize=address,undefined -o $@
-
-$(MEMORY_ARENA_TEST_BIN): lib/memory_arena.c $(MEMORY_SOURCES) $(TEST_SOURCES) | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) $(TEST_CPPFLAGS) $^ $(CMOCKA_LIBS) -o $@
-
-$(MEMORY_ARENA_SANITIZER_BIN): lib/memory_arena.c $(MEMORY_SOURCES) $(TEST_SOURCES) | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) -fno-omit-frame-pointer \
-		-fsanitize=address,undefined $(TEST_CPPFLAGS) $^ \
-		$(CMOCKA_LIBS) -fsanitize=address,undefined -o $@
-
-$(MEMORY_ARENA_BUCKET_TEST_BIN): lib/memory_arena.c $(MEMORY_SOURCES) $(TEST_SOURCES) | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) -DMEM_MANAGER_TYPE=0 $(TEST_CPPFLAGS) $^ $(CMOCKA_LIBS) -o $@
-
-$(MEMORY_ARENA_BUCKET_SANITIZER_BIN): lib/memory_arena.c $(MEMORY_SOURCES) $(TEST_SOURCES) | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) -DMEM_MANAGER_TYPE=0 -fno-omit-frame-pointer \
-		-fsanitize=address,undefined $(TEST_CPPFLAGS) $^ \
-		$(CMOCKA_LIBS) -fsanitize=address,undefined -o $@
-
-$(UTILITIES_TEST_BIN): lib/utilities.c $(UTILITIES_SOURCES) $(MEMORY_SOURCES) $(TEST_SOURCES) | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) $(TEST_CPPFLAGS) $^ $(CMOCKA_LIBS) -o $@
-
-$(UTILITIES_SANITIZER_BIN): lib/utilities.c $(UTILITIES_SOURCES) $(MEMORY_SOURCES) $(TEST_SOURCES) | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) -fno-omit-frame-pointer \
-		-fsanitize=address,undefined $(TEST_CPPFLAGS) $^ \
-		$(CMOCKA_LIBS) -fsanitize=address,undefined -o $@
-
-$(LOG_TEST_BIN): lib/log.c $(LOG_SOURCES) $(MEMORY_SOURCES) $(TEST_SOURCES) | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) -D_POSIX_C_SOURCE=200809L \
-		-I../src/lib/interface $(TEST_CPPFLAGS) $^ $(CMOCKA_LIBS) -o $@
-
-$(LOG_SANITIZER_BIN): lib/log.c $(LOG_SOURCES) $(MEMORY_SOURCES) $(TEST_SOURCES) | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) -D_POSIX_C_SOURCE=200809L \
-		-fno-omit-frame-pointer -fsanitize=address,undefined \
-		-I../src/lib/interface $(TEST_CPPFLAGS) $^ \
-		$(CMOCKA_LIBS) -fsanitize=address,undefined -o $@
-
-$(UUID_TEST_BIN): lib/uuid.c $(UUID_SOURCES) $(MEMORY_SOURCES) $(TEST_SOURCES) $(UUID_HEADERS) | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) -D_POSIX_C_SOURCE=200809L $(TEST_CPPFLAGS) $(filter %.c,$^) $(CMOCKA_LIBS) -o $@
-
-$(UUID_SANITIZER_BIN): lib/uuid.c $(UUID_SOURCES) $(MEMORY_SOURCES) $(TEST_SOURCES) $(UUID_HEADERS) | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) -D_POSIX_C_SOURCE=200809L -fno-omit-frame-pointer \
-		-fsanitize=address,undefined $(TEST_CPPFLAGS) $(filter %.c,$^) $(CMOCKA_LIBS) \
-		-fsanitize=address,undefined -o $@
-
-$(FORMAT_TEST_BIN): lib/format.c $(FORMAT_SOURCES) $(UUID_SOURCES) $(MEMORY_SOURCES) $(TEST_SOURCES) $(FORMAT_HEADERS) $(UUID_HEADERS) dev-library | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) -D_POSIX_C_SOURCE=200809L $(TEST_CPPFLAGS) $(filter %.c,$^) $(TARGET) $(CMOCKA_LIBS) -lm -o $@
-
-$(FORMAT_SANITIZER_BIN): lib/format.c $(FORMAT_SOURCES) $(UUID_SOURCES) $(MEMORY_SOURCES) $(TEST_SOURCES) $(FORMAT_HEADERS) $(UUID_HEADERS) dev-library | test-deps
-	@mkdir -p $(dir $@)
-	$(CC) $(TEST_CFLAGS) -D_POSIX_C_SOURCE=200809L -fno-omit-frame-pointer -fsanitize=address,undefined $(TEST_CPPFLAGS) $(filter %.c,$^) $(TARGET) $(CMOCKA_LIBS) -lm -fsanitize=address,undefined -o $@
-
-dev-library:
-	$(MAKE) -C .. all
-
-$(DEV_FORMAT_TEST_BIN): ../.dev/main.c dev-library
-	@mkdir -p $(dir $@)
-	$(CC) -std=gnu11 -Wall -Wextra -Werror -g3 $(TEST_CPPFLAGS) $< $(TARGET) -lm -o $@
-
-test-dev-format: $(DEV_FORMAT_TEST_BIN)
-	sh dev/format_demo.sh $<
-
-test-settings: $(BUILD_DIR)/tests/core/settings
-	$<
-
-test-buffer: $(BUILD_DIR)/tests/core/buffer
-	$<
-
-test-errors: $(BUILD_DIR)/tests/core/errors
-	$<
-
-test-memory: $(MEMORY_TEST_BIN)
-	$<
-
-test-memory-bucket: $(MEMORY_BUCKET_TEST_BIN)
-	$<
-
-test-memory-arena: $(MEMORY_ARENA_TEST_BIN)
-	$<
-
-test-memory-arena-bucket: $(MEMORY_ARENA_BUCKET_TEST_BIN)
-	$<
-
-test-utilities: $(UTILITIES_TEST_BIN)
-	$<
-
-test-log: $(LOG_TEST_BIN)
-	$<
-
-test-format: $(FORMAT_TEST_BIN)
-	$<
-
-test-uuid: $(UUID_TEST_BIN)
-	$<
-
-test-strict: test-settings test-buffer test-errors test-memory test-memory-bucket test-memory-arena test-memory-arena-bucket test-utilities test-log test-format test-uuid
-
-test-sanitize: $(SANITIZER_BINS) $(MEMORY_SANITIZER_BIN) $(MEMORY_BUCKET_SANITIZER_BIN) $(MEMORY_ARENA_SANITIZER_BIN) $(MEMORY_ARENA_BUCKET_SANITIZER_BIN) $(UTILITIES_SANITIZER_BIN) $(LOG_SANITIZER_BIN) $(FORMAT_SANITIZER_BIN) $(UUID_SANITIZER_BIN)
-	@set -e; for binary in $(SANITIZER_BINS) $(MEMORY_SANITIZER_BIN) $(MEMORY_BUCKET_SANITIZER_BIN) $(MEMORY_ARENA_SANITIZER_BIN) $(MEMORY_ARENA_BUCKET_SANITIZER_BIN) $(UTILITIES_SANITIZER_BIN) $(LOG_SANITIZER_BIN) $(FORMAT_SANITIZER_BIN) $(UUID_SANITIZER_BIN); do \
-		ASAN_OPTIONS='$(ASAN_OPTIONS)' \
-		UBSAN_OPTIONS='$(UBSAN_OPTIONS)' $$binary; \
+# Objects are staged under unique names: several modules share basenames.
+$(TB)/$(1)/libgenesis.a: $$(patsubst ../src/%.c,$(TB)/$(1)/obj/%.o,$$(MODULE_SOURCES))
+	@rm -rf $(TB)/$(1)/stage $$@
+	@mkdir -p $(TB)/$(1)/stage
+	@set -e; for object in $$^; do \
+		name=$$$$(printf '%s' "$$$${object#$(TB)/$(1)/obj/}" | tr / @); \
+		ln -s "$$(CURDIR)/$$$$object" "$(TB)/$(1)/stage/$$$$name"; \
 	done
+	$$(AR) rcs $$@ $(TB)/$(1)/stage/*.o
 
-test-valgrind: $(TEST_BINS) $(MEMORY_TEST_BIN) $(MEMORY_BUCKET_TEST_BIN) $(MEMORY_ARENA_TEST_BIN) $(MEMORY_ARENA_BUCKET_TEST_BIN) $(UTILITIES_TEST_BIN) $(LOG_TEST_BIN) $(FORMAT_TEST_BIN) $(UUID_TEST_BIN)
-	@set -e; for binary in $(TEST_BINS) $(MEMORY_TEST_BIN) $(MEMORY_BUCKET_TEST_BIN) $(MEMORY_ARENA_TEST_BIN) $(MEMORY_ARENA_BUCKET_TEST_BIN) $(UTILITIES_TEST_BIN) $(LOG_TEST_BIN) $(FORMAT_TEST_BIN) $(UUID_TEST_BIN); do \
-		$(VALGRIND) --quiet --leak-check=full --show-leak-kinds=all \
-			--errors-for-leak-kinds=all --error-exitcode=1 $$binary; \
-	done
+$(TB)/$(1)/support/control.o: controls/support/control.c controls/support/control.h
+	@mkdir -p $$(@D)
+	$$(CC) $$(CTL_CFLAGS) $(2) $$(CTL_CPPFLAGS) -c $$< -o $$@
+
+$(TB)/$(1)/controls/%: controls/%.c $(TB)/$(1)/support/control.o $(TB)/$(1)/libgenesis.a
+	@mkdir -p $$(@D)
+	$$(CC) $$(CTL_CFLAGS) $(2) $$(CTL_CPPFLAGS) -MMD -MP $$< \
+		$(TB)/$(1)/support/control.o $(TB)/$(1)/libgenesis.a -lm $(2) -o $$@
+endef
+
+$(eval $(call FLAVOR_RULES,plain,))
+$(eval $(call FLAVOR_RULES,san,$(SAN_FLAGS)))
+$(eval $(call FLAVOR_RULES,bucket,$(BUCKET_FLAGS)))
+$(eval $(call FLAVOR_RULES,bucket-san,$(BUCKET_FLAGS) $(SAN_FLAGS)))
+
+PLAIN_BINS      := $(addprefix $(TB)/plain/controls/,$(CONTROLS))
+SAN_BINS        := $(addprefix $(TB)/san/controls/,$(CONTROLS))
+BUCKET_BINS     := $(addprefix $(TB)/bucket/controls/,$(BUCKET_CONTROLS))
+BUCKET_SAN_BINS := $(addprefix $(TB)/bucket-san/controls/,$(BUCKET_CONTROLS))
+BUCKET_CASES    := $(addsuffix /,$(BUCKET_CONTROLS))
+
+-include $(shell find $(TB) -name '*.d' 2>/dev/null)
+
+## Build the plain control programs without running them.
+controls: $(PLAIN_BINS)
+
+# --- Probe --------------------------------------------------------------------
+
+## Extract the pinned Probe archive under build/vendor/probe.
+deps:
+	@sh ../scripts/build-deps.sh
+
+## Check that PyYAML and jsonschema, required by Probe, are installed.
+probe-available:
+	@$(PYTHON) -c 'import jsonschema, yaml' 2>/dev/null || { \
+		echo 'Probe: install jsonschema and PyYAML (python3-jsonschema python3-yaml)' >&2; \
+		exit 1; }
+
+## Run the Probe cases against the plain controls (CASES selects).
+test-cases: $(PLAIN_BINS) deps probe-available
+	GENESIS_CONTROLS="$(CURDIR)/$(TB)/plain/controls" $(PROBE) -p project.yml $(CASES)
+
+## List the numbered Probe cases (CASES applies the selection).
+test-cases-list: deps probe-available
+	@$(PROBE) -p project.yml --list $(CASES)
+
+## Run the memory cases against the bucket memory manager.
+test-bucket: $(BUCKET_BINS) deps probe-available
+	GENESIS_CONTROLS="$(CURDIR)/$(TB)/bucket/controls" $(PROBE) -q -p project.yml $(BUCKET_CASES)
+
+## Run the cases under AddressSanitizer and UndefinedBehaviorSanitizer.
+test-sanitize: $(SAN_BINS) $(BUCKET_SAN_BINS) deps probe-available
+	GENESIS_CONTROLS="$(CURDIR)/$(TB)/san/controls" \
+		ASAN_OPTIONS='$(ASAN_OPTIONS)' UBSAN_OPTIONS='$(UBSAN_OPTIONS)' \
+		$(PROBE) -q -p project.yml $(CASES)
+	GENESIS_CONTROLS="$(CURDIR)/$(TB)/bucket-san/controls" \
+		ASAN_OPTIONS='$(ASAN_OPTIONS)' UBSAN_OPTIONS='$(UBSAN_OPTIONS)' \
+		$(PROBE) -q -p project.yml $(BUCKET_CASES)
+
+## Run the cases under Valgrind Memcheck (errors or leaks exit 99).
+test-valgrind: $(PLAIN_BINS) deps probe-available
+	GENESIS_CONTROLS="$(CURDIR)/$(TB)/plain/controls" \
+		GENESIS_CONTROL_WRAPPER='$(VALGRIND_CMD)' \
+		$(PROBE) -q -p project.yml $(CASES)
+
+# --- static checks ------------------------------------------------------------
+
+## Compile the reviewed modules as strict ISO C11 (-pedantic), no output.
+test-strict:
+	$(CC) -std=c11 -pedantic -Wall -Wextra -Werror -Wstrict-prototypes \
+		-D_POSIX_C_SOURCE=200809L -fsyntax-only -I../include $(STRICT_SOURCES)
+
+## Cppcheck on standards, core and lib (project: genesis.cppcheck).
+## Project files cannot hold the checks, exit code or inline suppressions.
+test-cppcheck: $(TB)/cppcheck/.project
+
+# The analysis cache does not notice project changes: reset it on each edit.
+$(TB)/cppcheck/.project: genesis.cppcheck
+	@rm -rf $(TB)/cppcheck
+	@mkdir -p $(TB)/cppcheck
+	@touch $@
 
 test-cppcheck:
-	$(CPPCHECK) --enable=warning,style,performance,portability \
-		--error-exitcode=1 --inline-suppr \
-		--suppress=unsignedLessThanZero -I../src/core -I../src ../src/core ../src/lib/interface/format ../src/lib/memory ../src/lib/types/uuid
+	$(CPPCHECK) --project=genesis.cppcheck -q \
+		--enable=warning,style,performance,portability \
+		--error-exitcode=1 --inline-suppr
 
 norm: test-cppcheck
 
+## Optional local check of the ignored .dev/main.c format demo.
+test-dev-format:
+	$(MAKE) -C .. all
+	@mkdir -p $(TB)/dev
+	$(CC) -std=gnu11 -Wall -Wextra -Werror -g3 -I../include ../.dev/main.c $(TARGET) -lm \
+		-o $(TB)/dev/format
+	sh dev/format_demo.sh $(TB)/dev/format
+
+## Check that the root archive holds every module object exactly once.
 test-archive:
 	$(MAKE) -C .. all
 	@test $(words $(MODULE_OBJECTS)) -eq $$($(AR) t $(TARGET) | wc -l)
 	@test -z "$$($(AR) t $(TARGET) | sort | uniq -d)"
 
 clean:
-	$(RM) -r $(BUILD_DIR)/tests
+	$(RM) -r $(TB)
+
+## Like clean, and also remove the extracted Probe.
+distclean: clean
+	$(RM) -r $(BUILD_DIR)/vendor

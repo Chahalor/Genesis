@@ -1,0 +1,7 @@
+description: le descripteur exporté porte le nom core.buffer et la fonction strerror du module
+kind: command
+run: [buffer, descriptor]
+expect:
+  exit: 0
+  stdout:
+    json: {name: core.buffer, describe_is_strerror: true, source_out_of_range_code: -1}

@@ -32,7 +32,7 @@ static int _json_string_add(
 {
 	int		_add_len = 0;
 	char	*_new = NULL;
-	int		_new_size = 0;
+	int		_new_size;
 
 	if ((!_str))
 	{
@@ -45,13 +45,13 @@ static int _json_string_add(
 	{
 		_new_size = result->size
 						? result->size
-						: INTERFACE_JSON_STRING_ALLOC_SIZE;
+						: GENESIS_INTERFACE_JSON_STRING_ALLOC_SIZE;
 
 		while (result->len + _add_len + 1 > _new_size)
 			_new_size *= 2;
 
 		_new = mem_alloc(_new_size);
-		if (unlikely(!_new))
+		if (GENESIS_UNLIKELY(!_new))
 			return (error_alloc_fail);
 		memcpy(_new, result->content, result->size);
 		mem_free(result->content);
@@ -133,7 +133,7 @@ static void	_json_string_add_tree_no_pretty(
 			break;
 	}
 
-	if (likely(_node->next))
+	if (GENESIS_LIKELY(_node->next))
 	{
 		_json_string_add(result, ",", 0);
 		_json_string_add_tree_no_pretty(_node->next, result);
@@ -226,18 +226,18 @@ char	*_json_stringify(
 	t_json_str	result = {0};
 	char		*_pretty = NULL;
 
-	result.content = mem_alloc(INTERFACE_JSON_STRING_ALLOC_SIZE);
-	if (unlikely(!result.content))
+	result.content = mem_alloc(GENESIS_INTERFACE_JSON_STRING_ALLOC_SIZE);
+	if (GENESIS_UNLIKELY(!result.content))
 	{
 		*errnum = error_alloc_fail;
 		goto error;
 	}
-	result.size = INTERFACE_JSON_STRING_ALLOC_SIZE;
+	result.size = GENESIS_INTERFACE_JSON_STRING_ALLOC_SIZE;
 
 	if (pretty)
 	{
 		_pretty = mem_alloc(sizeof(char) * (pretty + 1));
-		if (likely(_pretty))
+		if (GENESIS_LIKELY(_pretty))
 			memset(_pretty, ' ', pretty);
 		else
 			*errnum = error_alloc_fail;
@@ -259,14 +259,14 @@ int		_json_dump(
 	int		result = error_none;
 
 	_fd = fileno(_file);
-	if (unlikely(_fd < 0))
+	if (GENESIS_UNLIKELY(_fd < 0))
 	{
 		result = json_error_io;
 		goto cleannup;
 	}
 
 	_str = _json_stringify(_json, pretty, &result);
-	if (unlikely(!_str))
+	if (GENESIS_UNLIKELY(!_str))
 		write(_fd, "{(null)}", 9);
 	else
 		write(_fd, _str, strlen(_str));

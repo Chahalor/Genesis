@@ -1,0 +1,7 @@
+description: json_set_obj copie un objet sans conteneur et libère tous ses membres
+kind: command
+run: [json, set, obj, '{"x":1,"y":2,"z":3}']
+expect:
+  exit: 0
+  stdout:
+    json: {status: 0, document: '{"a": {"x": 1,"y": 2,"z": 3}}', leaked_blocks: 0}

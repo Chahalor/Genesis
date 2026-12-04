@@ -27,7 +27,7 @@ static int	_toml_append_uint_base(
 	char	buf[32] = {0};
 	size_t	i = 0;
 
-	if (unlikely(!dest || base < 2 || base > 16))
+	if (GENESIS_UNLIKELY(!dest || base < 2 || base > 16))
 		return (error_invalid_arg);
 
 	i = sizeof(buf);
@@ -52,7 +52,7 @@ static int	_toml_append_int(
 	{
 		const int	errnum = _toml_str_append_char(dest, '-');
 
-		if (unlikely(errnum != error_none))
+		if (GENESIS_UNLIKELY(errnum != error_none))
 			return (errnum);
 		else
 			return (_toml_append_uint_base(dest, -(unsigned long long)value, 10));
@@ -72,7 +72,7 @@ int	_toml_fill_format(
 	size_t	i;
 	int		errnum;
 
-	if (unlikely(!str || !result || !args))
+	if (GENESIS_UNLIKELY(!str || !result || !args))
 		return (error_invalid_arg);
 
 	i = 0;
@@ -81,7 +81,7 @@ int	_toml_fill_format(
 		if (str[i] != '%')
 		{
 			errnum = _toml_str_append_char(result, str[i++]);
-			if (unlikely(errnum != error_none))
+			if (GENESIS_UNLIKELY(errnum != error_none))
 				return (errnum);
 
 			continue ;
@@ -93,7 +93,7 @@ int	_toml_fill_format(
 		else if (str[i + 1] == '%')
 		{
 			errnum = _toml_str_append_char(result, '%');
-			if (unlikely(errnum != error_none))
+			if (GENESIS_UNLIKELY(errnum != error_none))
 				return (errnum);
 			i += 2;
 			continue ;
@@ -131,7 +131,7 @@ int	_toml_fill_format(
 		else if (str[i + 1] == 'p')
 		{
 			errnum = _toml_str_append_n(result, "0x", 2);
-			if (unlikely(errnum != error_none))
+			if (GENESIS_UNLIKELY(errnum != error_none))
 				return (errnum);
 
 			errnum = _toml_append_uint_base(result, (unsigned long long)(uintptr_t)va_arg(*args, void *), 16);
@@ -156,13 +156,13 @@ int	_toml_fill_format(
 		else
 		{
 			errnum = _toml_str_append_char(result, '%');
-			if (unlikely(errnum != error_none))
+			if (GENESIS_UNLIKELY(errnum != error_none))
 				return (errnum);
 			errnum = _toml_str_append_char(result, str[i + 1]);
 			i += 2;
 		}
 
-		if (unlikely(errnum != error_none))
+		if (GENESIS_UNLIKELY(errnum != error_none))
 			return (errnum);
 	}
 	return (error_none);
@@ -174,7 +174,7 @@ char	*_toml_itoa(
 {
 	t_toml_str	result = {0};
 
-	if (unlikely(_toml_append_int(&result, value) != error_none))
+	if (GENESIS_UNLIKELY(_toml_append_int(&result, value) != error_none))
 	{
 		setting->free(result.content);
 		return (NULL);
@@ -188,7 +188,7 @@ char	*_toml_uitoa(
 {
 	t_toml_str	result = {0};
 
-	if (unlikely(_toml_append_uint_base(&result, value, 10) != error_none))
+	if (GENESIS_UNLIKELY(_toml_append_uint_base(&result, value, 10) != error_none))
 	{
 		setting->free(result.content);
 		return (NULL);

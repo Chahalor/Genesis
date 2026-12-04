@@ -1,0 +1,10 @@
+description: log_init rejette NULL (error_invalid_arg) et enregistre la limite d'affichage
+kind: command
+run: [log, init_status]
+expect:
+  exit: 0
+  stdout:
+    json:
+      init_null: 1
+      init_valid: OK
+      display_limit: 4

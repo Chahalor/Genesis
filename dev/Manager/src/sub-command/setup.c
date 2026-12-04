@@ -12,9 +12,9 @@
 #include "manager.h"
 
 	/* External */
-#include "files/toml.h"
-#include "interface/args.h"
-#include "standards/formating.h"
+#include "genesis/files/toml.h"
+#include "genesis/interface/args.h"
+#include "genesis/standards/formating.h"
 
 /* ----| Prototypes |----- */
 	//...
@@ -58,13 +58,13 @@ static int	resolve_module(
 	t_module	*module;
 	int			err;
 
-	if (unlikely(!name || !*name))
+	if (GENESIS_UNLIKELY(!name || !*name))
 		return (-EINVAL);
 
 	module = find_module(config, name);
-	if (unlikely(!module))
+	if (GENESIS_UNLIKELY(!module))
 	{
-		fprintf(stderr, "[" YELLOW "warn" RESET "] module " BOLD "%s" RESET " not found in the genesis config\n", name);
+		fprintf(stderr, "[" GENESIS_YELLOW "warn" GENESIS_RESET "] module " GENESIS_BOLD "%s" GENESIS_RESET " not found in the genesis config\n", name);
 		return (-ENOENT);
 	}
 
@@ -75,11 +75,11 @@ static int	resolve_module(
 	{
 		TOML *const	dep = module->dependencies.data[i];
 
-		if (unlikely(!dep || !dep->data))
+		if (GENESIS_UNLIKELY(!dep || !dep->data))
 			return (-EINVAL);
 
 		err = resolve_module(config, modules, dep->data);
-		if (unlikely(err))
+		if (GENESIS_UNLIKELY(err))
 			return (err);
 	}
 
@@ -123,7 +123,7 @@ int	setup(
 	int		err;
 
 	err = array_alloc(&modules, ALLOC_SIZE);
-	if (unlikely(err))
+	if (GENESIS_UNLIKELY(err))
 		return (err);
 
 	for (size_t i = 0; i < config->nb_allowed; i++)
@@ -131,7 +131,7 @@ int	setup(
 		const char *const	name = config->allowed[i];
 
 		err = resolve_module(config, &modules, name);
-		if (unlikely(err))
+		if (GENESIS_UNLIKELY(err))
 		{
 			array_free(&modules, false);
 			return (err);
@@ -139,21 +139,21 @@ int	setup(
 	}
 
 	err = mkdir_p(config->dest, 0777);
-	if (unlikely(err < 0))
+	if (GENESIS_UNLIKELY(err < 0))
 	{
 		array_free(&modules, false);
 		return (err);
 	}
 
 	err = copy_modules(config, &modules);
-	if (unlikely(err))
+	if (GENESIS_UNLIKELY(err))
 	{
 		array_free(&modules, false);
 		return (err);
 	}
 
 	err = make_write(config, &modules);
-	if (unlikely(err))
+	if (GENESIS_UNLIKELY(err))
 	{
 		array_free(&modules, false);
 		return (err);

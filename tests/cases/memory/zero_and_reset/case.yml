@@ -1,0 +1,19 @@
+description: les tailles nulles sont rejetées, realloc à 0 libère, mem_free_all est réentrant
+kind: command
+run: [memory, zero_and_reset]
+expect:
+  exit: 0
+  stdout:
+    json:
+      alloc_zero_null: true
+      alloc_zero_errno: EINVAL
+      realloc_null_zero_null: true
+      realloc_null_zero_errno: EINVAL
+      realloc_null_ok: true
+      alloc_ok: true
+      realloc_to_zero_null: true
+      realloc_to_zero_errno: OK
+      realloc_released_null: true
+      realloc_released_errno: EINVAL
+      alloc_before_reset_ok: true
+      alloc_after_reset_ok: true

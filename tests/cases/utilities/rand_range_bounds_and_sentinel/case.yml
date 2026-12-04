@@ -1,0 +1,10 @@
+description: rand_range alloue 10 valeurs dans [-3, 3] suivies d'une sentinelle nulle
+kind: command
+run: [utilities, rand_range]
+expect:
+  exit: 0
+  stdout:
+    json:
+      non_null: true
+      in_bounds: true
+      sentinel: 0

@@ -8,7 +8,7 @@
 	/* Internal */
 #include "_json.h"
 	/* External */
-#include "formating.h"
+#include "genesis/standards/formating.h"
 
 /* ----| Prototypes |----- */
 	//...
@@ -47,13 +47,13 @@ t_json	*_json_get_field(
 	int		_i = 0;
 	int		_limits = 0;
 
-	if (unlikely(!_json || !_json->child))
+	if (GENESIS_UNLIKELY(!_json || !_json->child))
 		return (NULL);
 	else
 		_current = _json->child;
 
 	_split = _json_tool_split(_field);
-	if (unlikely(!_split))
+	if (GENESIS_UNLIKELY(!_split))
 		return (NULL);
 
 	_i = 0;
@@ -67,7 +67,7 @@ t_json	*_json_get_field(
 		while (_current && _current->key && strcmp(_current->key, _split[_i]))
 			_current = _current->next;
 
-		if (unlikely(!_current))
+		if (GENESIS_UNLIKELY(!_current))
 			break ;
 
 		if (_current->type == json_tok_array)
@@ -79,7 +79,7 @@ t_json	*_json_get_field(
 			_current = _current->child;
 			_current = _json_get_field_array(_current, _idx);
 			_i++;
-			if (unlikely(!_current))
+			if (GENESIS_UNLIKELY(!_current))
 				break ;
 		}
 
@@ -101,7 +101,7 @@ void	*_json_access_field(
 	t_json	*_node = NULL;
 
 	_node = _json_get_field(_json, _field, _depth);
-	if (unlikely(!_node))
+	if (GENESIS_UNLIKELY(!_node))
 		return (NULL);
 	else if (_node->type == json_tok_array || _node->type == json_tok_obj)
 		return (_node);
@@ -139,7 +139,7 @@ size_t	_json_access_len(
 	size_t	count;
 	t_json	*cur;
 
-	if (unlikely(!_json))
+	if (GENESIS_UNLIKELY(!_json))
 		return (0);
 
 	if (_json->type != json_tok_array &&

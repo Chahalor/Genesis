@@ -13,8 +13,8 @@
 	//...
 
 /* -----| Globals   |----- */
-# include "lib_config.h"
-# include "lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 # include "types/uuid.h"
@@ -25,7 +25,9 @@
 /* ************************************************************************** */
 /*                                 Macros                                     */
 /* ************************************************************************** */
-	//...
+
+# define	Array(type)			struct {type	*data; size_t	length;	size_t	capacity;}
+# define	List(type, name)	type	*name; size_t	name##_length;	size_t	name##_capacity;
 
 /* ************************************************************************** */
 /*                                 Prototypes                                 */

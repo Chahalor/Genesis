@@ -1,0 +1,17 @@
+description: genesis_uuid produit un UUID v7 horodaté malgré une source aléatoire qui renvoie peu d'octets
+kind: command
+run: [uuid, generate_v7_short_random]
+expect:
+  exit: 0
+  stdout:
+    json:
+      apply: OK
+      uuid_allocated: true
+      random_called_several_times: true
+      version: 7
+      text_allocated: true
+      timestamp_after_start: true
+      timestamp_before_end: true
+      text_length: 36
+      restore: OK
+    matches: ['"text": ?"[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"']

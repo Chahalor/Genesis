@@ -14,11 +14,12 @@
 	//...
 
 /* -----| Globals   |----- */
-# include "core/core.h"
-# include "standards/lib_config.h"
-# include "standards/lib_standards.h"
+# include "genesis/core/core.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
+# include "error.h"
 # include "interface.h"
 # include "math.h"
 # include "memory.h"

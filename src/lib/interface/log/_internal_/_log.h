@@ -18,15 +18,15 @@
 	//...
 
 /* -----| Globals   |----- */
-# include "lib_config.h"
-# include "lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 # include "_types.h"
-# include "../../log.h"
+# include "genesis/interface/log.h"
 
 /* -----| Modules   |----- */
-# include "memory.h"
+# include "genesis/memory.h"
 
 /* ************************************************************************** */
 /*                                 Macros                                     */

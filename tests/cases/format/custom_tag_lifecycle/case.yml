@@ -1,0 +1,13 @@
+description: un tag personnalisé s'enregistre, formate, se retire puis devient inconnu
+kind: command
+run: [format, tags]
+expect:
+  exit: 0
+  stdout:
+    json:
+      set: OK
+      formatted: "[value:one:two]"
+      rm: OK
+      rm_again: -2
+      removed_null: true
+      removed_errno: EINVAL

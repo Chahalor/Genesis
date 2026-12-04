@@ -8,11 +8,11 @@
 #include <stdint.h>
 
 	/* Internal */
-#include "random.h"
+#include "genesis/random.h"
 
 	/* External */
-#include "../math.h"
-#include "../memory.h"
+#include "genesis/math.h"
+#include "genesis/memory.h"
 
 /* ----| Prototypes |----- */
 	//...
@@ -21,7 +21,7 @@
 
 /* ----| Public     |----- */
 
-int	randint(
+int	genesis_randint(
 	const int _val1,
 	const int _val2
 )
@@ -44,7 +44,7 @@ int	randint(
 }
 
 __attribute__((malloc))
-int	*rand_range(
+int	*genesis_rand_range(
 	const unsigned int _size,
 	const int _val1,
 	const int _val2
@@ -61,10 +61,10 @@ int	*rand_range(
 	}
 	#endif
 	result = mem_alloc(((size_t)_size + 1) * sizeof(int));
-	if (unlikely(!result))
+	if (GENESIS_UNLIKELY(!result))
 		return (NULL);
 	while (_i < _size)
-		result[_i++] = randint(_val1, _val2);
+		result[_i++] = genesis_randint(_val1, _val2);
 	result[_size] = 0;
 	return (result);
 }

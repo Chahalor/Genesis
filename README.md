@@ -2,9 +2,11 @@
 
 A modular C library organized into three products under `src/`:
 
-- `core`: common error, setting, allocator, and buffer foundations;
-- `standards`: shared headers, built after `core`;
-- `lib`: reusable C modules, built after `standards` and `core`.
+- `standards`: fixed defines, enums and types (including the error
+  descriptor), usable by Genesis and by programs using it;
+- `core`: internal setting and buffer foundations shared by Genesis modules,
+  built after `standards`; not meant for programs using Genesis;
+- `lib`: the public libgenesis modules, built after `core`.
 
 ## Build
 
@@ -27,15 +29,16 @@ make lib
 You can also build from a product directory, for example `make -C src/core`.
 The products produce `build/libgenesis-core.a`,
 `build/libgenesis-standards.a`, and `build/libgenesis-lib.a` respectively.
-Building `standards` also builds `core`; building `lib` builds both dependencies.
-The `core` product exposes allocator, buffer, setting, and error APIs through
+Building `core` also builds `standards`; building `lib` builds both dependencies.
+The `core` product groups its internal buffer and setting APIs in
 `src/core/core.h`.
 
 Core functions returning a status use `0` for success, positive `errno` values
 for standard errors, and negative values for module errors. Pointer-returning
 functions use `NULL` when no pointer can be returned. Each module has a
-`core_<module>_strerror()` function and an error descriptor;
-`genesis_strerror(&descriptor, code)` selects the appropriate one. Module
+`strerror` function and a `t_genesis_error_module` descriptor (declared in
+`src/standards/lib_error.h`); `genesis_strerror(&descriptor, code)`
+(`src/lib/error.h`) selects the appropriate one. Module
 enums provide nonnegative message-table indices;
 functions return their negation for module errors. For example:
 
@@ -46,8 +49,9 @@ if (status != 0)
         genesis_strerror(&genesis_buffer_error_module, status));
 ```
 
-Run the core and reviewed lib contract suites with `make test`. The suite uses
-CMocka, AddressSanitizer, UndefinedBehaviorSanitizer, Valgrind and Cppcheck.
+Run the core and reviewed lib contract suites with `make test`. The suite runs
+Probe cases against control programs, under AddressSanitizer,
+UndefinedBehaviorSanitizer and Valgrind, plus Cppcheck.
 Individual checks and prerequisites are documented in
 [docs/testing.md](docs/testing.md).
 
@@ -58,12 +62,28 @@ key; set/get calls require the actual object size. Buffers consume both through
 `core_buffer_new_with_settings`. See
 [docs/settings.md](docs/settings.md) for usage and module integration.
 
-Link a program against the combined archive with headers from the product
-directories:
+Link a program against the combined archive. Headers are included as
+`<genesis/...>` through a single include directory, so they never shadow
+system headers such as `<math.h>` or `<memory.h>`:
+
+```c
+#include <genesis/genesis.h>
+```
 
 ```bash
-cc -Isrc -Isrc/lib -Isrc/standards app.c build/libgenesis.a -o app
+cc -Iinclude app.c build/libgenesis.a -o app
 ```
+
+Install the archive, the `genesis/` headers and `genesis.pc` under `PREFIX`
+(default `/usr/local`; `DESTDIR` is honoured for staging), then build with
+pkg-config:
+
+```bash
+make install PREFIX="$HOME/.local"
+cc app.c $(pkg-config --cflags --libs genesis) -o app
+```
+
+`make help` lists the documented rules.
 
 When linking the separate product archives, place them in dependency order:
 `build/libgenesis-lib.a`, `build/libgenesis-standards.a`, then

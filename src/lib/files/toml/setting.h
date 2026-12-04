@@ -14,8 +14,8 @@
 #include <sys/types.h>
 
 /* -----| Globals   |----- */
-# include "lib_config.h"
-# include "lib_standards.h"
+# include "genesis/standards/lib_config.h"
+# include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
 	//...
@@ -71,6 +71,6 @@ struct s_toml_settings
 /*                                 Declarations                               */
 /* ************************************************************************** */
 
-extern t_toml_settings	g_toml_settings;
+extern t_toml_settings	genesis_toml_settings;
 
 #endif	// GENESIS_FILES_TOML_SETTING_H
