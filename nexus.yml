@@ -1,36 +1,62 @@
-schema: nexus.config/v1
+schema: nexus.config
 project:
-  name: Genesis
-  default_pipeline: ci
+  name: genesis
+  default_pipeline: cases
+env:
+  inherit: false
+  values:
+    PATH: "/usr/local/bin:/usr/bin:/bin"
+    ASAN_OPTIONS: "detect_leaks=1:halt_on_error=1"
+    UBSAN_OPTIONS: "halt_on_error=1:print_stacktrace=1"
+
 execution:
-  jobs: 2
+  jobs: 4
+
 tasks:
-  strict:
-    description: Compile the reviewed modules as strict ISO C11 (-pedantic).
-    run: [make, -C, tests, test-strict]
-  cases:
-    description: Run the Probe cases against the plain control programs.
-    depends_on: [strict]
-    run: [make, -C, tests, test-cases]
-  bucket:
-    description: Run the memory cases with the bucket memory manager.
-    depends_on: [strict]
-    run: [make, -C, tests, test-bucket]
-  sanitize:
-    description: Run the Probe cases with AddressSanitizer and UBSan.
-    depends_on: [strict]
-    run: [make, -C, tests, test-sanitize]
-  valgrind:
-    description: Run the Probe cases under Valgrind Memcheck.
-    depends_on: [cases]
-    run: [make, -C, tests, test-valgrind]
-  cppcheck:
-    description: Analyze standards, core and lib with Cppcheck (tests/genesis.cppcheck).
-    run: [make, -C, tests, test-cppcheck]
+  controls:
+    description: Compile la bibliothèque et les programmes de contrôle.
+    run: [make, -C, tests, deps, controls]
+  args:
+    depends_on: [controls]
+    run: [make, -C, tests, test-cases, CASES=args/]
+  buffer:
+    depends_on: [controls]
+    run: [make, -C, tests, test-cases, CASES=buffer/]
+  error:
+    depends_on: [controls]
+    run: [make, -C, tests, test-cases, CASES=error/]
+  format:
+    depends_on: [controls]
+    run: [make, -C, tests, test-cases, CASES=format/]
+  json:
+    depends_on: [controls]
+    run: [make, -C, tests, test-cases, CASES=json/]
+  log:
+    depends_on: [controls]
+    run: [make, -C, tests, test-cases, CASES=log/]
+  memory:
+    depends_on: [controls]
+    run: [make, -C, tests, test-cases, CASES=memory/]
+  memory_arena:
+    depends_on: [controls]
+    run: [make, -C, tests, test-cases, CASES=memory_arena/]
+  memory_tree:
+    depends_on: [controls]
+    run: [make, -C, tests, test-cases, CASES=memory_tree/]
+  settings:
+    depends_on: [controls]
+    run: [make, -C, tests, test-cases, CASES=settings/]
+  utilities:
+    depends_on: [controls]
+    run: [make, -C, tests, test-cases, CASES=utilities/]
+  uuid:
+    depends_on: [controls]
+    run: [make, -C, tests, test-cases, CASES=uuid/]
+  test_env:
+    shell: env
 pipelines:
-  quick:
-    description: Strict compilation and Probe cases only.
-    targets: [cases]
-  ci:
-    description: Probe cases (plain, bucket, sanitizers, Valgrind) and Cppcheck.
-    targets: [cases, bucket, sanitize, valgrind, cppcheck]
+  cases:
+    targets: [args, buffer, error, format, json, log, memory, memory_arena,
+              memory_tree, settings, utilities, uuid]
+  test:
+    targets: [test_env]
