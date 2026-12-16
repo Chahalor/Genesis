@@ -324,14 +324,17 @@ static inline int	_args_parse_loop_parser(
 	sub = _get_sub_parser_of(*context, current);
 	if (sub)
 	{
-		*context = sub;
-		*pos_cursor = (*context)->params;
-		*out_context = _out_add_sub_parser(*out_context, sub);
-		if (GENESIS_UNLIKELY(!*out_context))
+		_t_args_output_parser	*const	_out_sub = _out_add_sub_parser(*out_context, sub);
+
+		// on failure keep the current context: parsing goes on after errors
+		if (GENESIS_UNLIKELY(!_out_sub))
 		{
 			result = error_alloc_fail;
 			goto error;
 		}
+		*context = sub;
+		*pos_cursor = (*context)->params;
+		*out_context = _out_sub;
 		goto error;
 	}
 
@@ -550,8 +553,12 @@ static int	_args_parse_loop(
 	_t_args_param				*opt_param = NULL;
 	int							result = error_none;
 
-	while (_root->index < _root->argc && !result)
+	// parse every token even after an error, so the options that follow it
+	// stay readable; the first error is the one reported
+	while (_root->index < _root->argc)
 	{
+		int	_step = error_none;
+
 		current = _root_pop_next(_root);
 		if (!current)
 			break;
@@ -566,7 +573,7 @@ static int	_args_parse_loop(
 		/* ---------- Parser context ---------- */
 		if (context_type == args_context_parser)
 		{
-			result = _args_parse_loop_parser(
+			_step = _args_parse_loop_parser(
 				&context,
 				current,
 				&pos_cursor,
@@ -582,7 +589,7 @@ static int	_args_parse_loop(
 		/* ---------- Option-arguments context ---------- */
 		else /* context_type == args_context_opt */
 		{
-			result = _args_parse_loop_option(
+			_step = _args_parse_loop_option(
 				_root,
 				current,
 				&opt_disabled,
@@ -592,6 +599,8 @@ static int	_args_parse_loop(
 				&context_type
 			);
 		}
+		if (_step && !result)
+			result = _step;
 	}
 
 	_out->error = result;

@@ -1,0 +1,7 @@
+description: "régression GX-07 : dans une sous-commande, --jobs après une option inconnue reste lisible"
+kind: command
+run: [args, "parse", "build", "--nope", "--jobs", "4", "tgt"]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 2, subcommand: "build", build: {"jobs": true, "jobs_n": ["4"], "target": ["tgt"]}}

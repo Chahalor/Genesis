@@ -14,6 +14,8 @@
  * `--global` carries args_opt_spec_hinerit, so `build` inherits it.
  * The explicit getters are used: the args_get_option/args_get_param
  * dispatch macros do not accept const-qualified handles.
+ * The output is printed even when parsing failed: the options that follow
+ * an error stay parsed.
  */
 
 /* ----| Headers    |----- */
@@ -172,12 +174,9 @@ static int	scenario_parse(
 		ctl_str("error_str", args_error_str(args_error(out)));
 		sub = args_active_subcommand(out);
 		ctl_str("subcommand", sub);
-		if (args_error(out) == args_error_none)
-		{
-			print_root(out);
-			if (sub)
-				print_build(out);
-		}
+		print_root(out);
+		if (sub)
+			print_build(out);
 	}
 	ctl_end();
 	args_output_free(out);
