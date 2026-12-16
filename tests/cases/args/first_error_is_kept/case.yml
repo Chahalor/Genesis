@@ -1,0 +1,7 @@
+description: "args_error garde la première erreur (option inconnue avant paramètre en trop)"
+kind: command
+run: [args, "parse", "build", "--nope", "tgt", "extra"]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 2}

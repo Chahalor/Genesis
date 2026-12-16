@@ -10,7 +10,8 @@
  *
  * Notes:
  *  - No comment support
- *  - Strings: backslash escapes are recognized for end-quote scanning (escapes are preserved)
+ *  - Strings: escapes are decoded to UTF-8; raw control characters, invalid
+ *    escapes, \u0000 and invalid UTF-8 are rejected
  *  - null -> json_tok_null with data == NULL
  *  - bool -> json_tok_bool with data == strdup("0") or strdup("1")
  *  - numbers stored as strings in data
@@ -93,35 +94,193 @@ static void	skip_ws(
 
 #pragma region parser value
 
+/** @return	the length of the UTF-8 sequence at _s (at most _n bytes), 0 if invalid */
+static size_t	utf8_sequence__(
+	const unsigned char *_s,
+	size_t _n
+)
+{
+	unsigned char	_lo = 0x80;
+	unsigned char	_hi = 0xBF;
+	size_t			_len;
+
+	if (_s[0] < 0x80)
+		return (1);
+	if (_s[0] >= 0xC2 && _s[0] <= 0xDF)
+		_len = 2;
+	else if (_s[0] >= 0xE0 && _s[0] <= 0xEF)
+	{
+		_len = 3;
+		if (_s[0] == 0xE0)
+			_lo = 0xA0;
+		else if (_s[0] == 0xED)
+			_hi = 0x9F;
+	}
+	else if (_s[0] >= 0xF0 && _s[0] <= 0xF4)
+	{
+		_len = 4;
+		if (_s[0] == 0xF0)
+			_lo = 0x90;
+		else if (_s[0] == 0xF4)
+			_hi = 0x8F;
+	}
+	else
+		return (0);
+	if (_len > _n || _s[1] < _lo || _s[1] > _hi)
+		return (0);
+	for (size_t _i = 2; _i < _len; _i++)
+		if ((_s[_i] & 0xC0) != 0x80)
+			return (0);
+	return (_len);
+}
+
+/** @return	the value of the 4 hex digits at _s, -1 if invalid */
+static long	hex4__(
+	const char *_s
+)
+{
+	long	_value = 0;
+
+	for (int _i = 0; _i < 4; _i++)
+	{
+		const char	_c = _s[_i];
+
+		_value <<= 4;
+		if (_c >= '0' && _c <= '9')
+			_value |= _c - '0';
+		else if (_c >= 'a' && _c <= 'f')
+			_value |= _c - 'a' + 10;
+		else if (_c >= 'A' && _c <= 'F')
+			_value |= _c - 'A' + 10;
+		else
+			return (-1);
+	}
+	return (_value);
+}
+
+/**
+ * @brief	decode a \\uXXXX escape (and its low surrogate) at _p->buf[*_i]
+ * 			(just after the 'u') into UTF-8 at _out
+ * @return	the number of bytes written, 0 if invalid
+ */
+static size_t	parse_unicode__(
+	const t_json_parser *_p,
+	size_t *_i,
+	char *_out
+)
+{
+	long	_cp;
+	long	_low;
+
+	if (*_i + 4 > _p->len)
+		return (0);
+	_cp = hex4__(_p->buf + *_i);
+	*_i += 4;
+	if (_cp <= 0 || (_cp >= 0xDC00 && _cp <= 0xDFFF))
+		return (0);	// \\u0000 cannot live in a C string; lone low surrogate
+	if (_cp >= 0xD800 && _cp <= 0xDBFF)
+	{
+		if (*_i + 6 > _p->len || _p->buf[*_i] != '\\' || _p->buf[*_i + 1] != 'u')
+			return (0);
+		_low = hex4__(_p->buf + *_i + 2);
+		if (_low < 0xDC00 || _low > 0xDFFF)
+			return (0);
+		*_i += 6;
+		_cp = 0x10000 + ((_cp - 0xD800) << 10) + (_low - 0xDC00);
+	}
+	if (_cp < 0x80)
+		return (_out[0] = (char)_cp, 1);
+	if (_cp < 0x800)
+	{
+		_out[0] = (char)(0xC0 | (_cp >> 6));
+		_out[1] = (char)(0x80 | (_cp & 0x3F));
+		return (2);
+	}
+	if (_cp < 0x10000)
+	{
+		_out[0] = (char)(0xE0 | (_cp >> 12));
+		_out[1] = (char)(0x80 | ((_cp >> 6) & 0x3F));
+		_out[2] = (char)(0x80 | (_cp & 0x3F));
+		return (3);
+	}
+	_out[0] = (char)(0xF0 | (_cp >> 18));
+	_out[1] = (char)(0x80 | ((_cp >> 12) & 0x3F));
+	_out[2] = (char)(0x80 | ((_cp >> 6) & 0x3F));
+	_out[3] = (char)(0x80 | (_cp & 0x3F));
+	return (4);
+}
+
+/**
+ * @brief	parse a string body (after the opening quote) and decode it
+ * 			(RFC 8259 § 7); rejects raw control characters, invalid
+ * 			escapes and invalid UTF-8
+ * @return	the decoded string, NULL if invalid or on allocation failure
+ */
 static char	*parse_string_raw(
 	t_json_parser *_p
 )
 {
-	size_t	_start = 0;
-	size_t	_i = 0;
+	size_t	_end = _p->i;
+	size_t	_i;
+	size_t	_len = 0;
+	size_t	_n;
 	char	*result = NULL;
 
-	_start = _p->i;
-	_i = _p->i;
-	while (_i < _p->len)
-	{
-		if (_p->buf[_i] == '"')
-			break;
-		else if (_p->buf[_i] == '\\')
-		{
-			_i++;
-			if (_i >= _p->len)
-				return (NULL);
-		}
-		_i++;
-	}
-	if (_i >= _p->len)
+	while (_end < _p->len && _p->buf[_end] != '"')
+		_end += (_p->buf[_end] == '\\') ? 2 : 1;
+	if (_end >= _p->len)
 		return (NULL);
-	result = dup_range(_p->buf, _start, _i);
+	// decoding never grows the text: \\uXXXX (6 bytes) gives at most 3
+	result = mem_alloc(_end - _p->i + 1);
 	if (GENESIS_UNLIKELY(!result))
 		return (NULL);
-	_p->i = _i + 1;
+	_i = _p->i;
+	while (_i < _end)
+	{
+		const unsigned char	_c = (unsigned char)_p->buf[_i];
+
+		if (_c < 0x20)
+			goto invalid;
+		if (_c != '\\')
+		{
+			_n = utf8_sequence__((const unsigned char *)_p->buf + _i, _end - _i);
+			if (!_n)
+				goto invalid;
+			memcpy(result + _len, _p->buf + _i, _n);
+			_len += _n;
+			_i += _n;
+			continue ;
+		}
+		_i += 2;
+		switch (_p->buf[_i - 1])
+		{
+			case '"':	result[_len++] = '"'; break;
+			case '\\':	result[_len++] = '\\'; break;
+			case '/':	result[_len++] = '/'; break;
+			case 'b':	result[_len++] = '\b'; break;
+			case 'f':	result[_len++] = '\f'; break;
+			case 'n':	result[_len++] = '\n'; break;
+			case 'r':	result[_len++] = '\r'; break;
+			case 't':	result[_len++] = '\t'; break;
+			case 'u':
+				if (_i > _end)
+					goto invalid;
+				_n = parse_unicode__(_p, &_i, result + _len);
+				if (!_n || _i > _end)
+					goto invalid;
+				_len += _n;
+				break;
+			default:
+				goto invalid;
+		}
+	}
+	result[_len] = '\0';
+	_p->i = _end + 1;
 	return (result);
+
+invalid:
+	mem_free(result);
+	return (NULL);
 }
 
 static char	*parse_number_raw(

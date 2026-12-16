@@ -1,0 +1,7 @@
+description: "régression GX-03 : le parseur décode \\\" \\\\ \\/ \\n et \\u0041"
+kind: command
+run: [json, "parse_get", "{\"s\":\"a\\\"b\\u0041\\\\\\/\\n\"}", "s"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: true, value: "a\"bA\\/\n"}

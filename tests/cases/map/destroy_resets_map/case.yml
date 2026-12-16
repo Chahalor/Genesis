@@ -1,0 +1,7 @@
+description: "destroy remet la table à zéro et elle peut resservir"
+kind: command
+run: [map, "ops", "setup:4", "add:a=1", "destroy", "len", "cap", "setup:2", "add:a=2", "find:a"]
+expect:
+  exit: 0
+  stdout:
+    json: {results: ["OK", "OK", "OK", 0, 0, "OK", "OK", "2"]}

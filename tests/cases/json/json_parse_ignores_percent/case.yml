@@ -1,0 +1,7 @@
+description: json_parse ne traite pas le texte comme un format printf
+kind: command
+run: [json, "parse_get", "{\"s\":\"100%d%%\"}", "s"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: true, value: "100%d%%"}

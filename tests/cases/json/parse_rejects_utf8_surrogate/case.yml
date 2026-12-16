@@ -1,0 +1,7 @@
+description: une moitié de paire encodée en UTF-8 (ED A0 80) est refusée
+kind: command
+run: [json, "parse_hex", "7b2273223a22eda080227d"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: false}

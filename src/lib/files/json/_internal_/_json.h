@@ -151,6 +151,15 @@ int		_json_get(
 			void *restrict *const restrict _result
 			);
 
+/** @brief	json_get_unsigned (_unsigned set) or json_get_signed (_signed set). */
+int		_json_get_integer(
+			JSON *const restrict _json,
+			const char *const restrict _format,
+			va_list *const restrict _args,
+			unsigned long long *const _unsigned,
+			long long *const _signed
+			);
+
 /* -----| parser |----- */
 #pragma region Parser
 
@@ -182,6 +191,15 @@ int		_json_parser_file(
 
 /* -----| access |----- */
 #pragma region Access
+
+/**
+ * @brief	the direct child of _parent named _key, without path
+ * 			interpretation (same matching as one _json_get_field segment)
+ */
+t_json	*_json_get_member(
+			t_json *_parent,
+			const char *const restrict _key
+			);
 
 t_json	*_json_get_field(
 			t_json *_json,

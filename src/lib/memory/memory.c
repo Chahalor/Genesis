@@ -64,10 +64,17 @@ void	mem_free(
 	(void)mem_manager_(mem_manager_access_free, _ptr, 0);
 }
 
-__attribute__((destructor))
 void	mem_free_all(void)
 {
 	mem_manager_(mem_manager_access_free_all, NULL, 0);
+}
+
+__attribute__((destructor))
+static void	mem_exit__(void)
+{
+	mem_manager_(G_SETTINGS.memory.keep_at_exit
+		? mem_manager_access_forget_all
+		: mem_manager_access_free_all, NULL, 0);
 }
 
 void	mem_manager_rm(

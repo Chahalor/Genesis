@@ -37,6 +37,8 @@ int	_json_tool_count_field(
 				count++;
 				_in_segment = true;
 			}
+			if (_str[_i] == '\\' && _str[_i + 1])
+				_i++;	// escaped character: part of the segment
 		}
 		else
 			_in_segment = false;
@@ -135,32 +137,33 @@ char	**_json_tool_split(
 {
 	char	**result;
 	size_t	_len = strlen(_field);
-	int		_nb_sep = 1;
 	char	*_str_zone;
 	size_t	_i = 0;
 	size_t	_part = 0;
-	size_t	_start;
 	size_t	_zone_offset;
 	size_t	_part_len;
 
-	_nb_sep = _json_tool_count_field(_field);
-
-	result = mem_alloc(sizeof(char *) * (_nb_sep + 1) + (_len + _nb_sep));
+	// bounds: at most _len + 1 segments (empty ones included) and a NULL;
+	// at most _len bytes and one NUL per segment
+	result = mem_alloc(sizeof(char *) * (_len + 2) + (2 * _len + 1));
 	if (GENESIS_UNLIKELY(!result))
 		return (NULL);
 
-	_str_zone = (char *)(result + (_nb_sep + 1));
+	_str_zone = (char *)(result + (_len + 2));
 	_zone_offset = 0;
 
 	while (_field[_i])
 	{
-		_start = _i;
-		while (_field[_i] && !_json_tool_is_sep(_field[_i]))
-			_i++;
-
-		_part_len = _i - _start;
+		_part_len = 0;
 		result[_part] = _str_zone + _zone_offset;
-		memcpy(result[_part], &_field[_start], _part_len);
+		while (_field[_i] && !_json_tool_is_sep(_field[_i]))
+		{
+			// \. \/ \\ stand for a literal . / \ inside a key
+			if (_field[_i] == '\\' && (_field[_i + 1] == '.'
+					|| _field[_i + 1] == '/' || _field[_i + 1] == '\\'))
+				_i++;
+			result[_part][_part_len++] = _field[_i++];
+		}
 		result[_part][_part_len] = '\0';
 		_zone_offset += _part_len + 1;
 		_part++;

@@ -1,0 +1,7 @@
+description: "régression GX-02 : json_get lit la clé \"build.release\""
+kind: command
+run: [json, "parse_get", "{\"build.release\":1}", "build\\.release"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: true, value: "1"}

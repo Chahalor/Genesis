@@ -1,0 +1,7 @@
+description: "régression GX-02 : le parent \"a.b\" existant est réutilisé, pas dupliqué"
+kind: command
+run: [json, "set_path", "a\\.b.c", "1", "{\"a.b\":{}}"]
+expect:
+  exit: 0
+  stdout:
+    json: {status: "OK", text: "{\"a.b\": {\"c\": 1}}", value: "1"}

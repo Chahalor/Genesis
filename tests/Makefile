@@ -51,7 +51,8 @@ STRICT_SOURCES := $(wildcard \
 	../src/lib/interface/format/*.c ../src/lib/interface/format/_internal_/*.c \
 	../src/lib/interface/format/_internal_/builtins/_colors.c \
 	../src/lib/interface/format/_internal_/builtins/_uuid.c \
-	../src/lib/types/uuid/*.c ../src/lib/types/uuid/_internal_/*.c)
+	../src/lib/types/uuid/*.c ../src/lib/types/uuid/_internal_/*.c \
+	../src/lib/types/map/*.c)
 
 .PHONY: test test-strict test-cases test-cases-list test-sanitize test-bucket \
 	test-valgrind test-cppcheck norm test-archive test-dev-format controls deps probe-available \

@@ -1,0 +1,7 @@
+description: "remove retire la clé ; une clé absente est ignorée"
+kind: command
+run: [map, "ops", "setup:8", "add:a=1", "add:b=2", "remove:a", "contains:a", "find:b", "len", "remove:zz", "len"]
+expect:
+  exit: 0
+  stdout:
+    json: {results: ["OK", "OK", "OK", null, false, "2", 1, null, 1]}

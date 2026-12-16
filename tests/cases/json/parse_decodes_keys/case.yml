@@ -1,0 +1,7 @@
+description: "régression GX-03 : les clés sont décodées comme les valeurs"
+kind: command
+run: [json, "parse_get", "{\"a\\\"b\":1}", "a\"b"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: true, value: "1", text: "{\"a\\\"b\": 1}"}

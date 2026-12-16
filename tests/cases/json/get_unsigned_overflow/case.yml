@@ -1,0 +1,7 @@
+description: json_get_unsigned rend ERANGE au-delà de ULLONG_MAX
+kind: command
+run: [json, "get_number", "unsigned", "{\"n\":18446744073709551616}", "n"]
+expect:
+  exit: 0
+  stdout:
+    json: {status: "ERANGE", value: 7}

@@ -1,0 +1,7 @@
+description: json_get_unsigned lit un entier
+kind: command
+run: [json, "get_number", "unsigned", "{\"a\":{\"n\":42}}", "a.n"]
+expect:
+  exit: 0
+  stdout:
+    json: {status: "OK", value: 42}

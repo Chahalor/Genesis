@@ -53,6 +53,7 @@ enum e_mem_manager_access
 	mem_manager_access_remove,
 	mem_manager_access_free,
 	mem_manager_access_free_all,
+	mem_manager_access_forget_all,	// drop every registered block, unreleased
 };
 
 enum e_mem_manager_error

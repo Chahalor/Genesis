@@ -1,0 +1,7 @@
+description: "find_ptr rend l'emplacement de la valeur, modifiable"
+kind: command
+run: [map, "ops", "setup:8", "add:a=1", "ptr:a=9", "find:a", "ptr:z=1"]
+expect:
+  exit: 0
+  stdout:
+    json: {results: ["OK", "OK", true, "9", false]}

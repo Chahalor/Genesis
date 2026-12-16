@@ -3,6 +3,7 @@
 /* ----| Headers    |----- */
 	/* Standard */
 #include <string.h>
+#include <errno.h>
 
 	/* Internal */
 #include "_internal_/_json.h"
@@ -54,6 +55,21 @@ JSON	*json_load_str(
 	return (result);
 }
 
+JSON	*json_parse(
+	const char *const text,
+	const size_t length
+)
+{
+	JSON	*result = NULL;
+
+	if (GENESIS_UNLIKELY(!text))
+		return (NULL);
+	// the parser only reads _str, within _len
+	if (_json_parser_string(&result, (char *)text, length) != json_error_none)
+		return (NULL);
+	return (result);
+}
+
 JSON	*json_new(void)
 {
 	return (_json_new_content(NULL, json_tok_obj, NULL));
@@ -88,6 +104,42 @@ void	*json_get(
 
 	_json_get(_json, _format, &_args, &result);
 
+	va_end(_args);
+	return (result);
+}
+
+int	json_get_unsigned(
+	JSON *const json,
+	unsigned long long *const out,
+	const char *const field,
+	...
+)
+{
+	va_list	_args;
+	int		result;
+
+	if (GENESIS_UNLIKELY(!json || !out || !field))
+		return (EINVAL);
+	va_start(_args, field);
+	result = _json_get_integer(json, field, &_args, out, NULL);
+	va_end(_args);
+	return (result);
+}
+
+int	json_get_signed(
+	JSON *const json,
+	long long *const out,
+	const char *const field,
+	...
+)
+{
+	va_list	_args;
+	int		result;
+
+	if (GENESIS_UNLIKELY(!json || !out || !field))
+		return (EINVAL);
+	va_start(_args, field);
+	result = _json_get_integer(json, field, &_args, NULL, out);
 	va_end(_args);
 	return (result);
 }

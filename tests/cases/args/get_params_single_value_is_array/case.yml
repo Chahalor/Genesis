@@ -1,0 +1,7 @@
+description: "régression GX-08 : args_get_params rend un tableau terminé par NULL même pour une seule valeur"
+kind: command
+run: [args, "parse", "in.txt"]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 0, input_array: ["in.txt"], rest_array: null, rest_count: 0}

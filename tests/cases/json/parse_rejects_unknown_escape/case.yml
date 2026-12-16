@@ -1,0 +1,7 @@
+description: une séquence \q est refusée
+kind: command
+run: [json, "parse_get", "{\"s\":\"\\q\"}", "s"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: false}

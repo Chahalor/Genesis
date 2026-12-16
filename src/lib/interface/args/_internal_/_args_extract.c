@@ -89,7 +89,8 @@ static inline char	**_merge_params(
 static void	*_get_param(
 	const _t_args_output_param *const params,
 	const char *const name,
-	size_t *const _count
+	size_t *const _count,
+	const int _always_array
 )
 {
 	void	*result = NULL;
@@ -113,7 +114,7 @@ static void	*_get_param(
 			*_count = 0;
 			return (NULL);
 		}
-		else if (_nb_values == 1)
+		else if (_nb_values == 1 && !_always_array)
 		{
 			const char	*const	_val = _this->values->value;
 
@@ -204,7 +205,7 @@ void	*_args_get_param(
 	size_t *const _count
 )
 {
-	return (_get_param(_output->root->params, _name, _count));
+	return (_get_param(_output->root->params, _name, _count, 0));
 }
 
 void	*_args_output_parser_get_param(
@@ -213,7 +214,7 @@ void	*_args_output_parser_get_param(
 	size_t *const _count
 )
 {
-	return (_get_param(_output->params, _name, _count));
+	return (_get_param(_output->params, _name, _count, 0));
 }
 
 void	*_args_output_option_get_param(
@@ -222,7 +223,18 @@ void	*_args_output_option_get_param(
 	size_t *const count
 )
 {
-	return (_get_param(option->params, name, count));
+	return (_get_param(option->params, name, count, 0));
+}
+
+char	**_args_params_array(
+	const _t_args_output_param *const _params,
+	const char *const _name,
+	size_t *const _count
+)
+{
+	size_t	_dummy;
+
+	return (_get_param(_params, _name, _count ? _count : &_dummy, 1));
 }
 
 t_args_output_option	*_args_get_option(

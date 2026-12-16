@@ -95,6 +95,27 @@ JSON	*json_load_str(
 			);
 
 /**
+ * @brief	parse a JSON text, without any printf format interpretation
+ * 
+ * reads at most `length` bytes of `text`; `text` need not be NUL-terminated.
+ * strings are decoded (RFC 8259 escapes, \\uXXXX to UTF-8); a string with
+ * invalid UTF-8, a raw control character or \\u0000 is rejected.
+ * 
+ * @param	text	the JSON text
+ * @param	length	the number of bytes of `text` to parse
+ * 
+ * @return	the parsed json or NULL in case of error (invalid text, NULL text)
+ * 
+ * @example	JSON	*var = json_parse(text, strlen(text));
+ * 
+ * @version	1.0.0
+ */
+JSON	*json_parse(
+			const char *const text,
+			const size_t length
+			);
+
+/**
  * @brief	alocate an empty JSON object
  * 
  * @return	the empty json object or NULL if the alloc failed
@@ -133,12 +154,48 @@ int		json_unload(
  * @example char	*var = json_get(json, "data.key.git")
  * @example char	*var = json_get(json, "data/key/git")
  * @example char	*var = json_get(json, "data/%s/git", "key")
+ * @example char	*var = json_get(json, "build\\.release")	// the key "build.release"
  * 
- * @version 2.0.0
+ * @note	in every path (json_get, json_set_*, json_unset, json_remove),
+ * 			`.` and `/` separate the levels; `\\.`, `\\/` and `\\\\` stand for
+ * 			a literal `.`, `/` and `\\` inside a key.
+ * 
+ * @version 2.1.0
  */
 void	*json_get(
 			JSON *_json,
 			const char *const restrict _field,
+			...
+			);
+
+/**
+ * @brief	read an integer number as unsigned long long / long long
+ * 
+ * @param	json	the current json node
+ * @param	out		receives the value on success, untouched otherwise
+ * @param	field	the field path (printf format, see json_get)
+ * 
+ * @return	error_none or the errno of the failure
+ * @retval		`EINVAL`: NULL json, out or field
+ * @retval		`ENOENT`: no node at field
+ * @retval		`EDOM`: the node is not an integer number (string "5", bool, 1.5, 1e3, or a negative value for json_get_unsigned)
+ * @retval		`ERANGE`: the value does not fit in the output type
+ * 
+ * @example	unsigned long long	n; json_get_unsigned(json, &n, "build.%s", "number");
+ * 
+ * @version	1.0.0
+ */
+int		json_get_unsigned(
+			JSON *const json,
+			unsigned long long *const out,
+			const char *const field,
+			...
+			);
+
+int		json_get_signed(
+			JSON *const json,
+			long long *const out,
+			const char *const field,
 			...
 			);
 
@@ -391,6 +448,9 @@ int		json_dump(
  * 
  * @example	char	*str = json_stringify(json , 4);
  * @example	char	*str = json_stringify(json , 0);
+ * 
+ * @note	strings and keys are escaped (RFC 8259 § 7): `"`, `\\` and the
+ * 			control characters below 0x20.
  * 
  * @version	1.0.1
  */

@@ -1,0 +1,7 @@
+description: \/ et \\ écrivent un / et un \ dans la clé
+kind: command
+run: [json, "set_path", "a\\/b.c\\\\d", "2"]
+expect:
+  exit: 0
+  stdout:
+    json: {status: "OK", text: "{\"a/b\": {\"c\\\\d\": 2}}", value: "2"}

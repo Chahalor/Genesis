@@ -1,0 +1,7 @@
+description: "régression GX-07 : après une option inconnue, --output et le positionnel suivants restent analysés"
+kind: command
+run: [args, "parse", "--nope", "--output", "out.txt", "in.txt"]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 2, options: {"output": true}, output_file: ["out.txt"], input: ["in.txt"]}

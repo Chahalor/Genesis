@@ -376,6 +376,15 @@ int	mem_free_all__(
 	return (mem_manager_error_none);
 }
 
+/** @brief	drop every registered block without releasing it */
+static void	mem_forget_all__(
+	t_mem_manager *const manager
+)
+{
+	for (int _i = 0; _i < GENESIS_MEM_BUCKET_SIZE; _i++)
+		manager->bucket[_i] = NULL;
+}
+
 void	mem_remove__(t_mem_manager *manager, void *ptr)
 {
 	t_mem_node *node;
@@ -623,6 +632,21 @@ int	mem_free_all__(
 	return (error_none);
 }
 
+/**
+ * @brief	drop every registered block without releasing it; the tree
+ * 			bookkeeping (sentinel and tree) is released
+ */
+static void	mem_forget_all__(
+	t_mem_manager *const manager
+)
+{
+	if (GENESIS_UNLIKELY(!manager->T))
+		return ;
+	G_SETTINGS.allocator.free(manager->T->nil);
+	G_SETTINGS.allocator.free(manager->T);
+	manager->T = NULL;
+}
+
 void	mem_remove__(
 	t_mem_manager	*const	manager,
 	void			*const	ptr
@@ -667,9 +691,12 @@ void	*mem_manager_(
 
 	if (_access == mem_manager_access_free_all)
 		mem_arena_release_all_(manager);
+	else if (_access == mem_manager_access_forget_all)
+		manager->arenas = NULL;
 
 	#if GENESIS_MEM_MANAGER_TYPE == 0
 	if (_access != mem_manager_access_free_all
+		&& _access != mem_manager_access_forget_all
 		&& (!G_SETTINGS.allocator.alloc || !G_SETTINGS.allocator.free))
 	{
 		errno = EINVAL;
@@ -679,14 +706,17 @@ void	*mem_manager_(
 
 	#if GENESIS_MEM_MANAGER_TYPE == 1
 
-	if (!manager->T && _access != mem_manager_access_free_all && _access != mem_manager_access_free)
+	if (!manager->T && _access != mem_manager_access_free_all
+		&& _access != mem_manager_access_forget_all
+		&& _access != mem_manager_access_free)
 	{
 		manager->T = mem_rb_init_();
 		if (!manager->T)
 			return (NULL);
 	}
 
-	if (!manager->T && _access == mem_manager_access_free_all)
+	if (!manager->T && (_access == mem_manager_access_free_all
+		|| _access == mem_manager_access_forget_all))
 		return (NULL);
 
 	if (!manager->T && _access == mem_manager_access_free)
@@ -744,6 +774,9 @@ void	*mem_manager_(
 		}
 		case (mem_manager_access_free_all):
 			(void)mem_free_all__(manager);
+			break;
+		case (mem_manager_access_forget_all):
+			mem_forget_all__(manager);
 			break;
 		default:
 			out = NULL;

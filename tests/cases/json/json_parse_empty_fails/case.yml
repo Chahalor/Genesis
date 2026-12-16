@@ -1,0 +1,7 @@
+description: json_parse refuse un texte vide
+kind: command
+run: [json, "parse_length", "{}", "0"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: false}

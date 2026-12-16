@@ -1,0 +1,7 @@
+description: json_get_signed lit LLONG_MIN
+kind: command
+run: [json, "get_number", "signed", "{\"n\":-9223372036854775808}", "n"]
+expect:
+  exit: 0
+  stdout:
+    json: {status: "OK", value: -9223372036854775808}

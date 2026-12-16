@@ -1,0 +1,7 @@
+description: "args_output_parser_get_params rend le paramètre d'une sous-commande en tableau"
+kind: command
+run: [args, "parse", "build", "tgt"]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 0, build: {"target_array": ["tgt"]}}

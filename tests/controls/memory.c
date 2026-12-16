@@ -253,7 +253,39 @@ static int	scenario_global_allocator_is_read_directly(
 	return (0);
 }
 
+/**
+ * @brief Allocate 32 blocks, release all but argv[1] of them and return,
+ * with G_SETTINGS.memory.keep_at_exit set to argv[0].
+ * @details What happens to the kept blocks is observed by the leak checker
+ * of the run (exit status), not by this program.
+ */
+static int	scenario_exit_with_blocks(
+	int		argc,
+	char	**argv
+)
+{
+	void	*blocks[32];
+	size_t	kept;
+	size_t	i;
+
+	if (argc != 2)
+		return (2);
+	G_SETTINGS.memory.keep_at_exit = atoi(argv[0]);
+	kept = strtoul(argv[1], NULL, 10);
+	if (kept > 32)
+		return (2);
+	for (i = 0; i < 32; i++)
+		blocks[i] = mem_alloc(i + 1);
+	for (i = kept; i < 32; i++)
+		mem_free(blocks[i]);
+	ctl_begin();
+	ctl_uint("kept", kept);
+	ctl_end();
+	return (0);
+}
+
 static const t_ctl_scenario	g_scenarios[] = {
+	{"exit_with_blocks", scenario_exit_with_blocks},
 	{"free_unregisters_and_rejects_unknown",
 		scenario_free_unregisters_and_rejects_unknown},
 	{"realloc_preserves_data", scenario_realloc_preserves_data},
