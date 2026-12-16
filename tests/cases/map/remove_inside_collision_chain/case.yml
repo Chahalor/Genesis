@@ -1,0 +1,7 @@
+description: "remove au milieu d'une chaîne de collisions garde les autres entrées"
+kind: command
+run: [map, "ops", "setup:8", "add:a=1", "add:b=2", "add:c=3", "resize:1", "cap", "remove:b", "find:a", "find:c", "contains:b", "len"]
+expect:
+  exit: 0
+  stdout:
+    json: {results: ["OK", "OK", "OK", "OK", "OK", 1, null, "1", "3", false, 2]}

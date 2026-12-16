@@ -1,0 +1,7 @@
+description: "la clé vide est une clé comme une autre"
+kind: command
+run: [map, "ops", "setup:4", "add:=v", "find:", "contains:"]
+expect:
+  exit: 0
+  stdout:
+    json: {results: ["OK", "OK", "v", true]}

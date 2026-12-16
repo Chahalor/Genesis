@@ -1,0 +1,7 @@
+description: "arguments NULL et table non initialisée : EINVAL ou NULL, sans plantage"
+kind: command
+run: [map, "null_arguments"]
+expect:
+  exit: 0
+  stdout:
+    json: {setup_null: "EINVAL", setup_zero: "EINVAL", add_not_set_up: "EINVAL", destroy_null: "EINVAL", destroy_empty: "OK", add_null_map: "EINVAL", add_null_key: "EINVAL", find_null_key: true, find_not_set_up: true, find_ptr_null: true, contains_null: false, replace_null: "EINVAL", resize_zero: "EINVAL", resize_not_set_up: "EINVAL", remove_null_survives: true}

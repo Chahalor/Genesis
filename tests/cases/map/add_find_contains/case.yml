@@ -1,0 +1,7 @@
+description: "régression GX-13 : add, find et contains sur des clés const char *"
+kind: command
+run: [map, "ops", "setup:8", "add:a=1", "add:b=2", "find:a", "find:b", "find:c", "contains:a", "contains:c", "len"]
+expect:
+  exit: 0
+  stdout:
+    json: {results: ["OK", "OK", "OK", "1", "2", null, true, false, 2]}

@@ -18,6 +18,7 @@
 
 /* -----| Internals |----- */
 # include "types/uuid.h"
+# include "types/map.h"
 
 /* -----| Modules   |----- */
 # include "processor/processor.h"

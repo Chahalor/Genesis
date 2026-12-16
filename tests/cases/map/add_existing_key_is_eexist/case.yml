@@ -1,0 +1,7 @@
+description: "une clé déjà présente rend EEXIST et garde l'ancienne valeur"
+kind: command
+run: [map, "ops", "setup:8", "add:a=1", "add:a=2", "find:a", "len"]
+expect:
+  exit: 0
+  stdout:
+    json: {results: ["OK", "OK", "EEXIST", "1", 1]}

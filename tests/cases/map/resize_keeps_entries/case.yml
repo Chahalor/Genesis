@@ -1,0 +1,7 @@
+description: "resize garde toutes les entrées ; -1 passe à 2 * capacité + 1"
+kind: command
+run: [map, "ops", "setup:2", "add:a=1", "add:b=2", "resize:64", "cap", "find:a", "find:b", "resize:-1", "cap", "find:b"]
+expect:
+  exit: 0
+  stdout:
+    json: {results: ["OK", "OK", "OK", "OK", 64, "1", "2", "OK", 129, "2"]}

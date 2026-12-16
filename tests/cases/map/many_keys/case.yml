@@ -1,0 +1,7 @@
+description: "mille clés ajoutées à partir d'un seul seau restent toutes trouvables"
+kind: command
+run: [map, "ops", "setup:1", "many:1000", "len"]
+expect:
+  exit: 0
+  stdout:
+    json: {results: ["OK", "OK", 1000]}

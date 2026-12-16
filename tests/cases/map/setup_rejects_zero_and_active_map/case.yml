@@ -1,0 +1,7 @@
+description: "setup refuse 0 seau et une table déjà active"
+kind: command
+run: [map, "ops", "setup:0", "setup:4", "setup:4", "cap"]
+expect:
+  exit: 0
+  stdout:
+    json: {results: ["EINVAL", "OK", "EINVAL", 4]}

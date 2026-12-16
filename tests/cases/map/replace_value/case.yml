@@ -1,0 +1,7 @@
+description: "replace change la valeur d'une clé présente et rend ENOENT sinon"
+kind: command
+run: [map, "ops", "setup:8", "add:a=1", "replace:a=2", "find:a", "replace:z=3", "contains:z"]
+expect:
+  exit: 0
+  stdout:
+    json: {results: ["OK", "OK", "OK", "2", "ENOENT", false]}

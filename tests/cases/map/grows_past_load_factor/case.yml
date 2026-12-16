@@ -1,0 +1,7 @@
+description: "add agrandit la table (2 * capacité + 1) quand la charge dépasserait 3/4"
+kind: command
+run: [map, "ops", "setup:4", "add:a=1", "add:b=2", "add:c=3", "cap", "add:d=4", "cap", "find:a", "find:d", "len"]
+expect:
+  exit: 0
+  stdout:
+    json: {results: ["OK", "OK", "OK", "OK", 4, "OK", 9, "1", "4", 4]}

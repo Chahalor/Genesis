@@ -1,4 +1,4 @@
 ROOT_DIR        ?= ../../..
-SUBMODULES      := uuid
+SUBMODULES      := uuid map
 
 include $(ROOT_DIR)/mk/main-module.mk
