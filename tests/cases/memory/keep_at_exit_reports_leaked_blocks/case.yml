@@ -1,0 +1,7 @@
+description: "régression GX-06 : avec keep_at_exit, Valgrind signale les blocs oubliés par l'appelant"
+kind: command
+# Only Valgrind turns the leak into an exit status (99); plain runs exit 0.
+requires: [valgrind]
+run: [memory, exit_with_blocks, "1", "3"]
+expect:
+  exit: 99

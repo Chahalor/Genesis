@@ -1,0 +1,5 @@
+description: "keep_at_exit sans bloc oublié : la comptabilité interne est libérée, rien n'est signalé"
+kind: command
+run: [memory, exit_with_blocks, "1", "0"]
+expect:
+  exit: 0

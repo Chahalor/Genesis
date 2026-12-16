@@ -1,0 +1,5 @@
+description: "par défaut, les blocs encore enregistrés sont libérés à la sortie : aucune fuite signalée"
+kind: command
+run: [memory, exit_with_blocks, "0", "3"]
+expect:
+  exit: 0

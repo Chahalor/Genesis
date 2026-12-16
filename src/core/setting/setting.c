@@ -20,5 +20,8 @@ t_genesis_global_settings	genesis_global_settings = {
 		.alloc		= malloc,
 		.free		= free,
 		.realloc	= realloc
+	},
+	.memory		= {
+		.keep_at_exit	= 0
 	}
 };

@@ -37,6 +37,15 @@ struct s_genesis_global_settings
 		void	(*free)(void *);
 		void	*(*realloc)(void *, size_t);
 	}	allocator;
+	struct
+	{
+		/**
+		 * At exit, nonzero: forget the blocks still registered instead of
+		 * releasing them, so leak checkers (Valgrind, LeakSanitizer) report
+		 * them. 0 (default): release them. mem_free_all() is unaffected.
+		 */
+		int	keep_at_exit;
+	}	memory;
 };
 
 /**
@@ -51,6 +60,7 @@ struct s_genesis_global_settings
  * G_SETTINGS.allocator.alloc = custom_alloc;
  * G_SETTINGS.allocator.free = custom_free;
  * G_SETTINGS.allocator.realloc = custom_realloc;
+ * G_SETTINGS.memory.keep_at_exit = 1;	// let Valgrind see leaked blocks
  * @endcode
  */
 extern t_genesis_global_settings	genesis_global_settings;
