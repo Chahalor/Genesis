@@ -183,6 +183,15 @@ int		_json_parser_file(
 /* -----| access |----- */
 #pragma region Access
 
+/**
+ * @brief	the direct child of _parent named _key, without path
+ * 			interpretation (same matching as one _json_get_field segment)
+ */
+t_json	*_json_get_member(
+			t_json *_parent,
+			const char *const restrict _key
+			);
+
 t_json	*_json_get_field(
 			t_json *_json,
 			const char *const restrict _field,

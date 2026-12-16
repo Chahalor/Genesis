@@ -154,8 +154,13 @@ int		json_unload(
  * @example char	*var = json_get(json, "data.key.git")
  * @example char	*var = json_get(json, "data/key/git")
  * @example char	*var = json_get(json, "data/%s/git", "key")
+ * @example char	*var = json_get(json, "build\\.release")	// the key "build.release"
  * 
- * @version 2.0.0
+ * @note	in every path (json_get, json_set_*, json_unset, json_remove),
+ * 			`.` and `/` separate the levels; `\\.`, `\\/` and `\\\\` stand for
+ * 			a literal `.`, `/` and `\\` inside a key.
+ * 
+ * @version 2.1.0
  */
 void	*json_get(
 			JSON *_json,

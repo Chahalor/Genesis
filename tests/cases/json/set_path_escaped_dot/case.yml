@@ -1,0 +1,7 @@
+description: "régression GX-02 : \\. écrit une clé qui contient un point"
+kind: command
+run: [json, "set_path", "build\\.release", "1"]
+expect:
+  exit: 0
+  stdout:
+    json: {status: "OK", text: "{\"build.release\": 1}", value: "1"}

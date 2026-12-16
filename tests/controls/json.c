@@ -341,6 +341,37 @@ static int	scenario_parse_length(
 	return (0);
 }
 
+/**
+ * @brief json_set_unsigned_nb(argv[1]) at path argv[0] on the document
+ * argv[2] ({} by default).
+ * @details Prints the status, the compact text and json_get of the same
+ * path.
+ */
+static int	scenario_set_path(
+	int		argc,
+	char	**argv
+)
+{
+	JSON	*doc;
+	char	*text;
+
+	if (argc != 2 && argc != 3)
+		return (2);
+	doc = argc == 3 ? json_parse(argv[2], strlen(argv[2])) : json_new();
+	if (!doc)
+		return (2);
+	ctl_begin();
+	ctl_status("status", json_set_unsigned_nb(doc, "%s",
+			strtoull(argv[1], NULL, 10), argv[0]));
+	text = json_stringify(doc, 0);
+	ctl_str("text", text);
+	ctl_str("value", json_get(doc, "%s", argv[0]));
+	ctl_end();
+	mem_free(text);
+	json_unload(doc);
+	return (0);
+}
+
 static const t_ctl_scenario	g_scenarios[] = {
 	{"set", scenario_set},
 	{"set_alloc_failures", scenario_set_alloc_failures},
@@ -348,6 +379,7 @@ static const t_ctl_scenario	g_scenarios[] = {
 	{"parse_get", scenario_parse_get},
 	{"parse_hex", scenario_parse_hex},
 	{"parse_length", scenario_parse_length},
+	{"set_path", scenario_set_path},
 	{NULL, NULL}
 };
 

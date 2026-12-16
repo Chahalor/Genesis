@@ -314,7 +314,7 @@ static int	_json_set_field_node(
 		_target = *_json;
 		while (_split[_i])
 		{
-			_dummy = _json_get_field(_target, _split[_i], -1);
+			_dummy = _json_get_member(_target, _split[_i]);
 			if (!_dummy)
 				break;
 			_target = _dummy;

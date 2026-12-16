@@ -36,6 +36,18 @@ static inline t_json	*_json_get_field_array(
 	return (_current);
 }
 
+t_json	*_json_get_member(
+	t_json *_parent,
+	const char *const restrict _key
+)
+{
+	t_json	*_current = _parent ? _parent->child : NULL;
+
+	while (_current && _current->key && strcmp(_current->key, _key))
+		_current = _current->next;
+	return (_current);
+}
+
 t_json	*_json_get_field(
 	t_json *_json,
 	const char *const restrict _field,

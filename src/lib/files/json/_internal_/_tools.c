@@ -37,6 +37,8 @@ int	_json_tool_count_field(
 				count++;
 				_in_segment = true;
 			}
+			if (_str[_i] == '\\' && _str[_i + 1])
+				_i++;	// escaped character: part of the segment
 		}
 		else
 			_in_segment = false;
@@ -155,7 +157,13 @@ char	**_json_tool_split(
 		_part_len = 0;
 		result[_part] = _str_zone + _zone_offset;
 		while (_field[_i] && !_json_tool_is_sep(_field[_i]))
+		{
+			// \. \/ \\ stand for a literal . / \ inside a key
+			if (_field[_i] == '\\' && (_field[_i + 1] == '.'
+					|| _field[_i + 1] == '/' || _field[_i + 1] == '\\'))
+				_i++;
 			result[_part][_part_len++] = _field[_i++];
+		}
 		result[_part][_part_len] = '\0';
 		_zone_offset += _part_len + 1;
 		_part++;
