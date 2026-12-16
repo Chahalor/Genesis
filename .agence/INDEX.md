@@ -4,7 +4,8 @@ Index manuel initial. Tenir à jour les références vers le travail actif et la
 
 ## Active work
 
-None.
+- [T-001 — Issues Genesis remontées par Nexus](work/T-001-nexus-issues.md)
+  — GX-02 à GX-13 corrigées et testées ; en relecture.
 
 ## Decisions
 
