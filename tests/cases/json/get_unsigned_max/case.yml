@@ -1,0 +1,7 @@
+description: json_get_unsigned lit ULLONG_MAX
+kind: command
+run: [json, "get_number", "unsigned", "{\"n\":18446744073709551615}", "n"]
+expect:
+  exit: 0
+  stdout:
+    json: {status: "OK", value: 18446744073709551615}

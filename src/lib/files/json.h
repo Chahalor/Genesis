@@ -169,6 +169,37 @@ void	*json_get(
 			);
 
 /**
+ * @brief	read an integer number as unsigned long long / long long
+ * 
+ * @param	json	the current json node
+ * @param	out		receives the value on success, untouched otherwise
+ * @param	field	the field path (printf format, see json_get)
+ * 
+ * @return	error_none or the errno of the failure
+ * @retval		`EINVAL`: NULL json, out or field
+ * @retval		`ENOENT`: no node at field
+ * @retval		`EDOM`: the node is not an integer number (string "5", bool, 1.5, 1e3, or a negative value for json_get_unsigned)
+ * @retval		`ERANGE`: the value does not fit in the output type
+ * 
+ * @example	unsigned long long	n; json_get_unsigned(json, &n, "build.%s", "number");
+ * 
+ * @version	1.0.0
+ */
+int		json_get_unsigned(
+			JSON *const json,
+			unsigned long long *const out,
+			const char *const field,
+			...
+			);
+
+int		json_get_signed(
+			JSON *const json,
+			long long *const out,
+			const char *const field,
+			...
+			);
+
+/**
  * @brief	return the size of all element of the json, it is the total number of byte allocated by the json
  * 
  * @param	json	The targeted json variable

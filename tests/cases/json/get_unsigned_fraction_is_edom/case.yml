@@ -1,0 +1,7 @@
+description: json_get_unsigned refuse 1.5
+kind: command
+run: [json, "get_number", "unsigned", "{\"n\":1.5}", "n"]
+expect:
+  exit: 0
+  stdout:
+    json: {status: "EDOM", value: 7}

@@ -91,7 +91,8 @@ static const char	*ctl_errno_name(
 		{EOVERFLOW, "EOVERFLOW"}, {ERANGE, "ERANGE"}, {ENOENT, "ENOENT"},
 		{EEXIST, "EEXIST"}, {EBADF, "EBADF"}, {EIO, "EIO"},
 		{EACCES, "EACCES"}, {ENOTSUP, "ENOTSUP"}, {EAGAIN, "EAGAIN"},
-		{EPERM, "EPERM"}, {EBUSY, "EBUSY"}, {E2BIG, "E2BIG"}
+		{EPERM, "EPERM"}, {EBUSY, "EBUSY"}, {E2BIG, "E2BIG"},
+		{EDOM, "EDOM"}
 	};
 	size_t	i;
 

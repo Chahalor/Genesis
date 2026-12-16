@@ -1,0 +1,7 @@
+description: json_get_unsigned rend ENOENT pour un champ absent
+kind: command
+run: [json, "get_number", "unsigned", "{\"n\":1}", "m"]
+expect:
+  exit: 0
+  stdout:
+    json: {status: "ENOENT", value: 7}

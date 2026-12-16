@@ -1,0 +1,7 @@
+description: json_get_signed lit un entier négatif
+kind: command
+run: [json, "get_number", "signed", "{\"n\":-5}", "n"]
+expect:
+  exit: 0
+  stdout:
+    json: {status: "OK", value: -5}

@@ -372,6 +372,44 @@ static int	scenario_set_path(
 	return (0);
 }
 
+/**
+ * @brief json_get_unsigned or json_get_signed (argv[0]) on the document
+ * argv[1] at path argv[2].
+ * @details Prints the status and the value, which stays at the sentinel 7
+ * when the call fails.
+ */
+static int	scenario_get_number(
+	int		argc,
+	char	**argv
+)
+{
+	JSON				*doc;
+	unsigned long long	u;
+	long long			n;
+
+	if (argc != 3)
+		return (2);
+	doc = json_parse(argv[1], strlen(argv[1]));
+	if (!doc)
+		return (2);
+	u = 7;
+	n = 7;
+	ctl_begin();
+	if (strcmp(argv[0], "unsigned") == 0)
+	{
+		ctl_status("status", json_get_unsigned(doc, &u, "%s", argv[2]));
+		ctl_uint("value", u);
+	}
+	else
+	{
+		ctl_status("status", json_get_signed(doc, &n, "%s", argv[2]));
+		ctl_int("value", n);
+	}
+	ctl_end();
+	json_unload(doc);
+	return (0);
+}
+
 static const t_ctl_scenario	g_scenarios[] = {
 	{"set", scenario_set},
 	{"set_alloc_failures", scenario_set_alloc_failures},
@@ -380,6 +418,7 @@ static const t_ctl_scenario	g_scenarios[] = {
 	{"parse_hex", scenario_parse_hex},
 	{"parse_length", scenario_parse_length},
 	{"set_path", scenario_set_path},
+	{"get_number", scenario_get_number},
 	{NULL, NULL}
 };
 

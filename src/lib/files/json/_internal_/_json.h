@@ -151,6 +151,15 @@ int		_json_get(
 			void *restrict *const restrict _result
 			);
 
+/** @brief	json_get_unsigned (_unsigned set) or json_get_signed (_signed set). */
+int		_json_get_integer(
+			JSON *const restrict _json,
+			const char *const restrict _format,
+			va_list *const restrict _args,
+			unsigned long long *const _unsigned,
+			long long *const _signed
+			);
+
 /* -----| parser |----- */
 #pragma region Parser
 
