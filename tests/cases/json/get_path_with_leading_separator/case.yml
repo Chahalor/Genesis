@@ -1,0 +1,7 @@
+description: "un chemin .a.b (séparateur initial) ne déborde pas du découpage et ne trouve rien"
+kind: command
+run: [json, "parse_get", "{\"a\":{\"b\":1}}", ".a.b"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: true, value: null}
