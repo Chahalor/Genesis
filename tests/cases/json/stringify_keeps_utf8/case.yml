@@ -1,0 +1,7 @@
+description: json_stringify garde l'UTF-8 tel quel
+kind: command
+run: [json, "string_roundtrip", "é😀"]
+expect:
+  exit: 0
+  stdout:
+    json: {text: "{\"s\": \"é😀\"}", reparsed: true, value: "é😀"}

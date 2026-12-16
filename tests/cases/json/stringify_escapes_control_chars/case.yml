@@ -1,0 +1,7 @@
+description: "régression GX-03 : les caractères de contrôle sont écrits en \\t ou \\u00XX"
+kind: command
+run: [json, "string_roundtrip", "\u0001\t\u001f"]
+expect:
+  exit: 0
+  stdout:
+    json: {text: "{\"s\": \"\\u0001\\t\\u001f\"}", reparsed: true, value: "\u0001\t\u001f"}

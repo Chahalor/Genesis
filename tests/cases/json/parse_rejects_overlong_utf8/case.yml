@@ -1,0 +1,7 @@
+description: une séquence UTF-8 trop longue (C0 AF) est refusée
+kind: command
+run: [json, "parse_hex", "7b2273223a22c0af227d"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: false}

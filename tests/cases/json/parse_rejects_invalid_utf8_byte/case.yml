@@ -1,0 +1,7 @@
+description: "régression GX-03 : un octet 0xFF dans une chaîne est refusé"
+kind: command
+run: [json, "parse_hex", "7b2273223a22ff227d"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: false}

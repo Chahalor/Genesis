@@ -98,6 +98,8 @@ JSON	*json_load_str(
  * @brief	parse a JSON text, without any printf format interpretation
  * 
  * reads at most `length` bytes of `text`; `text` need not be NUL-terminated.
+ * strings are decoded (RFC 8259 escapes, \\uXXXX to UTF-8); a string with
+ * invalid UTF-8, a raw control character or \\u0000 is rejected.
  * 
  * @param	text	the JSON text
  * @param	length	the number of bytes of `text` to parse
@@ -410,6 +412,9 @@ int		json_dump(
  * 
  * @example	char	*str = json_stringify(json , 4);
  * @example	char	*str = json_stringify(json , 0);
+ * 
+ * @note	strings and keys are escaped (RFC 8259 § 7): `"`, `\\` and the
+ * 			control characters below 0x20.
  * 
  * @version	1.0.1
  */

@@ -1,0 +1,7 @@
+description: un \u suivi de moins de quatre chiffres hexadécimaux est refusé
+kind: command
+run: [json, "parse_get", "{\"s\":\"\\u12\"}", "s"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: false}

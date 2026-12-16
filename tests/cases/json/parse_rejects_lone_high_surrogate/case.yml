@@ -1,0 +1,7 @@
+description: un \uD83D non suivi de sa seconde moitié est refusé
+kind: command
+run: [json, "parse_get", "{\"s\":\"\\ud83dA\"}", "s"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: false}

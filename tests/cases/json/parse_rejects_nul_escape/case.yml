@@ -1,0 +1,7 @@
+description: "\\u0000 est refusé : une chaîne C ne peut pas le contenir"
+kind: command
+run: [json, "parse_get", "{\"s\":\"a\\u0000b\"}", "s"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: false}

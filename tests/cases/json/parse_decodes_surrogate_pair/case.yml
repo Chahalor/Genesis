@@ -1,0 +1,7 @@
+description: "régression GX-03 : une paire \\uD83D\\uDE00 devient un seul caractère UTF-8"
+kind: command
+run: [json, "parse_get", "{\"s\":\"\\u00e9\\ud83d\\ude00\"}", "s"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: true, value: "é😀"}

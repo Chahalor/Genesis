@@ -1,0 +1,7 @@
+description: une séquence UTF-8 coupée par le guillemet est refusée
+kind: command
+run: [json, "parse_hex", "7b2273223a22e282227d"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: false}

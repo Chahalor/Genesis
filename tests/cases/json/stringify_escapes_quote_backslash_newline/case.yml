@@ -1,0 +1,7 @@
+description: "régression GX-03 : json_stringify échappe \" \\ et le saut de ligne, et le texte se relit"
+kind: command
+run: [json, "string_roundtrip", "a\"b\\c\n"]
+expect:
+  exit: 0
+  stdout:
+    json: {set: "OK", text: "{\"s\": \"a\\\"b\\\\c\\n\"}", reparsed: true, value: "a\"b\\c\n"}

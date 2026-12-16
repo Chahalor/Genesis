@@ -183,6 +183,41 @@ static int	scenario_set_alloc_failures(
 }
 
 /**
+ * @brief Set "s" to argv[0] on an empty object, stringify it compactly and
+ * parse the text back.
+ * @details Prints the json_set_string status, the compact text, whether the
+ * text parses again and the value read back at "s".
+ */
+static int	scenario_string_roundtrip(
+	int		argc,
+	char	**argv
+)
+{
+	JSON	*doc;
+	JSON	*back;
+	char	*text;
+
+	if (argc != 1)
+		return (2);
+	doc = json_new();
+	if (!doc)
+		return (2);
+	ctl_begin();
+	ctl_status("set", json_set_string(doc, "s", "%s", argv[0]));
+	text = json_stringify(doc, 0);
+	ctl_str("text", text);
+	back = text ? json_parse(text, strlen(text)) : NULL;
+	ctl_bool("reparsed", back != NULL);
+	ctl_str("value", back ? json_get(back, "s") : NULL);
+	ctl_end();
+	if (back)
+		json_unload(back);
+	mem_free(text);
+	json_unload(doc);
+	return (0);
+}
+
+/**
  * @brief json_parse argv[0] and read the leaf at path argv[1].
  * @details Prints whether the text loaded and the leaf text (null when
  * absent), then the compact stringified document.
@@ -207,6 +242,65 @@ static int	scenario_parse_get(
 	mem_free(text);
 	if (doc)
 		json_unload(doc);
+	return (0);
+}
+
+static int	hex_value(
+	char	c
+)
+{
+	if (c >= '0' && c <= '9')
+		return (c - '0');
+	if (c >= 'a' && c <= 'f')
+		return (c - 'a' + 10);
+	return (-1);
+}
+
+/**
+ * @brief json_parse the bytes given in lowercase hex by argv[0].
+ * @details Prints whether they loaded and the bytes of the string "s" in
+ * lowercase hex (raw bytes could be invalid UTF-8 on stdout).
+ */
+static int	scenario_parse_hex(
+	int		argc,
+	char	**argv
+)
+{
+	JSON		*doc;
+	char		*bytes;
+	const char	*value;
+	size_t		len;
+	size_t		i;
+
+	if (argc != 1 || strlen(argv[0]) % 2)
+		return (2);
+	len = strlen(argv[0]) / 2;
+	bytes = malloc(2 * len + 1);
+	if (!bytes)
+		return (2);
+	for (i = 0; i < len; i++)
+	{
+		if (hex_value(argv[0][2 * i]) < 0 || hex_value(argv[0][2 * i + 1]) < 0)
+			return (free(bytes), 2);
+		bytes[i] = (char)(hex_value(argv[0][2 * i]) * 16
+				+ hex_value(argv[0][2 * i + 1]));
+	}
+	doc = json_parse(bytes, len);
+	value = doc ? json_get(doc, "s") : NULL;
+	ctl_begin();
+	ctl_bool("loaded", doc != NULL);
+	if (value && strlen(value) <= len)
+	{
+		for (i = 0; value[i]; i++)
+			sprintf(bytes + 2 * i, "%02x", (unsigned char)value[i]);
+		ctl_mem("value", bytes, 2 * i);
+	}
+	else
+		ctl_null("value");
+	ctl_end();
+	if (doc)
+		json_unload(doc);
+	free(bytes);
 	return (0);
 }
 
@@ -250,7 +344,9 @@ static int	scenario_parse_length(
 static const t_ctl_scenario	g_scenarios[] = {
 	{"set", scenario_set},
 	{"set_alloc_failures", scenario_set_alloc_failures},
+	{"string_roundtrip", scenario_string_roundtrip},
 	{"parse_get", scenario_parse_get},
+	{"parse_hex", scenario_parse_hex},
 	{"parse_length", scenario_parse_length},
 	{NULL, NULL}
 };

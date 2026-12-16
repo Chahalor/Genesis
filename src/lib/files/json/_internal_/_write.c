@@ -3,6 +3,7 @@
 /* ----| Headers    |----- */
 	/* Standard */
 #include <unistd.h>
+#include <stdio.h>
 #include <string.h>
 
 	/* Internal */
@@ -24,13 +25,35 @@
 
 /* ----| Internals  |----- */
 
+/** @return	the JSON escape of _c (without the backslash), '\0' if none */
+static char	_json_escape_of(
+	const unsigned char _c
+)
+{
+	switch (_c)
+	{
+		case '"':	return ('"');
+		case '\\':	return ('\\');
+		case '\b':	return ('b');
+		case '\f':	return ('f');
+		case '\n':	return ('n');
+		case '\r':	return ('r');
+		case '\t':	return ('t');
+		default:	return (_c < 0x20 ? 'u' : '\0');
+	}
+}
+
+/**
+ * @brief	append _str to result, as an escaped JSON string (RFC 8259 § 7)
+ * 			between quotes when _has_quote is set
+ */
 static int _json_string_add(
 	t_json_str *result,
 	const char *restrict _str,
 	int _has_quote
 )
 {
-	int		_add_len = 0;
+	size_t	_add_len = 0;
 	char	*_new = NULL;
 	int		_new_size;
 
@@ -40,14 +63,20 @@ static int _json_string_add(
 		_has_quote = 0;
 	}
 
-	_add_len = strlen(_str) + (_has_quote ? 2 : 0);
-	if (result->len + _add_len + 1 > result->size)
+	for (size_t _i = 0; _str[_i]; _i++)
+	{
+		const char	_esc = _has_quote ? _json_escape_of((unsigned char)_str[_i]) : '\0';
+
+		_add_len += !_esc ? 1 : (_esc == 'u' ? 6 : 2);
+	}
+	_add_len += (_has_quote ? 2 : 0);
+	if (result->len + _add_len + 1 > (size_t)result->size)
 	{
 		_new_size = result->size
 						? result->size
 						: GENESIS_INTERFACE_JSON_STRING_ALLOC_SIZE;
 
-		while (result->len + _add_len + 1 > _new_size)
+		while (result->len + _add_len + 1 > (size_t)_new_size)
 			_new_size *= 2;
 
 		_new = mem_alloc(_new_size);
@@ -60,17 +89,27 @@ static int _json_string_add(
 	}
 
 	if (_has_quote)
-	{
 		result->content[result->len++] = '"';
-		memcpy(result->content + result->len, _str, strlen(_str));
-		result->len += strlen(_str);
-		result->content[result->len++] = '"';
-	}
-	else
+	for (size_t _i = 0; _str[_i]; _i++)
 	{
-		memcpy(result->content + result->len, _str, strlen(_str));
-		result->len += strlen(_str);
+		const unsigned char	_c = (unsigned char)_str[_i];
+		const char			_esc = _has_quote ? _json_escape_of(_c) : '\0';
+
+		if (!_esc)
+			result->content[result->len++] = (char)_c;
+		else if (_esc != 'u')
+		{
+			result->content[result->len++] = '\\';
+			result->content[result->len++] = _esc;
+		}
+		else
+		{
+			snprintf(result->content + result->len, 7, "\\u%04x", _c);
+			result->len += 6;
+		}
 	}
+	if (_has_quote)
+		result->content[result->len++] = '"';
 	result->content[result->len] = '\0';
 	return (error_none);
 }
