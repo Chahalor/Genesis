@@ -82,6 +82,26 @@ static void	print_values(
 	mem_free(values);
 }
 
+/** @brief Print an args_*_get_params array (null when NULL), then free. */
+static void	print_array(
+	const char	*key,
+	char		**values
+)
+{
+	size_t	i;
+
+	if (!values)
+	{
+		ctl_null(key);
+		return ;
+	}
+	ctl_array(key);
+	for (i = 0; values[i]; i++)
+		ctl_str(NULL, values[i]);
+	ctl_array_end();
+	mem_free(values);
+}
+
 static void	print_root(
 	const t_args_output	*out
 )
@@ -112,6 +132,13 @@ static void	print_root(
 	count = 0;
 	values = args_parser_get_param(out, "rest", &count);
 	print_values("rest", values, count);
+	option = args_parser_get_option(out, "tag");
+	print_array("tag_names_array",
+		option ? args_output_option_get_params(option, "name", NULL) : NULL);
+	print_array("input_array", args_parser_get_params(out, "input", NULL));
+	count = 7;
+	print_array("rest_array", args_parser_get_params(out, "rest", &count));
+	ctl_uint("rest_count", count);
 }
 
 static void	print_build(
@@ -139,6 +166,8 @@ static void	print_build(
 	count = 0;
 	values = args_output_parser_get_param(sub, "target", &count);
 	print_values("target", values, count);
+	print_array("target_array",
+		args_output_parser_get_params(sub, "target", NULL));
 	ctl_object_end();
 }
 

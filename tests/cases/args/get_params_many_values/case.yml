@@ -1,0 +1,7 @@
+description: "args_get_params rend toutes les valeurs, pour un positionnel, une option et une sous-commande"
+kind: command
+run: [args, "parse", "-t", "a", "b", "-v", "in.txt", "x", "y"]
+expect:
+  exit: 0
+  stdout:
+    json: {error: 0, tag_names_array: ["a", "b"], input_array: ["in.txt"], rest_array: ["x", "y"], rest_count: 2}

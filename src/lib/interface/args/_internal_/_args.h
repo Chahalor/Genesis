@@ -355,6 +355,17 @@ void	*_args_output_parser_get_param(
 	size_t *const _count
 );
 
+/**
+ * @brief	values of the param _name of _params, always as a NULL-terminated
+ * 			array of pointers into the output (see args_get_params)
+ * @param	_count	receives the number of values; may be NULL
+ */
+char	**_args_params_array(
+	const _t_args_output_param *const _params,
+	const char *const _name,
+	size_t *const _count
+);
+
 /** */
 void	*_args_output_option_get_param(
 	const t_args_output_option *const option,

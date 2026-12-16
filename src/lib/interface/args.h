@@ -375,6 +375,41 @@ char	args_option_has_param(
 	)(var, name, n))
 
 /**
+ * @brief Get value(s) of a named parameter, always as an array.
+ *
+ * @param var  Source node (`t_args_output *`, `t_args_output_parser *` or
+ *             `t_args_output_option *`).
+ * @param name Parameter name.
+ * @param n    Receives the number of values; may be `NULL`.
+ *
+ * @return `NULL` if not found, empty or on allocation failure; otherwise a
+ *         `char **` terminated by `NULL`, even for one value. The strings
+ *         belong to the parse output (valid until `args_output_free`); free
+ *         only the array, with `mem_free`.
+ *
+ * @code{.c}
+ * char	**tags = args_get_params(option, "name", NULL);
+ * for (size_t i = 0; tags && tags[i]; i++)
+ * 	puts(tags[i]);
+ * mem_free(tags);
+ * @endcode
+ */
+# define	args_get_params(var, name, n) ( \
+	__builtin_choose_expr( \
+		IS_TYPE(var, t_args_output *), \
+		args_parser_get_params, \
+		__builtin_choose_expr( \
+			IS_TYPE(var, t_args_output_parser *), \
+			args_output_parser_get_params, \
+			__builtin_choose_expr( \
+				IS_TYPE(var, t_args_output_option *), \
+				args_output_option_get_params, \
+				(void *)0 \
+			) \
+		) \
+	)(var, name, n))
+
+/**
  * @brief Get an option node from a root output or sub-output node.
  *
  * @param var  Source node (`t_args_output *` or `t_args_output_parser *`).
@@ -438,6 +473,27 @@ void	*args_output_parser_get_param(
  *         with `mem_free`.
  */
 void	*args_output_option_get_param(
+	const t_args_output_option *const option,
+	const char *const name,
+	size_t *const n
+);
+
+/** @brief See args_get_params (root positional parameter). */
+char	**args_parser_get_params(
+	const t_args_output *const output,
+	const char *const name,
+	size_t *const n
+);
+
+/** @brief See args_get_params (subcommand positional parameter). */
+char	**args_output_parser_get_params(
+	const t_args_output_parser *const parser,
+	const char *const name,
+	size_t *const n
+);
+
+/** @brief See args_get_params (option parameter). */
+char	**args_output_option_get_params(
 	const t_args_output_option *const option,
 	const char *const name,
 	size_t *const n

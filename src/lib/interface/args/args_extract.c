@@ -101,6 +101,45 @@ void	*args_output_option_get_param(
 		return (_args_output_option_get_param(option, name, n));
 }
 
+char	**args_parser_get_params(
+	const t_args_output *const output,
+	const char *const name,
+	size_t *const n
+)
+{
+	if (n)
+		*n = 0;
+	if (GENESIS_UNLIKELY(!output || !name))
+		return (NULL);
+	return (_args_params_array(output->root->params, name, n));
+}
+
+char	**args_output_parser_get_params(
+	const t_args_output_parser *const parser,
+	const char *const name,
+	size_t *const n
+)
+{
+	if (n)
+		*n = 0;
+	if (GENESIS_UNLIKELY(!parser || !name))
+		return (NULL);
+	return (_args_params_array(parser->params, name, n));
+}
+
+char	**args_output_option_get_params(
+	const t_args_output_option *const option,
+	const char *const name,
+	size_t *const n
+)
+{
+	if (n)
+		*n = 0;
+	if (GENESIS_UNLIKELY(!option || !name))
+		return (NULL);
+	return (_args_params_array(option->params, name, n));
+}
+
 t_args_output_option	*args_parser_get_option(
 	const t_args_output *const _output,
 	const char *const _name
