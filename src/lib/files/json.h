@@ -95,6 +95,25 @@ JSON	*json_load_str(
 			);
 
 /**
+ * @brief	parse a JSON text, without any printf format interpretation
+ * 
+ * reads at most `length` bytes of `text`; `text` need not be NUL-terminated.
+ * 
+ * @param	text	the JSON text
+ * @param	length	the number of bytes of `text` to parse
+ * 
+ * @return	the parsed json or NULL in case of error (invalid text, NULL text)
+ * 
+ * @example	JSON	*var = json_parse(text, strlen(text));
+ * 
+ * @version	1.0.0
+ */
+JSON	*json_parse(
+			const char *const text,
+			const size_t length
+			);
+
+/**
  * @brief	alocate an empty JSON object
  * 
  * @return	the empty json object or NULL if the alloc failed

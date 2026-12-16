@@ -54,6 +54,21 @@ JSON	*json_load_str(
 	return (result);
 }
 
+JSON	*json_parse(
+	const char *const text,
+	const size_t length
+)
+{
+	JSON	*result = NULL;
+
+	if (GENESIS_UNLIKELY(!text))
+		return (NULL);
+	// the parser only reads _str, within _len
+	if (_json_parser_string(&result, (char *)text, length) != json_error_none)
+		return (NULL);
+	return (result);
+}
+
 JSON	*json_new(void)
 {
 	return (_json_new_content(NULL, json_tok_obj, NULL));

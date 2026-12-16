@@ -1,0 +1,7 @@
+description: json_parse ne lit que length octets, sans NUL final
+kind: command
+run: [json, "parse_length", "{\"a\":1}garbage", "7"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: true, text: "{\"a\": 1}"}

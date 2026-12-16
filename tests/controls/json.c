@@ -182,9 +182,76 @@ static int	scenario_set_alloc_failures(
 	return (0);
 }
 
+/**
+ * @brief json_parse argv[0] and read the leaf at path argv[1].
+ * @details Prints whether the text loaded and the leaf text (null when
+ * absent), then the compact stringified document.
+ */
+static int	scenario_parse_get(
+	int		argc,
+	char	**argv
+)
+{
+	JSON	*doc;
+	char	*text;
+
+	if (argc != 2)
+		return (2);
+	doc = json_parse(argv[0], strlen(argv[0]));
+	text = doc ? json_stringify(doc, 0) : NULL;
+	ctl_begin();
+	ctl_bool("loaded", doc != NULL);
+	ctl_str("value", doc ? json_get(doc, "%s", argv[1]) : NULL);
+	ctl_str("text", text);
+	ctl_end();
+	mem_free(text);
+	if (doc)
+		json_unload(doc);
+	return (0);
+}
+
+/**
+ * @brief json_parse the first argv[1] bytes of argv[0], copied into an
+ * exact-size buffer without a terminating NUL.
+ * @details Prints whether they loaded and the compact text.
+ */
+static int	scenario_parse_length(
+	int		argc,
+	char	**argv
+)
+{
+	JSON	*doc;
+	char	*bytes;
+	char	*text;
+	size_t	len;
+
+	if (argc != 2)
+		return (2);
+	len = strtoul(argv[1], NULL, 10);
+	if (len > strlen(argv[0]))
+		return (2);
+	bytes = malloc(len ? len : 1);
+	if (!bytes)
+		return (2);
+	memcpy(bytes, argv[0], len);
+	doc = json_parse(bytes, len);
+	free(bytes);
+	text = doc ? json_stringify(doc, 0) : NULL;
+	ctl_begin();
+	ctl_bool("loaded", doc != NULL);
+	ctl_str("text", text);
+	ctl_end();
+	mem_free(text);
+	if (doc)
+		json_unload(doc);
+	return (0);
+}
+
 static const t_ctl_scenario	g_scenarios[] = {
 	{"set", scenario_set},
 	{"set_alloc_failures", scenario_set_alloc_failures},
+	{"parse_get", scenario_parse_get},
+	{"parse_length", scenario_parse_length},
 	{NULL, NULL}
 };
 
