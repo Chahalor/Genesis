@@ -389,7 +389,7 @@ int	modules_load(
 
 		new->name = toml_get(array, "name");
 		if (!new->name)
-			new->name = array->key;
+			new->name = (char *)toml_get_key(array);
 
 		new->path = path;
 		new->public_header = toml_get(array, "publicHeaders");

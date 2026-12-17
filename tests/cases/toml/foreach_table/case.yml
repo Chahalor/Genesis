@@ -1,0 +1,7 @@
+description: "toml_foreach sur une table : entrées dans l'ordre du document"
+kind: command
+run: [toml, foreach, "[server]\nhost = \"h\"\nport = 1\n", "server"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: true, count: 2, seen: "host=h;port=1;", null_safe: true, null_count: 0}

@@ -1,0 +1,7 @@
+description: "toml_foreach sur la racine : clés, valeurs scalaires, NULL pour une table"
+kind: command
+run: [toml, foreach, "name = \"genesis\"\nport = 8080\n[server]\nhost = \"h\"\n", ""]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: true, count: 3, seen: "name=genesis;port=8080;server=-;", null_safe: true, null_count: 0}

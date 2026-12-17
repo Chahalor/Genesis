@@ -22,7 +22,6 @@
 
 /* -----| Internals |----- */
 # include "toml/types.h"
-# include "toml/_internal_/_types.h"
 
 /* -----| Modules   |----- */
 # include "genesis/memory.h"
@@ -35,9 +34,9 @@
 /**
  * @brief Iterate over the direct children of a TOML table or array node.
  *
- * `toml_foreach()` creates a loop variable named by `var` and advances through
- * the `next` links of `node`'s children. Passing `NULL` is allowed and produces
- * an empty loop.
+ * `toml_foreach()` creates a loop variable named by `var` and walks the
+ * children with toml_first() and toml_next(). Passing `NULL` is allowed and
+ * produces an empty loop.
  *
  * @param var Name of the loop-local `TOML *` variable to create.
  * @param node Table or array node whose direct children should be visited.
@@ -52,10 +51,10 @@
  * }
  * @endcode
  */
-# define toml_foreach(var, node)												\
-	for (TOML *(var) = ((TOML *)(node) ? ((TOML *)(node))->child : NULL);	\
-		(var) != NULL;														\
-		(var) = (var)->next)
+# define toml_foreach(var, node)						\
+	for (TOML *(var) = toml_first(node);				\
+		(var) != NULL;									\
+		(var) = toml_next(var))
 
 /* ************************************************************************** */
 /*                                 Prototypes                                 */
@@ -638,6 +637,54 @@ int		toml_assert_type(
  * @endcode
  */
 int		toml_get_type(
+				const TOML *const node
+				);
+
+/**
+ * @brief Return the first child of a table or array node, as toml_foreach()
+ * does.
+ *
+ * @param node Table or array node. May be `NULL`.
+ *
+ * @return The first child, or `NULL` when `node` is `NULL` or has no child.
+ */
+TOML	*toml_first(
+				const TOML *const node
+				);
+
+/**
+ * @brief Return the next sibling of a node, as toml_foreach() does.
+ *
+ * @param node A child returned by toml_first() or toml_next(). May be `NULL`.
+ *
+ * @return The next sibling, or `NULL` after the last one or for `NULL`.
+ */
+TOML	*toml_next(
+				const TOML *const node
+				);
+
+/**
+ * @brief Return the key of a node, for instance inside toml_foreach().
+ *
+ * @param node Node to inspect. May be `NULL`.
+ *
+ * @return The key, owned by the document, or `NULL` for `NULL`, the root and
+ * array elements.
+ */
+const char	*toml_get_key(
+				const TOML *const node
+				);
+
+/**
+ * @brief Return the value of a scalar node as text, for instance inside
+ * toml_foreach() over an array.
+ *
+ * @param node Node to inspect. May be `NULL`.
+ *
+ * @return The value, owned by the document, or `NULL` for `NULL`, tables and
+ * arrays.
+ */
+const char	*toml_get_value(
 				const TOML *const node
 				);
 

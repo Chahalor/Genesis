@@ -73,12 +73,12 @@ static int	resolve_module(
 
 	for (size_t i = 0; i < module->dependencies.length; i++)
 	{
-		TOML *const	dep = module->dependencies.data[i];
+		const char *const	dep = toml_get_value(module->dependencies.data[i]);
 
-		if (GENESIS_UNLIKELY(!dep || !dep->data))
+		if (GENESIS_UNLIKELY(!dep))
 			return (-EINVAL);
 
-		err = resolve_module(config, modules, dep->data);
+		err = resolve_module(config, modules, dep);
 		if (GENESIS_UNLIKELY(err))
 			return (err);
 	}

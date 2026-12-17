@@ -1,0 +1,7 @@
+description: "json_foreach sur un objet : clés et valeurs scalaires, NULL pour les objets et tableaux enfants"
+kind: command
+run: [json, foreach, "{\"a\":1,\"b\":\"x\",\"o\":{\"k\":true},\"arr\":[1]}", ""]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: true, count: 4, seen: "a=1;b=x;o=-;arr=-;", null_safe: true, null_count: 0}

@@ -375,6 +375,34 @@ int	toml_get_type(
 	return (node ? node->type : 0);
 }
 
+TOML	*toml_first(
+	const TOML *const node
+)
+{
+	return (node ? node->child : NULL);
+}
+
+TOML	*toml_next(
+	const TOML *const node
+)
+{
+	return (node ? node->next : NULL);
+}
+
+const char	*toml_get_key(
+	const TOML *const node
+)
+{
+	return (node ? node->key : NULL);
+}
+
+const char	*toml_get_value(
+	const TOML *const node
+)
+{
+	return (node ? node->data : NULL);
+}
+
 int		toml_errno(void)
 {
 	return (_toml_error()->errnum);

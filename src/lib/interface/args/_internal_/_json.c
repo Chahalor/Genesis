@@ -9,6 +9,10 @@
 
 #ifdef GENESIS_INTERFACE_ARGS_USE_JSON
 
+// shortcut: reads json nodes (type, data) through the json internals; move to
+// the public API once it can return a node and its string by path.
+# include "genesis/files/json/_internal_/_json.h"
+
 static t_json	*_get_field(
 	JSON *const json,
 	const char *const name,
@@ -91,7 +95,7 @@ static int	_str_to_type(
 }
 
 static int	_json_to_specs(
-	JSON *const array,
+	const JSON *const array,
 	int *const specs
 )
 {
@@ -102,6 +106,7 @@ static int	_json_to_specs(
 		return (0);
 	if (!json_assert_type(array, json_tok_array))
 		return (-1);
+	// cppcheck-suppress constVariablePointer ; json_foreach declares a mutable JSON *
 	json_foreach(spec, array)
 	{
 		if (spec->type != json_tok_str)
@@ -153,7 +158,7 @@ static int	_add_param(
 
 static int	_set_params(
 	void *const object,
-	JSON *const params,
+	const JSON *const params,
 	const bool is_parser
 )
 {
@@ -177,7 +182,7 @@ static int	_add_option(
 	const char		*long_name;
 	const char		*desc;
 	t_args_option	*option;
-	JSON			*params;
+	const JSON		*params;
 	int				error;
 
 	if (!json_assert_type(node, json_tok_obj))
@@ -209,8 +214,8 @@ static int	_set_options(
 	JSON *const json
 )
 {
-	JSON	*options;
-	int		error;
+	const JSON	*options;
+	int			error;
 
 	error = 0;
 	options = _get_array(json, "opts", "options", &error);
@@ -229,8 +234,8 @@ static int	_set_subparsers(
 	JSON *const json
 )
 {
-	JSON	*subparsers;
-	int		error;
+	const JSON	*subparsers;
+	int			error;
 
 	error = 0;
 	subparsers = _get_array(json, "sub-parser", "sub", &error);
@@ -255,7 +260,7 @@ t_args_parser	*_args_parser_json(JSON *const json)
 	const char		*name;
 	const char		*desc;
 	t_args_parser	*parser;
-	JSON			*params;
+	const JSON		*params;
 	int				error;
 
 	if (!json_assert_type(json, json_tok_obj))
