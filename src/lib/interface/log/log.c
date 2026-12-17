@@ -181,8 +181,8 @@ int	genesis_log_dump(
 		status = msg.error ? msg.error : writer.text.error;
 		if (!status)
 		{
-			record = (t_log_record){level, location, 0, saved, *_log_depth(),
-				false, msg.data, msg.length};
+			_log_record_init(&record, level, location, 0, saved, msg.data,
+				msg.length);
 			status = _log_emit_record(&record);
 		}
 		_log_buf_free(&writer.text);

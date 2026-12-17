@@ -3,7 +3,8 @@
  * @brief Buffers, rendering of compiled layouts and sink output.
  * @details One entry is rendered at most twice (plain and color variant),
  * only for the variants a selected sink needs, then written with one write()
- * per descriptor sink.
+ * per descriptor sink. Terminal sinks holding a live region get the entry
+ * between the erase and the redraw of that region, in the same write().
  */
 
 /* ----| Headers    |----- */
@@ -20,6 +21,10 @@
 
 	/* External */
 #include "genesis/interface/format.h"
+
+/* ----| Globals    |----- */
+
+pthread_mutex_t	_log_lock = PTHREAD_MUTEX_INITIALIZER;
 
 /* ----| Internals  |----- */
 
@@ -115,24 +120,22 @@ static void	_put_str(
 		_log_buf_append(buf, text, strlen(text));
 }
 
-/** @brief Append the current time, formatted once per second and thread. */
+/** @brief Append `second`, formatted once per second and thread. */
 static void	_put_time(
 	t_log_buf	*buf,
-	const char	*format
+	const char	*format,
+	time_t		second
 )
 {
-	struct timespec	now;
-	struct tm		tm;
+	struct tm	tm;
 
-	if (clock_gettime(CLOCK_REALTIME, &now))
-		return ;
-	if (!g_time.valid || g_time.second != now.tv_sec || g_time.format != format
+	if (!g_time.valid || g_time.second != second || g_time.format != format
 		|| g_time.generation != _log_state.generation)
 	{
-		if (!localtime_r(&now.tv_sec, &tm))
+		if (!localtime_r(&second, &tm))
 			return ;
 		g_time.length = strftime(g_time.text, sizeof(g_time.text), format, &tm);
-		g_time.second = now.tv_sec;
+		g_time.second = second;
 		g_time.format = format;
 		g_time.generation = _log_state.generation;
 		g_time.valid = true;
@@ -173,7 +176,7 @@ static void	_put_tree(
 }
 
 /** @brief Render one entry: the layout line, then continuation lines. */
-static void	_render(
+void	_log_render(
 	t_log_buf			*out,
 	const t_log_layout	*layout,
 	const t_log_record	*r,
@@ -198,7 +201,7 @@ static void	_render(
 				_log_buf_append(out, layout->text + seg->offset, seg->length);
 				break ;
 			case LOG_SEG_TIME:
-				_put_time(out, layout->text + seg->offset);
+				_put_time(out, layout->text + seg->offset, r->time.tv_sec);
 				break ;
 			case LOG_SEG_FUNC:
 				_put_str(out, r->location.func);
@@ -226,10 +229,10 @@ static void	_render(
 				_put_strerror(out, r->error);
 				break ;
 			case LOG_SEG_THREAD:
-				_put_long(out, _log_thread_id());
+				_put_long(out, r->thread ? r->thread : _log_thread_id());
 				break ;
 			case LOG_SEG_PID:
-				_put_long(out, (long)getpid());
+				_put_long(out, r->pid ? r->pid : (long)getpid());
 				break ;
 			case LOG_SEG_TREE:
 				break ;
@@ -343,7 +346,12 @@ bool	*_log_last(void)
 	return (&g_last);
 }
 
-bool	_log_wanted(
+bool	*_log_in_sink(void)
+{
+	return (&g_in_sink);
+}
+
+bool	_log_shown(
 	t_genesis_log_level	level
 )
 {
@@ -356,8 +364,40 @@ bool	_log_wanted(
 		&& (!_log_state.sink_count || (_log_state.sink_levels & mask)));
 }
 
-int	_log_emit_record(
-	t_log_record	*r
+bool	_log_kept(
+	t_genesis_log_level	level
+)
+{
+	return (!g_in_sink && (unsigned)level < GENESIS_LOG_MAX_LEVEL
+		&& _log_state.history_capacity
+		&& (_log_state.history_levels & GENESIS_LOG_MASK(level)));
+}
+
+bool	_log_wanted(
+	t_genesis_log_level	level
+)
+{
+	return (_log_shown(level) || _log_kept(level));
+}
+
+void	_log_record_init(
+	t_log_record			*record,
+	t_genesis_log_level		level,
+	t_genesis_log_location	location,
+	int						code,
+	int						error,
+	const char				*msg,
+	size_t					msg_length
+)
+{
+	*record = (t_log_record){level, location, code, error, g_depth, g_last,
+		{0, 0}, 0, 0, msg, msg_length};
+	clock_gettime(CLOCK_REALTIME, &record->time);
+}
+
+int	_log_write(
+	const t_log_record	*r,
+	unsigned			flags
 )
 {
 	char		plain[GENESIS_LOG_STACK_BUFFER * 2];
@@ -367,40 +407,73 @@ int	_log_emit_record(
 		{color, 0, sizeof(color), false, 0},
 	};
 	bool		rendered[2] = {false, false};
-	t_log_sinkd	fallback = {GENESIS_LOG_MASK_ALL, STDERR_FILENO, false,
-		_log_state.stderr_tty, NULL, NULL};
-	t_log_sinkd	*sinks = _log_state.sink_count ? _log_state.sinks : &fallback;
+	t_log_sinkd	*sinks = _log_state.sink_count ? _log_state.sinks : &_log_state.fallback;
 	size_t		count = _log_state.sink_count ? _log_state.sink_count : 1;
 	int			status = 0;
 	int			result;
-	int			v;
 
 	for (size_t i = 0; i < count; i++)
 	{
-		if (!(sinks[i].levels & GENESIS_LOG_MASK(r->level)))
+		t_log_sinkd			*s = &sinks[i];
+		const bool			tty = !s->callback && s->tty;
+		const bool			region = tty && (_log_state.live_count || s->live_rows);
+		const t_log_record	*entry = r;
+
+		if (!(flags & (tty ? LOG_TO_TTY : LOG_TO_OTHER)))
 			continue ;
-		v = !sinks[i].callback && sinks[i].tty;
-		if (!rendered[v])
+		if (entry && !(flags & LOG_ALL_LEVELS)
+			&& !(s->levels & GENESIS_LOG_MASK(entry->level)))
+			entry = NULL;
+		if (!entry && !region)
+			continue ;
+		if (entry && !rendered[tty])
 		{
-			_render(&out[v], &_log_state.layouts[r->level][v], r,
-				v && _log_state.utf8);
-			rendered[v] = true;
+			_log_render(&out[tty], &_log_state.layouts[entry->level][tty], entry,
+				tty && _log_state.utf8);
+			rendered[tty] = true;
 		}
-		result = out[v].error;
-		if (!result && sinks[i].callback)
+		result = entry ? out[tty].error : 0;
+		if (!result && s->callback)
 		{
 			g_in_sink = true;
-			sinks[i].callback(sinks[i].context, r->level, out[v].data,
-				out[v].length);
+			s->callback(s->context, entry->level, out[0].data, out[0].length);
 			g_in_sink = false;
 		}
+		else if (!result && !region)
+			result = _write_all(s->fd, out[tty].data, out[tty].length);
 		else if (!result)
-			result = _write_all(sinks[i].fd, out[v].data, out[v].length);
+		{
+			char		stack[GENESIS_LOG_STACK_BUFFER * 2];
+			t_log_buf	frame = {stack, 0, sizeof(stack), false, 0};
+
+			_log_live_erase(&frame, s);
+			if (entry)
+				_log_buf_append(&frame, out[1].data, out[1].length);
+			_log_live_draw(&frame, s);
+			result = frame.error ? frame.error
+				: _write_all(s->fd, frame.data, frame.length);
+			_log_buf_free(&frame);
+		}
 		if (!status)
 			status = result;
 	}
 	_log_buf_free(&out[0]);
 	_log_buf_free(&out[1]);
+	return (status);
+}
+
+int	_log_emit_record(
+	const t_log_record	*r
+)
+{
+	int	status = 0;
+
+	pthread_mutex_lock(&_log_lock);
+	if (_log_kept(r->level))
+		_log_history_push(r);
+	if (_log_shown(r->level))
+		status = _log_write(r, LOG_TO_TTY | LOG_TO_OTHER);
+	pthread_mutex_unlock(&_log_lock);
 	return (status);
 }
 
@@ -424,8 +497,8 @@ int	_log_emit(
 	status = msg.error;
 	if (!status)
 	{
-		record = (t_log_record){level, location, code, error, g_depth,
-			g_last, msg.data, msg.length};
+		_log_record_init(&record, level, location, code, error, msg.data,
+			msg.length);
 		status = _log_emit_record(&record);
 	}
 	_log_buf_free(&msg);

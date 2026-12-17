@@ -1,7 +1,8 @@
 /**
  * @file log.c
  * @brief Control program for lib/interface/log: layouts, levels, errno
- * elements, scopes, dumps, sinks and compile-time filtering.
+ * elements, scopes, dumps, sinks, compile-time filtering, history and live
+ * lines (non-terminal sinks).
  * @details Each scenario captures entries through a callback sink and prints
  * the observed results; tests/cases/log holds the expected values.
  */
@@ -24,6 +25,7 @@
 	/* External */
 #include "genesis/interface/format.h"
 #include "genesis/interface/log.h"
+#include "genesis/interface/log/live.h"
 
 /* ----| Internals  |----- */
 
@@ -458,6 +460,119 @@ static int	scenario_compile_mask(
 	return (0);
 }
 
+/**
+ * @brief History: hidden levels recorded, ring overwrite, flush, flush_to,
+ * clear, history_levels and capacity change.
+ */
+static int	scenario_history(
+	int		argc,
+	char	**argv
+)
+{
+	(void)argv;
+	if (argc != 0)
+		return (2);
+	setup();
+	ctl_begin();
+	genesis_log_settings.history = 3;
+	genesis_log_settings.display = GENESIS_LOG_MASK_ALL
+		& ~GENESIS_LOG_MASK(GENESIS_LOG_DEBUG);
+	ctl_status("apply", use_layout("%{LEVEL} %{TREE}%{MSG}"));
+	glog(GENESIS_LOG_INFO, "%s", "a");
+	{
+		glog_scope(GENESIS_LOG_INFO, "%s", "s");
+		glog(GENESIS_LOG_DEBUG, "%s", "b");
+	}
+	glog(GENESIS_LOG_DEBUG, "%s", "c");
+	ctl_str("shown", g_out);
+	reset();
+	ctl_status("flush", genesis_log_history_flush());
+	ctl_str("flushed", g_out);
+	reset();
+	genesis_log_history_flush();
+	ctl_str("flushed_again", g_out);
+	glog(GENESIS_LOG_DEBUG, "%s", "d");
+	genesis_log_history_clear();
+	genesis_log_history_flush();
+	ctl_str("cleared", g_out);
+	glog(GENESIS_LOG_DEBUG, "%s", "e");
+	ctl_status("flush_to_null", genesis_log_history_flush_to(NULL, NULL));
+	ctl_status("flush_to", genesis_log_history_flush_to(capture, NULL));
+	ctl_str("flushed_to", g_out);
+	reset();
+	genesis_log_settings.history_levels = GENESIS_LOG_MASK(GENESIS_LOG_DEBUG);
+	use_layout("%{LEVEL} %{MSG}");
+	glog(GENESIS_LOG_INFO, "%s", "f");
+	glog(GENESIS_LOG_DEBUG, "%s", "g");
+	reset();
+	genesis_log_history_flush();
+	ctl_str("debug_only", g_out);
+	reset();
+	glog(GENESIS_LOG_DEBUG, "%s", "h");
+	genesis_log_settings.history = 2;
+	use_layout("%{LEVEL} %{MSG}");
+	genesis_log_history_flush();
+	ctl_str("resized", g_out);
+	glog(GENESIS_LOG_DEBUG, "%s", "kept until close");
+	genesis_log_close();
+	ctl_end();
+	return (0);
+}
+
+/**
+ * @brief Live lines on non-terminal sinks: opening and final entries only.
+ */
+static int	scenario_live(
+	int		argc,
+	char	**argv
+)
+{
+	t_genesis_log_live	*line;
+	t_genesis_log_live	*other;
+
+	(void)argv;
+	if (argc != 0)
+		return (2);
+	setup();
+	ctl_begin();
+	genesis_log_settings.display = GENESIS_LOG_MASK_ALL
+		& ~GENESIS_LOG_MASK(GENESIS_LOG_DEBUG);
+	use_layout("%{LEVEL} %{TREE}%{MSG}");
+	ctl_status("begin", glive(&line, GENESIS_LOG_INFO, "pull %d", 1));
+	ctl_bool("handle", line != NULL);
+	ctl_status("update", genesis_log_live_update(line, "%d%%", 50));
+	glog(GENESIS_LOG_WARN, "%s", "between");
+	ctl_status("end", genesis_log_live_end(line, "%s", "done"));
+	glive(&other, GENESIS_LOG_ERROR, "%s", "w");
+	genesis_log_live_update(other, "%s", "w2");
+	ctl_status("end_last", genesis_log_live_end(other, NULL));
+	ctl_str("output", g_out);
+	reset();
+	{
+		glog_scope(GENESIS_LOG_INFO, "%s", "s");
+		glive(&line, GENESIS_LOG_INFO, "%s", "in");
+	}
+	genesis_log_live_end(line, "%s", "out");
+	ctl_str("depth", g_out);
+	ctl_status("null_update", genesis_log_live_update(NULL, "%s", "x"));
+	ctl_status("null_end", genesis_log_live_end(NULL, NULL));
+	ctl_status("null_line", genesis_log_live_begin(NULL, GENESIS_LOG_INFO,
+		GENESIS_LOG_HERE, "%s", "x"));
+	ctl_status("bad_level", genesis_log_live_begin(&line, GENESIS_LOG_MAX_LEVEL,
+		GENESIS_LOG_HERE, "%s", "x"));
+	ctl_status("filtered", glive(&line, GENESIS_LOG_DEBUG, "%s", "x"));
+	ctl_bool("filtered_null", line == NULL);
+	g_side = 0;
+	glive(&line, GENESIS_LOG_CUSTOM + 1, "%d", ++g_side);
+	ctl_bool("compiled_out_null", line == NULL);
+	ctl_int("compiled_out_side_effects", g_side);
+	glive(&line, GENESIS_LOG_INFO, "%s", "open");
+	ctl_status("null_format", genesis_log_live_update(line, NULL));
+	genesis_log_close();
+	ctl_end();
+	return (0);
+}
+
 static const t_ctl_scenario	g_scenarios[] = {
 	{"layout", scenario_layout},
 	{"per_level", scenario_per_level},
@@ -469,6 +584,8 @@ static const t_ctl_scenario	g_scenarios[] = {
 	{"sinks", scenario_sinks},
 	{"path", scenario_path},
 	{"compile_mask", scenario_compile_mask},
+	{"history", scenario_history},
+	{"live", scenario_live},
 	{NULL, NULL}
 };
 

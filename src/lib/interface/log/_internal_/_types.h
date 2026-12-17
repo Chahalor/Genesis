@@ -22,6 +22,7 @@
 
 /* -----| Internals |----- */
 # include "genesis/interface/log.h"
+# include "genesis/interface/log/live.h"
 
 /* ************************************************************************** */
 /*                                 Macros                                     */
@@ -65,6 +66,7 @@ typedef struct s_log_sinkd	t_log_sinkd;
 typedef struct s_log_state	t_log_state;
 typedef struct s_log_buf	t_log_buf;
 typedef struct s_log_record	t_log_record;
+typedef struct s_log_hentry	t_log_hentry;
 
 /* ************************************************************************** */
 /*                                 Structs                                    */
@@ -96,6 +98,31 @@ struct s_log_sinkd
 	bool				tty;		/**< Use the color variant. */
 	t_genesis_log_sink	callback;
 	void				*context;
+	unsigned			live_rows;	/**< Live region rows drawn on this tty. */
+};
+
+/** @brief Values of one log call, shared by every sink. */
+struct s_log_record
+{
+	t_genesis_log_level		level;
+	t_genesis_log_location	location;
+	int						code;
+	int						error;	/**< errno at entry. */
+	unsigned				depth;
+	bool					last;	/**< Closing line of a scope: └── . */
+	struct timespec			time;	/**< CLOCK_REALTIME at the call. */
+	long					thread;	/**< 0: read at render time. */
+	long					pid;	/**< 0: read at render time. */
+	const char				*msg;
+	size_t					msg_length;
+};
+
+/** @brief One recorded history entry; record.msg points into text. */
+struct s_log_hentry
+{
+	t_log_record	record;
+	char			*text;
+	size_t			capacity;
 };
 
 /** @brief Module state published by apply() and the sink functions. */
@@ -108,8 +135,16 @@ struct s_log_state
 	t_log_sinkd		*sinks;
 	size_t			sink_count;
 	unsigned		sink_levels;	/**< Union of the sink masks. */
-	bool			stderr_tty;		/**< Fallback sink when sink_count == 0. */
+	t_log_sinkd		fallback;		/**< stderr, used when sink_count == 0. */
 	bool			utf8;			/**< UTF-8 locale: tty sinks draw │ ├── └── . */
+	t_log_hentry	*history;		/**< Ring of history_capacity entries. */
+	size_t			history_capacity;
+	size_t			history_start;	/**< Oldest entry. */
+	size_t			history_count;
+	unsigned		history_levels;
+	t_genesis_log_live	**live;		/**< Live lines, in begin order. */
+	size_t			live_count;
+	size_t			live_capacity;
 };
 
 /** @brief Growable byte buffer starting on the caller's stack. */
@@ -122,17 +157,13 @@ struct s_log_buf
 	int		error;		/**< First failure; later appends are ignored. */
 };
 
-/** @brief Values of one log call, shared by every sink. */
-struct s_log_record
+/** @brief A live line: its text and what its final entry needs. */
+struct s_genesis_log_live
 {
 	t_genesis_log_level		level;
 	t_genesis_log_location	location;
-	int						code;
-	int						error;	/**< errno at entry. */
-	unsigned				depth;
-	bool					last;	/**< Closing line of a scope: └── . */
-	const char				*msg;
-	size_t					msg_length;
+	unsigned				depth;	/**< Scope depth at begin. */
+	t_log_buf				text;	/**< Heap only. */
 };
 
 /** @brief Dump writer: lines joined by `\n`, indented by nesting. */

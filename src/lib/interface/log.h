@@ -18,7 +18,8 @@
  * in genesis_log_settings (see log/settings.h).
  *
  * Logging functions preserve errno. Writes to one sink are serialized per
- * entry; settings and sink changes require external synchronization.
+ * entry; settings and sink changes require external synchronization. Live
+ * lines (log/live.h) and the history are thread-safe.
  *
  * @author	@Chahalor
  * @date	30/03/2026
@@ -246,7 +247,9 @@ int	genesis_log_sink_callback(
  * release the compiled settings.
  *
  * Logging falls back to stderr afterwards and applies genesis_log_settings
- * again on its next call. Call it at exit to leave nothing allocated.
+ * again on its next call. The history is dropped, and live lines still open
+ * are erased from the terminals and released: their handles become invalid.
+ * Call it at exit to leave nothing allocated.
  */
 void	genesis_log_close(void);
 
@@ -397,5 +400,56 @@ void	genesis_log_wpush(
 void	genesis_log_wpop(
 	t_genesis_log_writer	*writer
 );
+
+/* -----| History   |----- */
+
+/*
+ * The history is a flight recorder: with genesis_log_settings.history = N,
+ * the module keeps the last N entries whose level is in
+ * genesis_log_settings.history_levels, including the ones display or the
+ * sink masks hide, and writes nothing more until a flush. Each entry keeps
+ * its original time, location, thread, depth and errno, and is rendered at
+ * flush time with the layouts then active. Messages of hidden levels are
+ * still formatted when recorded: that is the cost of the history. Levels
+ * compiled out (GENESIS_LOG_COMPILE_MASK) never reach it. Live line updates
+ * are not recorded; their opening and final texts are. The history
+ * functions are thread-safe.
+ *
+ * @code{.c}
+ * genesis_log_settings.history = 256;
+ * genesis_log_settings.display = GENESIS_LOG_MASK_ALL & ~GENESIS_LOG_MASK(GENESIS_LOG_DEBUG);
+ * genesis_log_settings.apply();
+ * ...
+ * if (failed)
+ *     genesis_log_history_flush();   // the hidden DEBUG context, oldest first
+ * @endcode
+ */
+
+/**
+ * @brief Write every recorded entry, oldest first, to every sink, ignoring
+ * display and the sink masks, then clear the history.
+ *
+ * @return 0, ENOMEM, or the errno of the first failed write. The history is
+ * cleared whatever the result.
+ */
+int	genesis_log_history_flush(void);
+
+/**
+ * @brief Pass every recorded entry, oldest first and rendered without
+ * colors, to `callback`, then clear the history.
+ *
+ * Logging from inside the callback is dropped on that thread.
+ *
+ * @return 0, EINVAL for a NULL callback, or ENOMEM.
+ */
+int	genesis_log_history_flush_to(
+	t_genesis_log_sink	callback,
+	void				*context
+);
+
+/**
+ * @brief Drop every recorded entry without writing it.
+ */
+void	genesis_log_history_clear(void);
 
 #endif	// GENESIS_INTERFACE_LOG_H

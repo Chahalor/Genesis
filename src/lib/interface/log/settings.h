@@ -72,6 +72,8 @@ struct s_genesis_log_settings
 	const char						*format;	/**< Global layout, default for every level. */
 	t_genesis_log_level_settings	levels[GENESIS_LOG_MAX_LEVEL];
 	unsigned						display;	/**< Mask of levels written at all. */
+	size_t							history;	/**< Entries kept for genesis_log_history_flush(); 0 disables. */
+	unsigned						history_levels;	/**< Levels recorded, shown or not. */
 	int								(*apply)(void);
 };
 
@@ -82,7 +84,8 @@ struct s_genesis_log_settings
 /**
  * @brief Public log settings workspace, initialized to module defaults.
  * @details Defaults: the module default layout, builtin names and colors,
- * no per-level layout, `display = GENESIS_LOG_MASK_ALL`. Direct edits have no
+ * no per-level layout, `display = GENESIS_LOG_MASK_ALL`, `history = 0`
+ * (disabled), `history_levels = GENESIS_LOG_MASK_ALL`. Direct edits have no
  * runtime effect until apply() succeeds. Synchronize edits and apply calls
  * with other threads using the module.
  * @par Example
@@ -106,7 +109,8 @@ extern t_genesis_log_settings	genesis_log_settings;
  * @brief Validate, compile and apply the public log settings.
  * @return 0 on success, EINVAL for a NULL global layout or an unknown or
  * malformed layout element, ENOMEM on allocation failure. On failure the
- * active configuration remains unchanged.
+ * active configuration remains unchanged. A new `history` capacity clears
+ * the recorded entries.
  * @par Example
  * @code{.c}
  * genesis_log_settings.display = GENESIS_LOG_MASK_ALL & ~GENESIS_LOG_MASK(GENESIS_LOG_DEBUG);

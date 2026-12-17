@@ -59,7 +59,7 @@ int	genesis_log_sink_path(
 	fd = open(path, O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);
 	if (fd < 0)
 		return (errno);
-	status = _sink_add((t_log_sinkd){levels, fd, true, _is_tty(fd), NULL, NULL});
+	status = _sink_add((t_log_sinkd){levels, fd, true, _is_tty(fd), NULL, NULL, 0});
 	if (status)
 		close(fd);
 	return (status);
@@ -72,7 +72,7 @@ int	genesis_log_sink_fd(
 {
 	if (fd < 0 || !levels)
 		return (EINVAL);
-	return (_sink_add((t_log_sinkd){levels, fd, false, _is_tty(fd), NULL, NULL}));
+	return (_sink_add((t_log_sinkd){levels, fd, false, _is_tty(fd), NULL, NULL, 0}));
 }
 
 int	genesis_log_sink_callback(
@@ -83,11 +83,15 @@ int	genesis_log_sink_callback(
 {
 	if (!callback || !levels)
 		return (EINVAL);
-	return (_sink_add((t_log_sinkd){levels, -1, false, false, callback, context}));
+	return (_sink_add((t_log_sinkd){levels, -1, false, false, callback, context, 0}));
 }
 
 void	genesis_log_close(void)
 {
+	pthread_mutex_lock(&_log_lock);
+	// erase the live regions: their lines are released below
+	_log_live_release();
+	_log_write(NULL, LOG_TO_TTY);
 	for (size_t i = 0; i < _log_state.sink_count; i++)
 		if (_log_state.sinks[i].owned)
 			close(_log_state.sinks[i].fd);
@@ -96,4 +100,5 @@ void	genesis_log_close(void)
 	_log_state.sink_count = 0;
 	_log_state.sink_levels = 0;
 	_log_settings_release();
+	pthread_mutex_unlock(&_log_lock);
 }

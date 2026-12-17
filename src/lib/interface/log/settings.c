@@ -29,6 +29,8 @@ t_genesis_log_settings	genesis_log_settings = {
 		[GENESIS_LOG_DEBUG] = {"DEBUG", GENESIS_GREEN, NULL},
 	},
 	.display = GENESIS_LOG_MASK_ALL,
+	.history = 0,
+	.history_levels = GENESIS_LOG_MASK_ALL,
 	.apply = genesis_log_settings_apply,
 };
 
@@ -88,24 +90,36 @@ int	genesis_log_settings_apply(void)
 			return (status);
 		}
 	}
+	pthread_mutex_lock(&_log_lock);
+	if (s->history != _log_state.history_capacity
+		&& (status = _log_history_resize(s->history)))
+	{
+		pthread_mutex_unlock(&_log_lock);
+		_layouts_free(fresh);
+		return (status);
+	}
 	_layouts_free(_log_state.layouts);
 	memcpy(_log_state.layouts, fresh, sizeof(fresh));
 	_log_state.display = s->display;
+	_log_state.history_levels = s->history_levels;
 	_log_state.generation++;
 	if (!_log_state.ready)
 	{
 		status = errno;
-		_log_state.stderr_tty = isatty(STDERR_FILENO);
+		_log_state.fallback = (t_log_sinkd){GENESIS_LOG_MASK_ALL,
+			STDERR_FILENO, false, isatty(STDERR_FILENO), NULL, NULL, 0};
 		errno = status;		// isatty() sets ENOTTY on files and pipes
 		_log_state.utf8 = _locale_utf8();
 	}
 	_log_state.ready = true;
+	pthread_mutex_unlock(&_log_lock);
 	return (0);
 }
 
 void	_log_settings_release(void)
 {
 	_layouts_free(_log_state.layouts);
+	_log_history_resize(0);
 	_log_state.ready = false;
 }
 

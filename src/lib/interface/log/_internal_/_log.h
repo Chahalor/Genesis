@@ -15,6 +15,7 @@
 /* ************************************************************************** */
 
 /* -----| Systems   |----- */
+# include <pthread.h>
 # include <stdarg.h>
 
 /* -----| Globals   |----- */
@@ -39,6 +40,17 @@
 
 /** @brief Module state; see the synchronization notes of log.h. */
 extern t_log_state	_log_state;
+
+/**
+ * @brief Serializes sink writes, the history and live lines. Functions
+ * marked "lock held" expect the caller to own it.
+ */
+extern pthread_mutex_t	_log_lock;
+
+/* _log_write() targets. */
+# define	LOG_TO_TTY		1u	/**< Terminal fd sinks. */
+# define	LOG_TO_OTHER	2u	/**< Non-terminal fd sinks and callbacks. */
+# define	LOG_ALL_LEVELS	4u	/**< Ignore the sink level masks. */
 
 /* ************************************************************************** */
 /*                                 Prototypes                                 */
@@ -123,15 +135,95 @@ int	_log_emit(
 	va_list					args
 );
 
-/** @brief Render and write an already formatted message. */
+/** @brief Fill a record for a message, at the thread's depth and now. */
+void	_log_record_init(
+	t_log_record			*record,
+	t_genesis_log_level		level,
+	t_genesis_log_location	location,
+	int						code,
+	int						error,
+	const char				*msg,
+	size_t					msg_length
+);
+
+/**
+ * @brief Record (history) and write (sinks) an already formatted entry.
+ * Takes the lock.
+ */
 int	_log_emit_record(
-	t_log_record	*record
+	const t_log_record	*record
+);
+
+/**
+ * @brief Write `record` to the sinks `flags` selects (lock held).
+ *
+ * Terminal sinks holding a live region get it erased before the entry and
+ * drawn again after it. A NULL record only redraws the live regions.
+ */
+int	_log_write(
+	const t_log_record	*record,
+	unsigned			flags
+);
+
+/** @brief Render one entry with `layout` (see _render.c). */
+void	_log_render(
+	t_log_buf			*out,
+	const t_log_layout	*layout,
+	const t_log_record	*record,
+	bool				fancy
 );
 
 /** @brief Whether `level` passes display and reaches at least one sink. */
+bool	_log_shown(
+	t_genesis_log_level	level
+);
+
+/** @brief Whether `level` goes to the history. */
+bool	_log_kept(
+	t_genesis_log_level	level
+);
+
+/** @brief _log_shown() or _log_kept(): the entry must be built. */
 bool	_log_wanted(
 	t_genesis_log_level	level
 );
+
+/** @brief Calling thread flag, set while a callback sink runs. */
+bool	*_log_in_sink(void);
+
+/* -----| History   |----- */
+
+/** @brief Copy `record` into the history ring (lock held). */
+void	_log_history_push(
+	const t_log_record	*record
+);
+
+/**
+ * @brief Give the ring `capacity` entries, dropping the recorded ones
+ * (lock held).
+ *
+ * @return 0 or ENOMEM; the ring is unchanged on failure.
+ */
+int	_log_history_resize(
+	size_t	capacity
+);
+
+/* -----| Live      |----- */
+
+/** @brief Append the sequence erasing the live region of `sink` (lock held). */
+void	_log_live_erase(
+	t_log_buf			*out,
+	const t_log_sinkd	*sink
+);
+
+/** @brief Append the live region of `sink` and record its row count (lock held). */
+void	_log_live_draw(
+	t_log_buf	*out,
+	t_log_sinkd	*sink
+);
+
+/** @brief Release every live line (lock held). */
+void	_log_live_release(void);
 
 /* -----| Helpers   |----- */
 
