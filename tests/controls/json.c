@@ -518,6 +518,29 @@ static int	scenario_foreach(
 	return (0);
 }
 
+/** @brief json_parse argv[0] and print json_stringify(doc, argv[1]). */
+static int	scenario_stringify(
+	int		argc,
+	char	**argv
+)
+{
+	JSON	*doc;
+	char	*text;
+
+	if (argc != 2)
+		return (2);
+	doc = json_parse(argv[0], strlen(argv[0]));
+	if (!doc)
+		return (2);
+	text = json_stringify(doc, atoi(argv[1]));
+	ctl_begin();
+	ctl_str("text", text);
+	ctl_end();
+	mem_free(text);
+	json_unload(doc);
+	return (0);
+}
+
 static const t_ctl_scenario	g_scenarios[] = {
 	{"set", scenario_set},
 	{"set_alloc_failures", scenario_set_alloc_failures},
@@ -529,6 +552,7 @@ static const t_ctl_scenario	g_scenarios[] = {
 	{"get_number", scenario_get_number},
 	{"leak_check", scenario_leak_check},
 	{"foreach", scenario_foreach},
+	{"stringify", scenario_stringify},
 	{NULL, NULL}
 };
 

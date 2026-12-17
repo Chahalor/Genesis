@@ -1,0 +1,8 @@
+description: "régression TODO — json_stringify indenté écrit [] et {} vides sur une ligne"
+kind: command
+run: [json, stringify, '{"a":[],"b":{},"c":[{}],"d":1}', "2"]
+expect:
+  exit: 0
+  stdout:
+    json:
+      text: "{\n  \"a\": [],\n  \"b\": {},\n  \"c\": [\n    {}\n  ],\n  \"d\": 1\n}\n"
