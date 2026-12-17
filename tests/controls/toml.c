@@ -1,11 +1,17 @@
 /**
  * @file toml.c
- * @brief Control program for files/toml: traversal with toml_foreach and the
- * node accessors.
+ * @brief Control program for files/toml (parsing, stringify, error report,
+ * traversal with toml_foreach and the node accessors).
+ * @details The `load` scenario parses argv[0] with toml_load_str("%s") and
+ * prints whether it loaded, the compact stringified document, and on
+ * failure the error message and the full toml_error_dump report (written
+ * to a memory stream, so it never takes the terminal layout).
  */
 
 /* ----| Headers    |----- */
 	/* Standard */
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 	/* Internal */
@@ -13,8 +19,48 @@
 
 	/* External */
 #include "genesis/files/toml.h"
+#include "genesis/memory.h"
 
 /* ----| Internals  |----- */
+
+static int	scenario_load(
+	int		argc,
+	char	**argv
+)
+{
+	TOML	*doc;
+	char	*text;
+	char	*dump;
+	size_t	dump_len;
+	FILE	*stream;
+
+	if (argc != 1)
+		return (2);
+	doc = toml_load_str("%s", argv[0]);
+	text = doc ? toml_stringify(doc, 0) : NULL;
+	ctl_begin();
+	ctl_bool("loaded", doc != NULL);
+	ctl_str("text", text);
+	if (!doc)
+	{
+		ctl_str("error", toml_strerror());
+		dump = NULL;
+		dump_len = 0;
+		stream = open_memstream(&dump, &dump_len);
+		if (stream)
+		{
+			toml_error_dump(stream);
+			fclose(stream);
+		}
+		ctl_str("dump", dump);
+		free(dump);
+	}
+	ctl_end();
+	mem_free(text);
+	if (doc)
+		toml_unload(doc);
+	return (0);
+}
 
 /**
  * @brief toml_foreach over the node at argv[1] ("" for the root): prints
@@ -61,6 +107,7 @@ static int	scenario_foreach(
 }
 
 static const t_ctl_scenario	g_scenarios[] = {
+	{"load", scenario_load},
 	{"foreach", scenario_foreach},
 	{NULL, NULL}
 };

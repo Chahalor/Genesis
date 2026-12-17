@@ -15,7 +15,7 @@ array = [
 > array = ["d = [\nbob", "f = [tkt]\n]", "hello"]
 ```
 
-- [ ] multiple array without variable name lose they data
+- [x] multiple array without variable name lose they data
 ```toml
 array = [
 	[

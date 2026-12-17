@@ -1,0 +1,9 @@
+description: "régression TODO — les tableaux imbriqués gardent leurs éléments"
+kind: command
+run: [toml, load, "array = [\n\t[\n\t\t\"bob\",\n\t\t[\"tkt\", 2]\n\t],\n\t\"hello\"\n]\n"]
+expect:
+  exit: 0
+  stdout:
+    json:
+      loaded: true
+      text: "array=[[\"bob\",[\"tkt\",2]],\"hello\"]\n"
