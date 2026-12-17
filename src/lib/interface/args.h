@@ -113,13 +113,26 @@ t_args_output	*args_parse(
  * @brief Render help for a parser.
  *
  * @param _parser Parser to describe.
- * @param _exit   Exit behavior flag used by the module.
- *
- * @note Current implementation exits the process after printing help.
+ * @param _exit   Nonzero: exit(0) after printing; 0: return.
+ *                Does not change args_set_exit_on_help.
  */
 void	args_show_help(
 	const t_args_parser *const _parser,
 	const int _exit
+);
+
+/**
+ * @brief Choose whether the builtin `--help` / `-h` ends the process.
+ *
+ * @details Off by default: args_parse prints the help, skips the
+ * required-parameter checks of that command and returns; the caller tests
+ * `args_has_option(out, "help")`. When on, args_parse calls exit(0) after
+ * the help, leaving the parser and the output unreleased.
+ *
+ * @param _enable Nonzero to exit after the builtin help.
+ */
+void	args_set_exit_on_help(
+	const int _enable
 );
 
 #pragma region Sub-parsers
