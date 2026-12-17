@@ -1,0 +1,7 @@
+description: "par défaut, build --help affiche l'aide de build et ne réclame pas <target>"
+kind: command
+run: [args, parse, build, --help]
+expect:
+  exit: 0
+  stdout:
+    contains: ["Usage:", "-j, --jobs", '"error":0', '"subcommand":"build"']

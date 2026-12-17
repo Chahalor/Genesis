@@ -282,6 +282,7 @@ char	*_json_stringify(
 			*errnum = error_alloc_fail;
 	}
 	_json_string_add_tree(_json, &result, _pretty);
+	mem_free(_pretty);
 
 error:
 	return (result.content);

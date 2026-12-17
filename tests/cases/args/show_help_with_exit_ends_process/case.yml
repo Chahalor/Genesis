@@ -1,0 +1,11 @@
+description: "args_show_help(cli, 1) termine le programme en 0 après l'aide"
+kind: command
+# exit(0) after the help: the parser and the partial output are never
+# freed, which Valgrind reports. Skipped under the Valgrind run.
+requires: [unwrapped]
+run: [args, show_help, "1", in.txt]
+expect:
+  exit: 0
+  stdout:
+    contains: ["Usage:"]
+    matches: ['\A(?![\s\S]*"error")']

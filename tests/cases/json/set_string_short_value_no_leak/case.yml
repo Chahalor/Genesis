@@ -1,0 +1,7 @@
+description: "json_set_string avec une valeur de 10 octets ne laisse aucun bloc"
+kind: command
+run: [json, "leak_check", "set_string", "10"]
+expect:
+  exit: 0
+  stdout:
+    json: {status: "OK", leaked_blocks: 0}

@@ -175,7 +175,7 @@ static void	print_build(
  * @brief Parse argv against the fixed CLI and print the output.
  * @details argv: the command-line arguments after the program name.
  */
-static int	scenario_parse(
+static int	parse_and_print(
 	int		argc,
 	char	**argv
 )
@@ -212,6 +212,48 @@ static int	scenario_parse(
 	args_parser_free(cli);
 	free(full);
 	return (0);
+}
+
+static int	scenario_parse(
+	int		argc,
+	char	**argv
+)
+{
+	return (parse_and_print(argc, argv));
+}
+
+/**
+ * @brief Like parse, with args_set_exit_on_help(1): the builtin help ends
+ * the process before any JSON is printed.
+ */
+static int	scenario_parse_exit_on_help(
+	int		argc,
+	char	**argv
+)
+{
+	args_set_exit_on_help(1);
+	return (parse_and_print(argc, argv));
+}
+
+/**
+ * @brief args_show_help(cli, argv[0]), then parse argv[1..] (the builtin
+ * help must still follow args_set_exit_on_help, untouched by show_help).
+ */
+static int	scenario_show_help(
+	int		argc,
+	char	**argv
+)
+{
+	t_args_parser	*cli;
+
+	if (argc < 1)
+		return (2);
+	cli = build_demo_cli();
+	if (!cli)
+		return (2);
+	args_show_help(cli, atoi(argv[0]));
+	args_parser_free(cli);
+	return (parse_and_print(argc - 1, argv + 1));
 }
 
 /** @brief argv[0]: error code (decimal) to describe. */
@@ -308,6 +350,8 @@ static int	scenario_new_parser(
 
 static const t_ctl_scenario	g_scenarios[] = {
 	{"parse", scenario_parse},
+	{"parse_exit_on_help", scenario_parse_exit_on_help},
+	{"show_help", scenario_show_help},
 	{"error_str", scenario_error_str},
 	{"error_codes", scenario_error_codes},
 	{"null_arguments", scenario_null_arguments},

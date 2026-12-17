@@ -1,0 +1,9 @@
+description: "un niveau avec son propre layout, les autres sur le layout global"
+kind: command
+run: [log, per_level]
+expect:
+  exit: 0
+  stdout:
+    json:
+      apply: "OK"
+      output: "INFO a\nD:b\n"

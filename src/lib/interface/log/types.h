@@ -3,9 +3,9 @@
  * @file	types.h
  * @brief	Public types for the `interface/log` module.
  *
- * This file defines log levels, error aliases, and the public structures used
- * by `log_init()` and logging report calls.
- * 
+ * Levels are indices (0 .. GENESIS_LOG_MAX_LEVEL - 1); masks built with
+ * GENESIS_LOG_MASK() select levels for sinks and display filtering.
+ *
  * @date	30/03/2026
  */
 
@@ -19,10 +19,13 @@
 /* ************************************************************************** */
 
 /* -----| Systems   |----- */
-# include <sys/time.h>
+# include <limits.h>
+# include <stdbool.h>
+# include <stddef.h>
+# include <time.h>
 
 /* -----| Globals   |----- */
-# include "genesis/standards/lib_standards.h"
+	//...
 
 /* -----| Internals |----- */
 	//...
@@ -31,130 +34,132 @@
 	//...
 
 /* ************************************************************************** */
-/*                                 Typedefs                                   */
+/*                                 Macros                                     */
 /* ************************************************************************** */
-/* -----| Typename  |----- */
-	//...
 
-/* -----| Enums     |----- */
+/**
+ * @brief Number of level slots: one bit each in an `unsigned` mask.
+ */
+# define	GENESIS_LOG_MAX_LEVEL	32
 
-/* -----| Unions    |----- */
-	//...
+/**
+ * @brief Mask selecting one level, combinable with `|`.
+ *
+ * @code{.c}
+ * unsigned errors = GENESIS_LOG_MASK(GENESIS_LOG_ERROR) | GENESIS_LOG_MASK(GENESIS_LOG_WARN);
+ * @endcode
+ */
+# define	GENESIS_LOG_MASK(level)	(1u << (level))
 
-/* -----| Structs   |----- */
+/**
+ * @brief Mask selecting every level, custom ones included.
+ */
+# define	GENESIS_LOG_MASK_ALL	(~0u)
 
-typedef struct s_log_file	t_log_file;
-typedef struct s_log_init	t_log_init;
-typedef struct s_log_report	t_log_report;
+/**
+ * @brief Scope depth meaning "nothing to restore": the scope was filtered.
+ */
+# define	GENESIS_LOG_SCOPE_NONE	UINT_MAX
 
 /* ************************************************************************** */
 /*                                 Enums                                      */
 /* ************************************************************************** */
 
 /**
- * @brief Logging levels handled by the module.
- * 
- * @enum	log_level
+ * @brief Builtin log levels.
+ *
+ * Custom levels use `GENESIS_LOG_CUSTOM + n` (n < GENESIS_LOG_MAX_LEVEL -
+ * GENESIS_LOG_CUSTOM) and are named through genesis_log_settings.levels.
+ *
+ * @enum	e_genesis_log_level
  */
-enum e_log_level
+enum e_genesis_log_level
 {
-	log_error,	/**< Error-level log. */
-	log_warning,/**< Warning-level log. */
-	log_info,	/**< Informational log. */
-	log_debug,	/**< Debug-level log. */
-	log_other	/**< Fallback level for unknown/other events. */
+	GENESIS_LOG_ERROR = 0,
+	GENESIS_LOG_WARN,
+	GENESIS_LOG_INFO,
+	GENESIS_LOG_DEBUG,
+	GENESIS_LOG_CUSTOM,		/**< First free slot for user levels. */
 };
-typedef enum e_log_level t_log_level;
+
+/* ************************************************************************** */
+/*                                 Typedefs                                   */
+/* ************************************************************************** */
+
+/* -----| Enums     |----- */
+
+typedef enum e_genesis_log_level	t_genesis_log_level;	// defined above: ISO C has no enum forward reference
+
+/* -----| Structs   |----- */
+
+typedef struct s_genesis_log_location	t_genesis_log_location;
+typedef struct s_genesis_log_scope		t_genesis_log_scope;
+typedef struct s_genesis_log_writer		t_genesis_log_writer;
+
+/* -----| Callbacks |----- */
 
 /**
- * @brief Log-module error code aliases.
+ * @brief Dump callback used by genesis_log_dump().
  *
- * These values are currently declared for module-level semantic clarity.
- * 
- * @enum	log_errors
+ * Writes `data` line by line through `writer` with genesis_log_wprint(),
+ * nesting with genesis_log_wpush() / genesis_log_wpop(). The writer buffers
+ * the whole entry; nothing reaches a sink before the callback returns.
+ *
+ * @param writer	Borrowed writer, valid only during the call.
+ * @param data		The `data` pointer given to genesis_log_dump().
  */
-enum e_log_errors
-{
-	log_error_none = error_none,	/**< No error. */
-	log_error_invalid_logfile,		/**< Invalid or unusable log file setup. */
-	log_error_write_impossible,		/**< Write path could not complete. */
-};
+typedef void	(*t_genesis_log_dump)(
+	t_genesis_log_writer	*writer,
+	const void				*data
+);
 
-
-/* ************************************************************************** */
-/*                                 Unions                                     */
-/* ************************************************************************** */
-	//...
+/**
+ * @brief Sink callback registered with genesis_log_sink_callback().
+ *
+ * Receives one rendered entry: every line of a message, scope header or dump,
+ * each ending with `\n`, without color sequences. Logging from inside the
+ * callback is dropped on that thread, so it cannot recurse.
+ *
+ * @param context	The `context` pointer given at registration.
+ * @param level		Level of the entry.
+ * @param entry		Borrowed NUL-terminated text, valid only during the call.
+ * @param length	Byte count of `entry`.
+ */
+typedef void	(*t_genesis_log_sink)(
+	void				*context,
+	t_genesis_log_level	level,
+	const char			*entry,
+	size_t				length
+);
 
 /* ************************************************************************** */
 /*                                 Structs                                    */
 /* ************************************************************************** */
 
 /**
- * @brief One output stream configuration.
- *
- * `filename == NULL` means fallback to `STDERR_FILENO` in current setup code.
+ * @brief Source location of a log call, filled by the logging macros.
  */
-struct s_log_file
+struct s_genesis_log_location
 {
-	char	*filename;	/**< Path to the log file, or NULL for stderr fallback. */
-	int		mode;		/**< Reserved open mode field (currently unused by setup). */
-	int		perms;		/**< Reserved permission field (currently unused by setup). */
-	int		fd_file;	/**< Reserved descriptor cache field. */
-	int		fd_tty;		/**< Reserved terminal descriptor cache field. */
+	const char	*func;	/**< Caller function (`__func__`). */
+	const char	*file;	/**< Caller file (`__FILE__`). */
+	int			line;	/**< Caller line (`__LINE__`). */
 };
 
 /**
- * @brief Global logging initialization payload.
+ * @brief Scope handle returned by genesis_log_scope_begin().
  *
- * One `t_log_file` is provided per level. `display_limit` controls whether a
- * log also goes to terminal output:
- * `_fd_tty = (display_limit > level) ? -1 : STDERR_FILENO`, with `log_info`
- * redirected to `STDOUT_FILENO`.
+ * Holds the depth to restore on genesis_log_scope_end(), so an unbalanced
+ * inner scope cannot shift the indentation of its parent. A timed scope also
+ * keeps what its closing line needs.
  */
-struct s_log_init
+struct s_genesis_log_scope
 {
-	t_log_file	error;			/**< Configuration for `log_error` stream. */
-	t_log_file	warning;		/**< Configuration for `log_warning` stream. */
-	t_log_file	info;			/**< Configuration for `log_info` stream. */
-	t_log_file	debug;			/**< Configuration for `log_debug` stream. */
-	t_log_file	other;			/**< Configuration for `log_other` stream. */
-	int			display_limit;	/**< Terminal display threshold. */
-};
-
-/**
- * @brief Log entry payload used by report-based logging calls.
- *
- * `sub` can chain child reports to produce an indented tree output.
- *
- * @version 2.0.0
- *
- * @code{.c}
- * t_log_report child = {
- *     .level = log_debug,
- *     .summary = "sql trace",
- *     .body = "SELECT * FROM users WHERE id=42"
- * };
- * t_log_report root = {
- *     .level = log_info,
- *     .summary = "request finished",
- *     .body = "status=200",
- *     .sub = &child
- * };
- * logs_report(&root);
- * @endcode
- */
-struct s_log_report
-{
-	char				*summary;	/**< One-line summary. */
-	char				*body;		/**< Optional multi-line details. */
-	t_log_report		*sub;		/**< Optional child report (recursive). */
-	const char			*func;		/**< Caller function label. */
-	const char			*file;		/**< Caller source file label. */
-	int					line;		/**< Caller source line. */
-	time_t				time;		/**< Explicit timestamp, or 0 for now. */
-	enum e_log_level	level;		/**< Severity level. */
-	int					code;		/**< Application/system code displayed in summary. */
+	unsigned				depth;		/**< Depth before opening, or GENESIS_LOG_SCOPE_NONE. */
+	bool					timed;		/**< Log `done in <ms> ms` on close. */
+	t_genesis_log_level		level;		/**< Level of the closing line. */
+	t_genesis_log_location	location;	/**< Location of the scope header. */
+	struct timespec			start;		/**< CLOCK_MONOTONIC at opening. */
 };
 
 #endif	// GENESIS_INTERFACE_LOG_TYPES_H

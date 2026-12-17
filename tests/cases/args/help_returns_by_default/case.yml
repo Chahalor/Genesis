@@ -1,0 +1,7 @@
+description: "par défaut, --help affiche l'aide puis args_parse rend la main, sans erreur de paramètre requis"
+kind: command
+run: [args, parse, --help]
+expect:
+  exit: 0
+  stdout:
+    contains: ["Usage:", "-h, --help", "-o, --output", "name... (required)", "input (required)", "Commands:", "build", '"output_null":false,"error":0']

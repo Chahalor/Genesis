@@ -42,8 +42,16 @@ void	args_show_help(
 	const int _exit
 )
 {
-	_t_args_config	*_config = _args_config_get();
+	// a copy: _exit applies to this call only, not to the builtin --help
+	_t_args_config	_config = *_args_config_get();
 
-	_config->exit_on_help = _exit;
-	_args_builtin_help(_parser, _config, 0);
+	_config.exit_on_help = _exit != 0;
+	_args_builtin_help(_parser, &_config, 0);
+}
+
+void	args_set_exit_on_help(
+	const int _enable
+)
+{
+	_args_config_get()->exit_on_help = _enable != 0;
 }

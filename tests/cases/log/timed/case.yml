@@ -1,0 +1,9 @@
+description: "un scope chronométré ferme sa branche avec sa durée (`-- done in)"
+kind: command
+run: [log, timed]
+expect:
+  exit: 0
+  stdout:
+    json:
+      header: true
+      unit: true

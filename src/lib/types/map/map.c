@@ -145,6 +145,7 @@ void	*hash_map_find(
 }
 
 void	**hash_map_find_ptr(
+	// cppcheck-suppress constParameterPointer ; the returned slot lets the caller write the value
 	t_hash_map *const	map,
 	const char *const	key
 )
@@ -181,6 +182,7 @@ bool	hash_map_contains(
 }
 
 int	hash_map_replace(
+	// cppcheck-suppress constParameterPointer ; writes an entry of the map
 	t_hash_map *const	map,
 	const char *const	key,
 	void *const			value
