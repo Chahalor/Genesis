@@ -102,6 +102,9 @@ void	_log_buf_free(
 /** @brief Current scope depth of the calling thread. */
 unsigned	*_log_depth(void);
 
+/** @brief Calling thread flag: the next entry closes a scope (└── ). */
+bool	*_log_last(void);
+
 /**
  * @brief Format the message, then render and write it to every sink.
  *

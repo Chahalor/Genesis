@@ -15,13 +15,17 @@
  *   `string` its name (`EINVAL`, the number when the platform has no name),
  *   `msg` its strerror() text.
  * - `%{THREAD}`: kernel thread id (gettid()), `%{PID}`: process id.
- * - `%{TREE}`: scope indentation, empty at depth 0.
+ * - `%{TREE}`: accepted for compatibility, prints nothing (see below).
  * - `%{MSG}`: the formatted message.
  * - `%{COLOR}`, `%{RESET}`: level color and reset, empty on non-tty sinks.
  * - `%%`: a literal percent. Any other text is printed as is.
  *
- * Continuation lines (a message containing `\n`, dump lines) print only the
- * indentation of `%{TREE}` followed by `| ` and the line.
+ * Inside scopes, every line starts with a tree(1)-like prefix, before the
+ * layout: `│   ` per enclosing scope, then `├── ` (`└── ` for the closing line
+ * of a timed scope). Tty sinks under a UTF-8 locale use those characters;
+ * other sinks use the ASCII family `|   `, `|-- `, `` `-- ``.
+ * Continuation lines (a message containing `\n`, dump lines) print the
+ * enclosing pipes, then `│ ` (`| `) and the line.
  */
 
 #ifndef GENESIS_INTERFACE_LOG_SETTINGS_H

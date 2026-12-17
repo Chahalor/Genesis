@@ -23,11 +23,24 @@
 
 /* ----| Internals  |----- */
 
-/* "└── " in UTF-8 bytes, whatever the compiler's execution character set. */
-#define LOG_TREE_BRANCH	"\xe2\x94\x94\xe2\x94\x80\xe2\x94\x80 "
+/**
+ * Tree pieces like tree(1): [ascii, utf8][pipe, item, last, text].
+ * UTF-8 as bytes, whatever the compiler's execution character set:
+ * "│   ", "├── ", "└── ", "│ ".
+ */
+static const char	*const g_tree[2][4] = {
+	{"|   ", "|-- ", "`-- ", "| "},
+	{"\xe2\x94\x82   ", "\xe2\x94\x9c\xe2\x94\x80\xe2\x94\x80 ",
+		"\xe2\x94\x94\xe2\x94\x80\xe2\x94\x80 ", "\xe2\x94\x82 "},
+};
+
+enum e_log_tree { TREE_PIPE, TREE_ITEM, TREE_LAST, TREE_TEXT };
 
 /** @brief Scope depth of the calling thread. */
 static _Thread_local unsigned	g_depth;
+
+/** @brief Set by genesis_log_scope_end() for the closing line. */
+static _Thread_local bool		g_last;
 
 /** @brief Set while a callback sink runs: its own logs are dropped. */
 static _Thread_local bool		g_in_sink;
@@ -70,18 +83,6 @@ static bool	_buf_reserve(
 	buf->capacity = capacity;
 	buf->heap = true;
 	return (true);
-}
-
-/** @brief Append `count` spaces. */
-static void	_put_spaces(
-	t_log_buf	*buf,
-	size_t		count
-)
-{
-	if (!_buf_reserve(buf, count))
-		return ;
-	memset(buf->data + buf->length, ' ', count);
-	buf->length += count;
 }
 
 /** @brief Append a decimal number. */
@@ -154,21 +155,21 @@ static void	_put_strerror(
 }
 
 /**
- * @brief Append the `%{TREE}` prefix: `\\_ `, or `└── ` when `fancy`.
+ * @brief Append a tree prefix of `depth` columns ending with `end`.
+ *
+ * Streaming cannot know which child is the last one, so every entry uses
+ * TREE_ITEM; only a scope's closing line uses TREE_LAST.
  */
 static void	_put_tree(
-	t_log_buf	*out,
-	unsigned	depth,
-	bool		fancy
+	t_log_buf		*out,
+	unsigned		depth,
+	bool			fancy,
+	enum e_log_tree	end
 )
 {
-	if (!depth)
-		return ;
-	_put_spaces(out, (size_t)depth * 4 - 3);
-	if (fancy)
-		_log_buf_append(out, LOG_TREE_BRANCH, sizeof(LOG_TREE_BRANCH) - 1);
-	else
-		_log_buf_append(out, "\\_ ", 3);
+	for (unsigned i = 1; i < depth; i++)
+		_put_str(out, g_tree[fancy][TREE_PIPE]);
+	_put_str(out, g_tree[fancy][end]);
 }
 
 /** @brief Render one entry: the layout line, then continuation lines. */
@@ -184,6 +185,9 @@ static void	_render(
 	const char	*line;
 	const char	*name;
 
+	// the tree prefix opens the line, before the whole layout
+	if (r->depth)
+		_put_tree(out, r->depth, fancy, r->last ? TREE_LAST : TREE_ITEM);
 	for (size_t i = 0; i < layout->count; i++)
 	{
 		const t_log_seg	*seg = &layout->segs[i];
@@ -228,7 +232,6 @@ static void	_render(
 				_put_long(out, (long)getpid());
 				break ;
 			case LOG_SEG_TREE:
-				_put_tree(out, r->depth, fancy);
 				break ;
 			case LOG_SEG_MSG:
 				_log_buf_append(out, r->msg, (size_t)((cut ? cut : end) - r->msg));
@@ -240,8 +243,7 @@ static void	_render(
 	{
 		line = cut + 1;
 		cut = memchr(line, '\n', (size_t)(end - line));
-		_put_spaces(out, (size_t)r->depth * 4);
-		_log_buf_append(out, "| ", 2);
+		_put_tree(out, r->depth + 1, fancy, TREE_TEXT);
 		_log_buf_append(out, line, (size_t)((cut ? cut : end) - line));
 		_log_buf_append(out, "\n", 1);
 	}
@@ -336,6 +338,11 @@ unsigned	*_log_depth(void)
 	return (&g_depth);
 }
 
+bool	*_log_last(void)
+{
+	return (&g_last);
+}
+
 bool	_log_wanted(
 	t_genesis_log_level	level
 )
@@ -418,7 +425,7 @@ int	_log_emit(
 	if (!status)
 	{
 		record = (t_log_record){level, location, code, error, g_depth,
-			msg.data, msg.length};
+			g_last, msg.data, msg.length};
 		status = _log_emit_record(&record);
 	}
 	_log_buf_free(&msg);

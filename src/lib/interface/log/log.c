@@ -133,14 +133,18 @@ void	genesis_log_scope_end(
 
 	if (!scope || scope->depth == GENESIS_LOG_SCOPE_NONE)
 		return ;
-	*_log_depth() = scope->depth;
-	scope->depth = GENESIS_LOG_SCOPE_NONE;
 	if (scope->timed && !clock_gettime(CLOCK_MONOTONIC, &now))
 	{
 		ms = (double)(now.tv_sec - scope->start.tv_sec) * 1e3
 			+ (double)(now.tv_nsec - scope->start.tv_nsec) / 1e6;
+		// the closing line ends the scope's branch, one level below its header
+		*_log_depth() = scope->depth + 1;
+		*_log_last() = true;
 		genesis_log(scope->level, scope->location, 0, "done in %.3f ms", ms);
+		*_log_last() = false;
 	}
+	*_log_depth() = scope->depth;
+	scope->depth = GENESIS_LOG_SCOPE_NONE;
 	errno = saved;
 }
 
@@ -178,7 +182,7 @@ int	genesis_log_dump(
 		if (!status)
 		{
 			record = (t_log_record){level, location, 0, saved, *_log_depth(),
-				msg.data, msg.length};
+				false, msg.data, msg.length};
 			status = _log_emit_record(&record);
 		}
 		_log_buf_free(&writer.text);

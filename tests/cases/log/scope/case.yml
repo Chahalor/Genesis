@@ -1,8 +1,8 @@
-description: "scopes imbriqués, imbrication des appelés, sortie par return, scope masqué sans indentation"
+description: "préfixe tree en tête de ligne : scopes imbriqués, appelés, sortie par return, scope masqué sans indentation"
 kind: command
 run: [log, scope]
 expect:
   exit: 0
   stdout:
     json:
-      output: "outer\n \\_ a\n \\_ inner\n    \\_ b\n \\_ c\nd\ne\n"
+      output: "outer\n|-- a\n|-- inner\n|   |-- b\n|-- c\nd\ne\n"

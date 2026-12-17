@@ -1,4 +1,4 @@
-description: "un scope chronométré écrit sa durée à la fermeture"
+description: "un scope chronométré ferme sa branche avec sa durée (`-- done in)"
 kind: command
 run: [log, timed]
 expect:
