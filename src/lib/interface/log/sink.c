@@ -15,6 +15,18 @@
 
 /* ----| Internals  |----- */
 
+/** @brief isatty() without the ENOTTY it leaves in errno for files. */
+static bool	_is_tty(
+	int	fd
+)
+{
+	const int	saved = errno;
+	const bool	tty = isatty(fd);
+
+	errno = saved;
+	return (tty);
+}
+
 /** @brief Append one sink to the state. */
 static int	_sink_add(
 	t_log_sinkd	sink
@@ -47,7 +59,7 @@ int	genesis_log_sink_path(
 	fd = open(path, O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);
 	if (fd < 0)
 		return (errno);
-	status = _sink_add((t_log_sinkd){levels, fd, true, isatty(fd), NULL, NULL});
+	status = _sink_add((t_log_sinkd){levels, fd, true, _is_tty(fd), NULL, NULL});
 	if (status)
 		close(fd);
 	return (status);
@@ -60,7 +72,7 @@ int	genesis_log_sink_fd(
 {
 	if (fd < 0 || !levels)
 		return (EINVAL);
-	return (_sink_add((t_log_sinkd){levels, fd, false, isatty(fd), NULL, NULL}));
+	return (_sink_add((t_log_sinkd){levels, fd, false, _is_tty(fd), NULL, NULL}));
 }
 
 int	genesis_log_sink_callback(

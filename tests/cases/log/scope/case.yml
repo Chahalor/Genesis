@@ -5,4 +5,4 @@ expect:
   exit: 0
   stdout:
     json:
-      output: "outer\n  \\_ a\n  \\_ inner\n      \\_ b\n  \\_ c\nd\ne\n"
+      output: "outer\n \\_ a\n \\_ inner\n    \\_ b\n \\_ c\nd\ne\n"

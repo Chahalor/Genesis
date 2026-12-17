@@ -6,6 +6,7 @@
 /* ----| Headers    |----- */
 	/* Standard */
 #include <errno.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -32,6 +33,22 @@ t_genesis_log_settings	genesis_log_settings = {
 };
 
 /* ----| Internals  |----- */
+
+/** @brief Whether the locale (LC_ALL, then LC_CTYPE, then LANG) is UTF-8. */
+static bool	_locale_utf8(void)
+{
+	const char	*names[] = {"LC_ALL", "LC_CTYPE", "LANG"};
+	const char	*value = NULL;
+
+	for (size_t i = 0; i < 3 && (!value || !*value); i++)
+		value = getenv(names[i]);
+	for (; value && *value; value++)
+		if ((value[0] == 'U' || value[0] == 'u') && (value[1] == 'T' || value[1] == 't')
+			&& (value[2] == 'F' || value[2] == 'f')
+			&& (value[3] == '8' || (value[3] == '-' && value[4] == '8')))
+			return (true);
+	return (false);
+}
 
 /** @brief Release every layout of a [level][variant] table. */
 static void	_layouts_free(
@@ -76,7 +93,12 @@ int	genesis_log_settings_apply(void)
 	_log_state.display = s->display;
 	_log_state.generation++;
 	if (!_log_state.ready)
+	{
+		status = errno;
 		_log_state.stderr_tty = isatty(STDERR_FILENO);
+		errno = status;		// isatty() sets ENOTTY on files and pipes
+		_log_state.utf8 = _locale_utf8();
+	}
 	_log_state.ready = true;
 	return (0);
 }

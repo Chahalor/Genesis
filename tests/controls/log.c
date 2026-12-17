@@ -271,8 +271,8 @@ static int	scenario_timed(
 		glog(GENESIS_LOG_INFO, "%s", "x");
 	}
 	ctl_begin();
-	ctl_bool("header", !strncmp(g_out, "t\n  \\_ x\ndone in ",
-		sizeof("t\n  \\_ x\ndone in ") - 1));
+	ctl_bool("header", !strncmp(g_out, "t\n \\_ x\ndone in ",
+		sizeof("t\n \\_ x\ndone in ") - 1));
 	ctl_bool("unit", g_len > 4 && !strcmp(g_out + g_len - 4, " ms\n"));
 	genesis_log_close();
 	ctl_end();

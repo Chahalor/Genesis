@@ -109,6 +109,7 @@ struct s_log_state
 	size_t			sink_count;
 	unsigned		sink_levels;	/**< Union of the sink masks. */
 	bool			stderr_tty;		/**< Fallback sink when sink_count == 0. */
+	bool			utf8;			/**< UTF-8 locale: tty sinks draw └── for %{TREE}. */
 };
 
 /** @brief Growable byte buffer starting on the caller's stack. */

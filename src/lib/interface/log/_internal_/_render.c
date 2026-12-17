@@ -23,6 +23,9 @@
 
 /* ----| Internals  |----- */
 
+/* "└── " in UTF-8 bytes, whatever the compiler's execution character set. */
+#define LOG_TREE_BRANCH	"\xe2\x94\x94\xe2\x94\x80\xe2\x94\x80 "
+
 /** @brief Scope depth of the calling thread. */
 static _Thread_local unsigned	g_depth;
 
@@ -150,11 +153,30 @@ static void	_put_strerror(
 		_put_str(buf, text);
 }
 
+/**
+ * @brief Append the `%{TREE}` prefix: `\\_ `, or `└── ` when `fancy`.
+ */
+static void	_put_tree(
+	t_log_buf	*out,
+	unsigned	depth,
+	bool		fancy
+)
+{
+	if (!depth)
+		return ;
+	_put_spaces(out, (size_t)depth * 4 - 3);
+	if (fancy)
+		_log_buf_append(out, LOG_TREE_BRANCH, sizeof(LOG_TREE_BRANCH) - 1);
+	else
+		_log_buf_append(out, "\\_ ", 3);
+}
+
 /** @brief Render one entry: the layout line, then continuation lines. */
 static void	_render(
 	t_log_buf			*out,
 	const t_log_layout	*layout,
-	const t_log_record	*r
+	const t_log_record	*r,
+	bool				fancy
 )
 {
 	const char	*end = r->msg + r->msg_length;
@@ -206,11 +228,7 @@ static void	_render(
 				_put_long(out, (long)getpid());
 				break ;
 			case LOG_SEG_TREE:
-				if (r->depth)
-				{
-					_put_spaces(out, (size_t)r->depth * 4 - 2);
-					_log_buf_append(out, "\\_ ", 3);
-				}
+				_put_tree(out, r->depth, fancy);
 				break ;
 			case LOG_SEG_MSG:
 				_log_buf_append(out, r->msg, (size_t)((cut ? cut : end) - r->msg));
@@ -357,7 +375,8 @@ int	_log_emit_record(
 		v = !sinks[i].callback && sinks[i].tty;
 		if (!rendered[v])
 		{
-			_render(&out[v], &_log_state.layouts[r->level][v], r);
+			_render(&out[v], &_log_state.layouts[r->level][v], r,
+				v && _log_state.utf8);
 			rendered[v] = true;
 		}
 		result = out[v].error;
