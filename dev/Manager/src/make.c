@@ -210,8 +210,10 @@ static void write_manifest_array(
 	{
 		const TOML *const node = values->data[i];
 
-		if (node && node->data)
-			fprintf(file, "\t\"%s\",\n", node->data);
+		const char *const value = toml_get_value(node);
+
+		if (value)
+			fprintf(file, "\t\"%s\",\n", value);
 	}
 	fputs("]\n", file);
 }

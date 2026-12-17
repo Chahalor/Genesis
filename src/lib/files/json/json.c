@@ -439,3 +439,33 @@ int		json_get_type(
 				0
 			);
 }
+
+#pragma region Traversal
+
+JSON	*json_first(
+	const JSON *const node
+)
+{
+	return (node ? node->child : NULL);
+}
+
+JSON	*json_next(
+	const JSON *const node
+)
+{
+	return (node ? node->next : NULL);
+}
+
+const char	*json_get_key(
+	const JSON *const node
+)
+{
+	return (node ? node->key : NULL);
+}
+
+const char	*json_get_value(
+	const JSON *const node
+)
+{
+	return (node ? node->data : NULL);
+}

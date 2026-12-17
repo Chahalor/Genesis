@@ -1,6 +1,7 @@
 /**
  * @file json.c
- * @brief Control program for files/json (tree copy through json_set_*).
+ * @brief Control program for files/json (tree copy through json_set_*,
+ * traversal with json_foreach).
  */
 
 /* ----| Headers    |----- */
@@ -472,6 +473,51 @@ static int	scenario_leak_check(
 	return (0);
 }
 
+/**
+ * @brief json_foreach over the node at argv[1] ("" for the root): prints
+ * key=value pairs ("-" for NULL) and the accessors on NULL.
+ */
+static int	scenario_foreach(
+	int		argc,
+	char	**argv
+)
+{
+	JSON	*doc;
+	JSON	*node;
+	char	seen[256] = "";
+	int		count = 0;
+
+	if (argc != 2)
+		return (2);
+	doc = json_parse(argv[0], strlen(argv[0]));
+	node = argv[1][0] ? json_get(doc, "%s", argv[1]) : doc;
+	json_foreach(item, node)
+	{
+		const char	*key = json_get_key(item);
+		const char	*value = json_get_value(item);
+
+		count++;
+		strncat(seen, key ? key : "-", sizeof(seen) - strlen(seen) - 1);
+		strncat(seen, "=", sizeof(seen) - strlen(seen) - 1);
+		strncat(seen, value ? value : "-", sizeof(seen) - strlen(seen) - 1);
+		strncat(seen, ";", sizeof(seen) - strlen(seen) - 1);
+	}
+	ctl_begin();
+	ctl_bool("loaded", doc != NULL);
+	ctl_int("count", count);
+	ctl_str("seen", seen);
+	ctl_bool("null_safe", !json_first(NULL) && !json_next(NULL)
+		&& !json_get_key(NULL) && !json_get_value(NULL));
+	count = 0;
+	json_foreach(item, NULL)
+		count++;
+	ctl_int("null_count", count);
+	ctl_end();
+	if (doc)
+		json_unload(doc);
+	return (0);
+}
+
 static const t_ctl_scenario	g_scenarios[] = {
 	{"set", scenario_set},
 	{"set_alloc_failures", scenario_set_alloc_failures},
@@ -482,6 +528,7 @@ static const t_ctl_scenario	g_scenarios[] = {
 	{"set_path", scenario_set_path},
 	{"get_number", scenario_get_number},
 	{"leak_check", scenario_leak_check},
+	{"foreach", scenario_foreach},
 	{NULL, NULL}
 };
 

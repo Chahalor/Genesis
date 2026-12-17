@@ -190,7 +190,7 @@ static int	_parse_all(
 			{
 				const TOML	*const	dep = this->dependencies.data[j];
 
-				module->deps[j] = dep->data;
+				module->deps[j] = (char *)toml_get_value(dep);
 				set_max(&display->max_deps, strlen(module->deps[j]));
 			}
 		}
