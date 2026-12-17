@@ -1,0 +1,10 @@
+description: "un niveau hors GENESIS_LOG_COMPILE_MASK n'évalue aucun argument et n'écrit rien"
+kind: command
+run: [log, compile_mask]
+expect:
+  exit: 0
+  stdout:
+    json:
+      status: "OK"
+      side_effects: 1
+      output: "1\n"

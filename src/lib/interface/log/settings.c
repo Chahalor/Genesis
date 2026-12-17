@@ -1,0 +1,93 @@
+/**
+ * @file settings.c
+ * @brief Public settings workspace and apply() for `interface/log`.
+ */
+
+/* ----| Headers    |----- */
+	/* Standard */
+#include <errno.h>
+#include <string.h>
+#include <unistd.h>
+
+	/* Internal */
+#include "_internal_/_log.h"
+
+	/* External */
+#include "genesis/standards/formating.h"
+
+/* ----| Globals    |----- */
+
+t_log_state	_log_state;
+
+t_genesis_log_settings	genesis_log_settings = {
+	.format = GENESIS_INTERFACE_LOG_DEFAULT_FORMAT_,
+	.levels = {
+		[GENESIS_LOG_ERROR] = {"ERROR", GENESIS_RED, NULL},
+		[GENESIS_LOG_WARN] = {"WARN", GENESIS_YELLOW, NULL},
+		[GENESIS_LOG_INFO] = {"INFO", GENESIS_BLUE, NULL},
+		[GENESIS_LOG_DEBUG] = {"DEBUG", GENESIS_GREEN, NULL},
+	},
+	.display = GENESIS_LOG_MASK_ALL,
+	.apply = genesis_log_settings_apply,
+};
+
+/* ----| Internals  |----- */
+
+/** @brief Release every layout of a [level][variant] table. */
+static void	_layouts_free(
+	t_log_layout	layouts[GENESIS_LOG_MAX_LEVEL][2]
+)
+{
+	for (unsigned level = 0; level < GENESIS_LOG_MAX_LEVEL; level++)
+	{
+		_log_layout_free(&layouts[level][0]);
+		_log_layout_free(&layouts[level][1]);
+	}
+}
+
+/* ----| Public     |----- */
+
+int	genesis_log_settings_apply(void)
+{
+	const t_genesis_log_settings	*s = &genesis_log_settings;
+	t_log_layout					fresh[GENESIS_LOG_MAX_LEVEL][2];
+	const char						*format;
+	int								status;
+
+	if (!s->format)
+		return (EINVAL);
+	memset(fresh, 0, sizeof(fresh));
+	for (unsigned level = 0; level < GENESIS_LOG_MAX_LEVEL; level++)
+	{
+		format = s->levels[level].format ? s->levels[level].format : s->format;
+		status = _log_layout_compile(&fresh[level][0], format,
+			s->levels[level].name, NULL, level);
+		if (!status)
+			status = _log_layout_compile(&fresh[level][1], format,
+				s->levels[level].name, s->levels[level].color, level);
+		if (status)
+		{
+			_layouts_free(fresh);
+			return (status);
+		}
+	}
+	_layouts_free(_log_state.layouts);
+	memcpy(_log_state.layouts, fresh, sizeof(fresh));
+	_log_state.display = s->display;
+	_log_state.generation++;
+	if (!_log_state.ready)
+		_log_state.stderr_tty = isatty(STDERR_FILENO);
+	_log_state.ready = true;
+	return (0);
+}
+
+void	_log_settings_release(void)
+{
+	_layouts_free(_log_state.layouts);
+	_log_state.ready = false;
+}
+
+int	_log_ready(void)
+{
+	return (_log_state.ready ? 0 : genesis_log_settings_apply());
+}

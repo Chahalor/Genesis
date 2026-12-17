@@ -2,10 +2,24 @@
  * @file log.h
  * @brief Public API for the `interface/log` module.
  *
- * This header exposes configuration, typed logging entry points, and
- * convenience dispatch macros. The documentation below reflects the
- * current implementation behavior.
- * 
+ * Levels outside GENESIS_LOG_COMPILE_MASK are compiled out of the macros.
+ * The macros take the format inside `...` (plain C99 variadics), so they
+ * build under -std=c11 -pedantic.
+ *
+ * Three levels of use:
+ * - plain lines: glog(), glog_code(), glog_errno();
+ * - automatic nesting: glog_scope() indents every log of the calling thread,
+ *   callees included, until the enclosing block ends;
+ * - structured dumps: glog_dump() renders data through a callback into one
+ *   buffered entry, written with a single write().
+ *
+ * Every `format` parameter goes through genesis_vsformat(), so custom tags
+ * (`%{JSON}`, `%{UUID}`, ...) work in messages. The line layout itself is set
+ * in genesis_log_settings (see log/settings.h).
+ *
+ * Logging functions preserve errno. Writes to one sink are serialized per
+ * entry; settings and sink changes require external synchronization.
+ *
  * @author	@Chahalor
  * @date	30/03/2026
  */
@@ -20,7 +34,7 @@
 /* ************************************************************************** */
 
 /* -----| Systems   |----- */
-	//...
+# include <stdarg.h>
 
 /* -----| Globals   |----- */
 # include "genesis/standards/lib_config.h"
@@ -28,6 +42,7 @@
 
 /* -----| Internals |----- */
 # include "log/types.h"
+# include "log/settings.h"
 
 /* -----| Modules   |----- */
 	//...
@@ -37,263 +52,350 @@
 /* ************************************************************************** */
 
 /**
- * @brief Size (in bytes) of the temporary buffer used for atomic log writes.
+ * @brief Levels compiled into this translation unit.
  *
- * Used by the internal `_logs_print_atomic()` path when assembling a complete
- * log record tree before writing to a file descriptor.
- *
- * @version 2.0.0
+ * Define it before including log.h (or with -D). A macro call whose level is
+ * outside the mask evaluates none of its arguments and yields 0; with
+ * optimization it leaves no code. The `level` argument of the macros is
+ * evaluated twice: keep it free of side effects.
  *
  * @code{.c}
- * #include "interface/log.h"
+ * // cc -DGENESIS_LOG_COMPILE_MASK='(GENESIS_LOG_MASK_ALL & ~GENESIS_LOG_MASK(GENESIS_LOG_DEBUG))'
  * @endcode
  */
-# define LOG_BUFFER_SIZE 8192
+# ifndef GENESIS_LOG_COMPILE_MASK
+#  define	GENESIS_LOG_COMPILE_MASK	GENESIS_LOG_MASK_ALL
+# endif
 
 /**
- * @brief Number of log levels handled by the module.
- *
- * The value matches the current `enum e_log_level` size:
- * `log_error`, `log_warning`, `log_info`, `log_debug`, `log_other`.
- *
- * @version 2.0.0
+ * @brief Location of the current call site.
  */
-# define	LOG_NB_LEVEL	5	/* number of availaible logs level */
+# define	GENESIS_LOG_HERE	((t_genesis_log_location){__func__, __FILE__, __LINE__})
+
+/**
+ * @brief Log one message at the call site, code 0.
+ *
+ * @code{.c}
+ * glog(GENESIS_LOG_INFO, "listening on %d", port);
+ * glog(GENESIS_LOG_DEBUG, "config: %{JSON}", config);
+ * @endcode
+ */
+# define	glog(level, ...)	\
+	_GENESIS_LOG_IF(level, genesis_log(level, GENESIS_LOG_HERE, 0, __VA_ARGS__))
+
+/**
+ * @brief Log one message at the call site with an explicit code.
+ *
+ * @code{.c}
+ * glog_code(GENESIS_LOG_WARN, status, "retrying %s", host);
+ * @endcode
+ */
+# define	glog_code(level, code, ...)	\
+	_GENESIS_LOG_IF(level, genesis_log(level, GENESIS_LOG_HERE, code, __VA_ARGS__))
+
+/**
+ * @brief Log one message followed by `: strerror(errno)`, code errno.
+ *
+ * @code{.c}
+ * if (fd < 0)
+ *     glog_errno(GENESIS_LOG_ERROR, "open %s", path);
+ * @endcode
+ */
+# define	glog_errno(level, ...)	\
+	_GENESIS_LOG_IF(level, genesis_log_errno(level, GENESIS_LOG_HERE, __VA_ARGS__))
+
+/**
+ * @brief Log a scope header and nest the thread's logs until the block ends.
+ *
+ * Declares a hidden variable whose cleanup closes the scope, also on
+ * `return`, `break` or `goto` out of the block. Being a declaration, it must
+ * appear inside a braced block. Use genesis_log_scope_begin() / _end() for a
+ * scope that does not follow a block.
+ *
+ * @code{.c}
+ * void load_config(const char *path) {
+ *     glog_scope(GENESIS_LOG_INFO, "load config %s", path);
+ *     glog(GENESIS_LOG_DEBUG, "parsing");  // depth 1
+ *     parse(path);                         // its logs: depth 2
+ * }                                        // depth restored
+ * @endcode
+ */
+# define	glog_scope(level, ...)	\
+	_GENESIS_LOG_SCOPE(level, false, __VA_ARGS__)
+
+/**
+ * @brief glog_scope() that also logs `done in <ms> ms` when it closes.
+ *
+ * The closing line has the scope's level and location, at the header's depth.
+ *
+ * @code{.c}
+ * {
+ *     glog_scope_timed(GENESIS_LOG_INFO, "rebuild index");
+ *     rebuild();
+ * }   // "rebuild index" ... then "done in 12.408 ms"
+ * @endcode
+ */
+# define	glog_scope_timed(level, ...)	\
+	_GENESIS_LOG_SCOPE(level, true, __VA_ARGS__)
+
+/**
+ * @brief Render `data` through `dump` as one entry titled by `format`.
+ *
+ * @code{.c}
+ * glog_dump(GENESIS_LOG_DEBUG, dump_request, &request, "request #%d", id);
+ * @endcode
+ */
+# define	glog_dump(level, dump, data, ...)	\
+	_GENESIS_LOG_IF(level, genesis_log_dump(level, GENESIS_LOG_HERE, dump, data, __VA_ARGS__))
+
+/* -----| Internals |----- */
+
+# define	_GENESIS_LOG_CAT(a, b)	_GENESIS_LOG_CAT_(a, b)
+# define	_GENESIS_LOG_CAT_(a, b)	a ## b
+
+# define	_GENESIS_LOG_COMPILED(level)	\
+	((GENESIS_LOG_COMPILE_MASK) & GENESIS_LOG_MASK(level))
+
+/* Statement expression: a filtered call used as a statement must not trip
+ * -Wunused-value, which `cond ? call : 0` does under gcc. */
+# define	_GENESIS_LOG_IF(level, call)	\
+	__extension__ ({ int _glog_status = 0; if (_GENESIS_LOG_COMPILED(level)) _glog_status = (call); _glog_status; })
+
+# define	_GENESIS_LOG_SCOPE(level, timed, ...)					\
+	t_genesis_log_scope _GENESIS_LOG_CAT(_glog_scope_, __COUNTER__)		\
+	__attribute__((cleanup(genesis_log_scope_end))) =					\
+	_GENESIS_LOG_COMPILED(level)										\
+	? genesis_log_scope_begin(level, GENESIS_LOG_HERE, timed, __VA_ARGS__)	\
+	: (t_genesis_log_scope){.depth = GENESIS_LOG_SCOPE_NONE}
 
 /* ************************************************************************** */
 /*                                 Prototypes                                 */
 /* ************************************************************************** */
 
-/**
- * @brief Type-dispatch logging entry point.
- *
- * Dispatch rules:
- * - If `var` is exactly `t_log_report *`, calls `logs_report(var)`.
- * - Otherwise calls `logs_raw(var, __func__, __FILE__, __LINE__, ...)`.
- *
- * @return Return code of the selected target function.
- * In current implementation the write path returns `error_none` (0).
- *
- * @version 2.0.0
- *
- * @code{.c}
- * // Raw call (auto-injects func/file/line)
- * logs(log_warning, 7, "validation warning", "missing optional field");
- *
- * // Report call
- * t_log_report rep = {
- *     .level = log_info,
- *     .summary = "startup",
- *     .body = "service ready",
- * };
- * logs(&rep);
- * @endcode
+/*
+ * No __attribute__((format(printf))): `%{TAG}` conversions would fail
+ * -Wformat under -Werror.
  */
-# define	logs(var, ...) (								\
-	__builtin_choose_expr(									\
-		IS_TYPE(var, t_log_report *),						\
-		_logs_report_adapter,								\
-		logs_raw											\
-	)(var, __func__, __FILE__, __LINE__, ## __VA_ARGS__)	\
-)
+
+/* -----| Sinks     |----- */
 
 /**
- * @brief Type-dispatch logging entry point with `errno` integration.
+ * @brief Open `path` in append mode and send the `levels` mask to it.
  *
- * Dispatch rules:
- * - If `var` is exactly `t_log_report *`, calls `logs_perror_report(var)`.
- * - Otherwise calls `logs_perror_raw(var, __func__, __FILE__, __LINE__, ...)`.
+ * Without any sink, every level goes to stderr. Once a sink exists, levels
+ * no sink selects are dropped. A level may reach several sinks.
  *
- * The selected function appends `strerror(errno)` to the summary.
+ * @param path		File created with mode 0644 if absent.
+ * @param levels	Mask built with GENESIS_LOG_MASK().
  *
- * @return Return code of the selected target function.
- * In current implementation the write path returns `error_none` (0).
- *
- * @version 2.0.0
+ * @return 0, EINVAL for a NULL path or empty mask, ENOMEM, or the errno of
+ * the failed open().
  *
  * @code{.c}
- * // Raw call (auto-injects func/file/line, captures errno)
- * logs_perror(log_error, "open failed", "reading secrets.env");
- *
- * // Report call
- * t_log_report rep = {.level = log_error, .summary = "connect failed"};
- * logs_perror(&rep);
+ * genesis_log_sink_path("app.log", GENESIS_LOG_MASK_ALL);
+ * genesis_log_sink_fd(STDERR_FILENO, GENESIS_LOG_MASK(GENESIS_LOG_ERROR));
  * @endcode
  */
-# define	logs_perror(var, ...) (							\
-	__builtin_choose_expr(									\
-		IS_TYPE(var, t_log_report *),						\
-		_logs_perror_report_adapter,								\
-		logs_perror_raw											\
-	)(var, __func__, __FILE__, __LINE__, ## __VA_ARGS__)	\
-)
+int	genesis_log_sink_path(
+	const char	*path,
+	unsigned	levels
+);
 
 /**
- * @brief Initialize the module-wide logging configuration singleton.
+ * @brief Send the `levels` mask to a caller-owned descriptor.
  *
- * Internally forwards to `_log_config(data)` which updates static state.
+ * @param fd		Borrowed descriptor, never closed by the module.
+ * @param levels	Mask built with GENESIS_LOG_MASK().
  *
- * @param	_data Configuration for each log stream and display behavior.
+ * @return 0, EINVAL for a negative fd or empty mask, or ENOMEM.
+ */
+int	genesis_log_sink_fd(
+	int			fd,
+	unsigned	levels
+);
+
+/**
+ * @brief Send the `levels` mask to a user callback.
  *
- * @return `error_invalid_arg` when `_data == NULL`.
- * @return `0` on success.
+ * The callback runs on the logging thread, once per entry, with colors
+ * stripped. Use it for syslog, network forwarding, in-memory capture or
+ * tests.
  *
- * @version 2.0.0
+ * @param callback	Non-NULL sink callback.
+ * @param context	Borrowed pointer forwarded to every call.
+ * @param levels	Mask built with GENESIS_LOG_MASK().
+ *
+ * @return 0, EINVAL for a NULL callback or empty mask, or ENOMEM.
  *
  * @code{.c}
- * t_log_init init = {
- *     .error = {.filename = "error.log"},
- *     .display_limit = log_other,
- * };
+ * static void capture(void *ctx, t_genesis_log_level level, const char *entry, size_t len) {
+ *     (void)level;
+ *     buffer_append(ctx, entry, len);
+ * }
+ * genesis_log_sink_callback(capture, &buffer, GENESIS_LOG_MASK_ALL);
+ * @endcode
+ */
+int	genesis_log_sink_callback(
+	t_genesis_log_sink	callback,
+	void				*context,
+	unsigned			levels
+);
+
+/**
+ * @brief Remove every sink, closing the files opened by the module, and
+ * release the compiled settings.
  *
- * int rc = log_init(&init);
- * if (rc == error_invalid_arg) {
- *     // invalid pointer
+ * Logging falls back to stderr afterwards and applies genesis_log_settings
+ * again on its next call. Call it at exit to leave nothing allocated.
+ */
+void	genesis_log_close(void);
+
+/* -----| Messages  |----- */
+
+/**
+ * @brief Log one message; prefer the glog() / glog_code() macros.
+ *
+ * Nothing is written, and 0 returned, when `level` is outside
+ * genesis_log_settings.display.
+ *
+ * @param level		Level index below GENESIS_LOG_MAX_LEVEL.
+ * @param location	Call site, see GENESIS_LOG_HERE.
+ * @param code		Value printed by `%{CODE}`.
+ * @param format	genesis_format() format of the message.
+ *
+ * @return 0, EINVAL for an invalid level or NULL format, ENOMEM, or the
+ * errno of the first failed write.
+ */
+int	genesis_log(
+	t_genesis_log_level		level,
+	t_genesis_log_location	location,
+	int						code,
+	const char				*format,
+	...
+);
+
+/**
+ * @brief va_list form of genesis_log().
+ */
+int	genesis_vlog(
+	t_genesis_log_level		level,
+	t_genesis_log_location	location,
+	int						code,
+	const char				*format,
+	va_list					args
+);
+
+/**
+ * @brief genesis_log() with code errno and `: strerror(errno)` appended.
+ *
+ * errno is read on entry, before any work of the module.
+ */
+int	genesis_log_errno(
+	t_genesis_log_level		level,
+	t_genesis_log_location	location,
+	const char				*format,
+	...
+);
+
+/* -----| Scopes    |----- */
+
+/**
+ * @brief Log the scope header, then nest the thread's logs one level deeper.
+ *
+ * The depth grows only when `level` is in genesis_log_settings.display, so
+ * hidden scopes do not indent their children; such a scope returns depth
+ * GENESIS_LOG_SCOPE_NONE and closes silently.
+ *
+ * @param timed	Log `done in <ms> ms` when the scope closes.
+ *
+ * @return The handle to pass to genesis_log_scope_end().
+ *
+ * @code{.c}
+ * t_genesis_log_scope scope = genesis_log_scope_begin(GENESIS_LOG_INFO,
+ *     GENESIS_LOG_HERE, false, "batch %d", n);
+ * ...
+ * genesis_log_scope_end(&scope);
+ * @endcode
+ */
+t_genesis_log_scope	genesis_log_scope_begin(
+	t_genesis_log_level		level,
+	t_genesis_log_location	location,
+	bool					timed,
+	const char				*format,
+	...
+);
+
+/**
+ * @brief Restore the thread depth saved in `scope`, then log its duration
+ * if it is timed.
+ *
+ * Closing an outer scope also closes the inner ones left open. No effect for
+ * depth GENESIS_LOG_SCOPE_NONE.
+ */
+void	genesis_log_scope_end(
+	t_genesis_log_scope	*scope
+);
+
+/* -----| Dumps     |----- */
+
+/**
+ * @brief Log `format` as a header line, then the lines written by `dump`.
+ *
+ * The entry is buffered and written with one write() per sink, so it is never
+ * interleaved with other threads.
+ *
+ * @param dump	Callback receiving the writer and `data`.
+ * @param data	Borrowed pointer forwarded to `dump`.
+ *
+ * @return Same codes as genesis_log().
+ *
+ * @code{.c}
+ * static void dump_request(t_genesis_log_writer *w, const void *data) {
+ *     const t_request *r = data;
+ *     genesis_log_wprint(w, "method=%s path=%s", r->method, r->path);
+ *     genesis_log_wprint(w, "headers:");
+ *     genesis_log_wpush(w);
+ *     for (size_t i = 0; i < r->n_headers; i++)
+ *         genesis_log_wprint(w, "%s: %s", r->headers[i].key, r->headers[i].value);
+ *     genesis_log_wpop(w);
  * }
  * @endcode
  */
-int	log_init(
-	const t_log_init *const _data
-);
-
-/**
- * @brief Log using explicit primitive fields.
- *
- * Builds a temporary `t_log_report` then forwards to internal `_logs(...)`.
- * Additional variadic arguments are currently ignored by the implementation.
- *
- * @param level		Log level.
- * @param func		Caller function name.
- * @param file		Caller file path.
- * @param line		Caller line number.
- * @param code		Application status/error code to print.
- * @param summary	Short one-line summary.
- * @param body		Optional multi-line body (split on `\n`).
- *
- * @return Current implementation returns `error_none` (0) on write path.
- *
- * @version 2.0.0
- *
- * @code{.c}
- * logs_raw(log_debug, __func__, __FILE__, __LINE__, 0, "cache warmup", "step1 ok\nstep2 ok");
- * @endcode
- */
-int	logs_raw(
-	const t_log_level level,
-	const char *const func,
-	const char *const file,
-	const int line,
-	const int code,
-	const char *const summary,
-	const char *const body, ...
-);
-
-/**
- * @brief Log using explicit primitive fields and append `strerror(errno)`.
- *
- * Builds a temporary `t_log_report` with `.code = errno`, then forwards to
- * internal `_logs(..., perr = true)`.
- * Additional variadic arguments are currently ignored by the implementation.
- *
- * @param level		Log level.
- * @param func		Caller function name.
- * @param file		Caller file path.
- * @param line		Caller line number.
- * @param summary	Short summary prefix (must be non-NULL in current code path).
- * @param body		Optional multi-line body.
- *
- * @return Current implementation returns `error_none` (0) on write path.
- *
- * @version 2.0.0
- *
- * @code{.c}
- * logs_perror_raw(log_error, __func__, __FILE__, __LINE__, "connect()", "host=127.0.0.1:8080");
- * @endcode
- */
-int	logs_perror_raw(
-	const t_log_level level,
-	const char *const func,
-	const char *const file,
-	const int line,
-	const char *const summary,
-	const char *const body, ...
-);
-
-/**
- * @brief Log an already-built `t_log_report`.
- *
- * Forwards to internal `_logs(report, true, false)`.
- *
- * @param	report Log report tree root.
- *
- * @return Current implementation returns `error_none` (0) on write path.
- *
- * @version 2.0.0
- *
- * @code{.c}
- * t_log_report child = {.level = log_debug, .summary = "details"};
- * t_log_report root = {.level = log_info, .summary = "request done", .sub = &child};
- * logs_report(&root);
- * @endcode
- */
-int	logs_report(
-	t_log_report *const report
-);
-
-/**
- * @brief Log an already-built `t_log_report` and append `strerror(errno)`.
- *
- * Forwards to internal `_logs(report, true, true)`.
- *
- * @param	report Log report tree root.
- *
- * @return Current implementation returns `error_none` (0) on write path.
- *
- * @version 2.0.0
- *
- * @code{.c}
- * t_log_report rep = {.level = log_error, .summary = "open failed"};
- * logs_perror_report(&rep);
- * @endcode
- */
-int	logs_perror_report(
-	t_log_report *const report
-);
-
-/**
- * @brief Adapter used by `logs(...)` macro when first argument is a report.
- *
- * @param		report Report to forward.
- * @param	...	Ignored variadic placeholder kept for macro compatibility.
- *
- * @return Forwarded return from `logs_report(report)`.
- *
- * @version 2.0.0
- */
-static inline int	_logs_report_adapter(
-	t_log_report *const report,
+int	genesis_log_dump(
+	t_genesis_log_level		level,
+	t_genesis_log_location	location,
+	t_genesis_log_dump		dump,
+	const void				*data,
+	const char				*format,
 	...
-)
-{
-	return (logs_report(report));
-}
+);
 
 /**
- * @brief Adapter used by `logs_perror(...)` macro for report pointers.
+ * @brief Append one dump line (`\n` splits it into several).
  *
- * @param	report	Report to forward.
- * @param	...		Ignored variadic placeholder kept for macro compatibility.
+ * After the first failure the writer ignores further calls and
+ * genesis_log_dump() returns that error.
  *
- * @return Forwarded return from `logs_perror_report(report)`.
- *
- * @version 2.0.0
+ * @return 0, EINVAL for a NULL format, or ENOMEM.
  */
-static inline int	_logs_perror_report_adapter(
-	t_log_report *const report,
+int	genesis_log_wprint(
+	t_genesis_log_writer	*writer,
+	const char				*format,
 	...
-)
-{
-	return (logs_perror_report(report));
-}
+);
+
+/**
+ * @brief Indent the following dump lines one level deeper.
+ */
+void	genesis_log_wpush(
+	t_genesis_log_writer	*writer
+);
+
+/**
+ * @brief Undo one genesis_log_wpush(); no effect at the dump's base level.
+ */
+void	genesis_log_wpop(
+	t_genesis_log_writer	*writer
+);
 
 #endif	// GENESIS_INTERFACE_LOG_H

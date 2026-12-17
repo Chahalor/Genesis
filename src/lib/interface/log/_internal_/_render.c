@@ -1,0 +1,407 @@
+/**
+ * @file _render.c
+ * @brief Buffers, rendering of compiled layouts and sink output.
+ * @details One entry is rendered at most twice (plain and color variant),
+ * only for the variants a selected sink needs, then written with one write()
+ * per descriptor sink.
+ */
+
+/* ----| Headers    |----- */
+	/* Standard */
+#include <errno.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+
+	/* Internal */
+#include "_log.h"
+
+	/* External */
+#include "genesis/interface/format.h"
+
+/* ----| Internals  |----- */
+
+/** @brief Scope depth of the calling thread. */
+static _Thread_local unsigned	g_depth;
+
+/** @brief Set while a callback sink runs: its own logs are dropped. */
+static _Thread_local bool		g_in_sink;
+
+/** @brief Last strftime() result of the calling thread. */
+static _Thread_local struct s_log_time_cache
+{
+	time_t		second;
+	const char	*format;
+	unsigned	generation;
+	bool		valid;
+	size_t		length;
+	char		text[128];
+}	g_time;
+
+/** @brief Make room for `extra` more bytes. */
+static bool	_buf_reserve(
+	t_log_buf	*buf,
+	size_t		extra
+)
+{
+	size_t	capacity;
+	char	*data;
+
+	if (buf->error)
+		return (false);
+	if (extra <= buf->capacity - buf->length)
+		return (true);
+	if (extra > SIZE_MAX / 2 - buf->length)
+		return (buf->error = EOVERFLOW, false);
+	capacity = buf->capacity ? buf->capacity : 64;
+	while (capacity - buf->length < extra)
+		capacity *= 2;
+	data = buf->heap ? realloc(buf->data, capacity) : malloc(capacity);
+	if (!data)
+		return (buf->error = ENOMEM, false);
+	if (!buf->heap && buf->length)
+		memcpy(data, buf->data, buf->length);
+	buf->data = data;
+	buf->capacity = capacity;
+	buf->heap = true;
+	return (true);
+}
+
+/** @brief Append `count` spaces. */
+static void	_put_spaces(
+	t_log_buf	*buf,
+	size_t		count
+)
+{
+	if (!_buf_reserve(buf, count))
+		return ;
+	memset(buf->data + buf->length, ' ', count);
+	buf->length += count;
+}
+
+/** @brief Append a decimal number. */
+static void	_put_long(
+	t_log_buf	*buf,
+	long		value
+)
+{
+	char			digits[24];
+	size_t			at = sizeof(digits);
+	unsigned long	u = value < 0 ? 0UL - (unsigned long)value : (unsigned long)value;
+
+	do
+	{
+		digits[--at] = (char)('0' + u % 10);
+		u /= 10;
+	}	while (u);
+	if (value < 0)
+		digits[--at] = '-';
+	_log_buf_append(buf, digits + at, sizeof(digits) - at);
+}
+
+/** @brief Append a C string, nothing for NULL. */
+static void	_put_str(
+	t_log_buf	*buf,
+	const char	*text
+)
+{
+	if (text)
+		_log_buf_append(buf, text, strlen(text));
+}
+
+/** @brief Append the current time, formatted once per second and thread. */
+static void	_put_time(
+	t_log_buf	*buf,
+	const char	*format
+)
+{
+	struct timespec	now;
+	struct tm		tm;
+
+	if (clock_gettime(CLOCK_REALTIME, &now))
+		return ;
+	if (!g_time.valid || g_time.second != now.tv_sec || g_time.format != format
+		|| g_time.generation != _log_state.generation)
+	{
+		if (!localtime_r(&now.tv_sec, &tm))
+			return ;
+		g_time.length = strftime(g_time.text, sizeof(g_time.text), format, &tm);
+		g_time.second = now.tv_sec;
+		g_time.format = format;
+		g_time.generation = _log_state.generation;
+		g_time.valid = true;
+	}
+	_log_buf_append(buf, g_time.text, g_time.length);
+}
+
+/** @brief Append the strerror() text of `error`. */
+static void	_put_strerror(
+	t_log_buf	*buf,
+	int			error
+)
+{
+	char	text[256];
+
+	if (strerror_r(error, text, sizeof(text)))
+		_put_long(buf, error);
+	else
+		_put_str(buf, text);
+}
+
+/** @brief Render one entry: the layout line, then continuation lines. */
+static void	_render(
+	t_log_buf			*out,
+	const t_log_layout	*layout,
+	const t_log_record	*r
+)
+{
+	const char	*end = r->msg + r->msg_length;
+	const char	*cut = memchr(r->msg, '\n', r->msg_length);
+	const char	*line;
+	const char	*name;
+
+	for (size_t i = 0; i < layout->count; i++)
+	{
+		const t_log_seg	*seg = &layout->segs[i];
+
+		switch (seg->kind)
+		{
+			case LOG_SEG_LIT:
+				_log_buf_append(out, layout->text + seg->offset, seg->length);
+				break ;
+			case LOG_SEG_TIME:
+				_put_time(out, layout->text + seg->offset);
+				break ;
+			case LOG_SEG_FUNC:
+				_put_str(out, r->location.func);
+				break ;
+			case LOG_SEG_FILE:
+				_put_str(out, r->location.file);
+				break ;
+			case LOG_SEG_LINE:
+				_put_long(out, r->location.line);
+				break ;
+			case LOG_SEG_CODE:
+				_put_long(out, r->code);
+				break ;
+			case LOG_SEG_ERRNO_INT:
+				_put_long(out, r->error);
+				break ;
+			case LOG_SEG_ERRNO_STR:
+				name = _log_errno_name(r->error);
+				if (name)
+					_put_str(out, name);
+				else
+					_put_long(out, r->error);
+				break ;
+			case LOG_SEG_ERRNO_MSG:
+				_put_strerror(out, r->error);
+				break ;
+			case LOG_SEG_THREAD:
+				_put_long(out, _log_thread_id());
+				break ;
+			case LOG_SEG_PID:
+				_put_long(out, (long)getpid());
+				break ;
+			case LOG_SEG_TREE:
+				if (r->depth)
+				{
+					_put_spaces(out, (size_t)r->depth * 4 - 2);
+					_log_buf_append(out, "\\_ ", 3);
+				}
+				break ;
+			case LOG_SEG_MSG:
+				_log_buf_append(out, r->msg, (size_t)((cut ? cut : end) - r->msg));
+				break ;
+		}
+	}
+	_log_buf_append(out, "\n", 1);
+	while (layout->has_msg && cut && cut + 1 < end)
+	{
+		line = cut + 1;
+		cut = memchr(line, '\n', (size_t)(end - line));
+		_put_spaces(out, (size_t)r->depth * 4);
+		_log_buf_append(out, "| ", 2);
+		_log_buf_append(out, line, (size_t)((cut ? cut : end) - line));
+		_log_buf_append(out, "\n", 1);
+	}
+	_log_buf_append(out, "", 1);
+	if (!out->error)
+		out->length--;
+}
+
+/** @brief write() every byte, retrying on EINTR. */
+static int	_write_all(
+	int			fd,
+	const char	*data,
+	size_t		length
+)
+{
+	ssize_t	written;
+
+	while (length)
+	{
+		written = write(fd, data, length);
+		if (written < 0)
+		{
+			if (errno == EINTR)
+				continue ;
+			return (errno);
+		}
+		data += written;
+		length -= (size_t)written;
+	}
+	return (0);
+}
+
+/* ----| Public     |----- */
+
+void	_log_buf_append(
+	t_log_buf	*buf,
+	const char	*bytes,
+	size_t		length
+)
+{
+	if (!length || !_buf_reserve(buf, length))
+		return ;
+	memcpy(buf->data + buf->length, bytes, length);
+	buf->length += length;
+}
+
+void	_log_buf_vformat(
+	t_log_buf	*buf,
+	const char	*format,
+	va_list		args
+)
+{
+	size_t	room;
+	size_t	needed;
+
+	if (buf->error)
+		return ;
+	room = buf->capacity - buf->length;
+	needed = genesis_vsformat(room ? buf->data + buf->length : NULL, room,
+		format, args);
+	if (needed == SIZE_MAX)
+	{
+		buf->error = errno ? errno : EINVAL;
+		return ;
+	}
+	if (needed >= room)
+	{
+		// second pass: the message did not fit, custom tags run again
+		if (!_buf_reserve(buf, needed + 1))
+			return ;
+		if (genesis_vsformat(buf->data + buf->length, needed + 1, format, args)
+			== SIZE_MAX)
+		{
+			buf->error = errno ? errno : EINVAL;
+			return ;
+		}
+	}
+	buf->length += needed;
+}
+
+void	_log_buf_free(
+	t_log_buf	*buf
+)
+{
+	if (buf->heap)
+		free(buf->data);
+	*buf = (t_log_buf){0};
+}
+
+unsigned	*_log_depth(void)
+{
+	return (&g_depth);
+}
+
+bool	_log_wanted(
+	t_genesis_log_level	level
+)
+{
+	unsigned	mask;
+
+	if (g_in_sink || (unsigned)level >= GENESIS_LOG_MAX_LEVEL)
+		return (false);
+	mask = GENESIS_LOG_MASK(level);
+	return ((_log_state.display & mask)
+		&& (!_log_state.sink_count || (_log_state.sink_levels & mask)));
+}
+
+int	_log_emit_record(
+	t_log_record	*r
+)
+{
+	char		plain[GENESIS_LOG_STACK_BUFFER * 2];
+	char		color[GENESIS_LOG_STACK_BUFFER * 2];
+	t_log_buf	out[2] = {
+		{plain, 0, sizeof(plain), false, 0},
+		{color, 0, sizeof(color), false, 0},
+	};
+	bool		rendered[2] = {false, false};
+	t_log_sinkd	fallback = {GENESIS_LOG_MASK_ALL, STDERR_FILENO, false,
+		_log_state.stderr_tty, NULL, NULL};
+	t_log_sinkd	*sinks = _log_state.sink_count ? _log_state.sinks : &fallback;
+	size_t		count = _log_state.sink_count ? _log_state.sink_count : 1;
+	int			status = 0;
+	int			result;
+	int			v;
+
+	for (size_t i = 0; i < count; i++)
+	{
+		if (!(sinks[i].levels & GENESIS_LOG_MASK(r->level)))
+			continue ;
+		v = !sinks[i].callback && sinks[i].tty;
+		if (!rendered[v])
+		{
+			_render(&out[v], &_log_state.layouts[r->level][v], r);
+			rendered[v] = true;
+		}
+		result = out[v].error;
+		if (!result && sinks[i].callback)
+		{
+			g_in_sink = true;
+			sinks[i].callback(sinks[i].context, r->level, out[v].data,
+				out[v].length);
+			g_in_sink = false;
+		}
+		else if (!result)
+			result = _write_all(sinks[i].fd, out[v].data, out[v].length);
+		if (!status)
+			status = result;
+	}
+	_log_buf_free(&out[0]);
+	_log_buf_free(&out[1]);
+	return (status);
+}
+
+int	_log_emit(
+	t_genesis_log_level		level,
+	t_genesis_log_location	location,
+	int						code,
+	int						error,
+	const char				*suffix,
+	const char				*format,
+	va_list					args
+)
+{
+	char			stack[GENESIS_LOG_STACK_BUFFER];
+	t_log_buf		msg = {stack, 0, sizeof(stack), false, 0};
+	t_log_record	record;
+	int				status;
+
+	_log_buf_vformat(&msg, format, args);
+	_put_str(&msg, suffix);
+	status = msg.error;
+	if (!status)
+	{
+		record = (t_log_record){level, location, code, error, g_depth,
+			msg.data, msg.length};
+		status = _log_emit_record(&record);
+	}
+	_log_buf_free(&msg);
+	return (status);
+}

@@ -15,7 +15,7 @@
 /* ************************************************************************** */
 
 /* -----| Systems   |----- */
-	//...
+# include <stdarg.h>
 
 /* -----| Globals   |----- */
 # include "genesis/standards/lib_config.h"
@@ -25,118 +25,123 @@
 # include "_types.h"
 # include "genesis/interface/log.h"
 
-/* -----| Modules   |----- */
-# include "genesis/memory.h"
-
 /* ************************************************************************** */
 /*                                 Macros                                     */
 /* ************************************************************************** */
-	//...
+
+# ifndef GENESIS_INTERFACE_LOG_DEFAULT_FORMAT_
+#  define	GENESIS_INTERFACE_LOG_DEFAULT_FORMAT_	"[%{TIME}] %{COLOR}%{LEVEL}%{RESET} - %{TREE}%{MSG}"
+# endif
+
+/* ************************************************************************** */
+/*                                 Globals                                    */
+/* ************************************************************************** */
+
+/** @brief Module state; see the synchronization notes of log.h. */
+extern t_log_state	_log_state;
 
 /* ************************************************************************** */
 /*                                 Prototypes                                 */
 /* ************************************************************************** */
 
+/* -----| Layout    |----- */
+
 /**
- * @brief Initialize the internal singleton content from public init payload.
+ * @brief Compile `format` for one level and color variant.
  *
- * Opens file descriptors per log level and marks config as initialized.
- *
- * @param config Internal singleton storage.
- * @param data   Public initialization payload.
- *
- * @return `error_none` on success.
- * @return `error_invalid_arg` when `config` or `data` is NULL.
- *
- * @code{.c}
- * t_log_internal cfg;
- * t_log_init init = {.display_limit = log_other};
- * int rc = _log_init(&cfg, &init);
- * @endcode
+ * @return 0, EINVAL for an unknown or malformed element, or ENOMEM.
+ * `layout` is untouched on failure.
  */
-int	_log_init(
-	t_log_internal *const config,
-	const t_log_init *const data
+int	_log_layout_compile(
+	t_log_layout	*layout,
+	const char		*format,
+	const char		*name,
+	const char		*color,
+	unsigned		level
+);
+
+/** @brief Release a compiled layout; safe on a zeroed one. */
+void	_log_layout_free(
+	t_log_layout	*layout
 );
 
 /**
- * @brief Access or update the module static configuration singleton.
+ * @brief Apply the settings once if they never were.
  *
- * When `init != NULL`, applies initialization through `_log_init(...)`.
- * Always returns the static singleton address.
- *
- * @param init Optional public init payload.
- *
- * @return Pointer to the module-owned singleton (never NULL currently).
- *
- * @code{.c}
- * t_log_internal *cfg = _log_config(NULL);
- * @endcode
+ * shortcut: not guarded against two threads logging first at the same time;
+ * call genesis_log_settings.apply() before starting threads.
  */
-t_log_internal	*_log_config(
-	const t_log_init *const init
+int	_log_ready(void);
+
+/** @brief Release the compiled layouts; the next log applies again. */
+void	_log_settings_release(void);
+
+/* -----| Buffer    |----- */
+
+/** @brief Append `length` bytes; on failure sets buf->error. */
+void	_log_buf_append(
+	t_log_buf	*buf,
+	const char	*bytes,
+	size_t		length
 );
 
-/**
- * @brief Print one report tree to an fd using incremental writes.
- *
- * Handles indentation and recursion through `report->sub`.
- *
- * @param report Report tree root.
- * @param fd     Target file descriptor.
- * @param depth  Initial indentation depth.
- *
- * @return `0` in current implementation.
- *
- * @code{.c}
- * _logs_print(&report, STDERR_FILENO, 0);
- * @endcode
- */
-int	_logs_print(
-	const t_log_report *report,
-	const int fd,
-	const int depth
+/** @brief Append a genesis_format() rendering of `format`. */
+void	_log_buf_vformat(
+	t_log_buf	*buf,
+	const char	*format,
+	va_list		args
 );
 
-/**
- * @brief Print one report tree using a bounded atomic-style buffer path.
- *
- * The full tree is appended into a temporary buffer then written in one loop.
- *
- * @param report Report tree root.
- * @param fd     Target file descriptor.
- *
- * @return `0` in current implementation.
- *
- * @code{.c}
- * _logs_print_atomic(&report, fd);
- * @endcode
- */
-int	_logs_print_atomic(
-	const t_log_report *report,
-	const int fd
+/** @brief Release heap storage of `buf`. */
+void	_log_buf_free(
+	t_log_buf	*buf
 );
 
+/* -----| Emit      |----- */
+
+/** @brief Current scope depth of the calling thread. */
+unsigned	*_log_depth(void);
+
 /**
- * @brief Internal dispatcher for file and terminal logging targets.
+ * @brief Format the message, then render and write it to every sink.
  *
- * Chooses output fds from singleton config, optionally enriches summary with
- * `strerror(errno)`, then routes to atomic or non-atomic printing.
+ * @param suffix	Appended after the message when non-NULL.
  *
- * @param report       Mutable report payload.
- * @param atomic_safe  Use `_logs_print_atomic()` when true.
- * @param perr         Append strerror text to summary when true.
- *
- * @return Last printing return code (currently `0` in normal path).
- *
- * @code{.c}
- * _logs(&report, true, false);
- * @endcode
+ * @return 0, ENOMEM / EINVAL / EOVERFLOW from formatting, or the errno of
+ * the first failed write.
  */
-int	_logs(
-	t_log_report *const report,
-	const bool atomic_safe,
-	const bool perr
+int	_log_emit(
+	t_genesis_log_level		level,
+	t_genesis_log_location	location,
+	int						code,
+	int						error,
+	const char				*suffix,
+	const char				*format,
+	va_list					args
 );
+
+/** @brief Render and write an already formatted message. */
+int	_log_emit_record(
+	t_log_record	*record
+);
+
+/** @brief Whether `level` passes display and reaches at least one sink. */
+bool	_log_wanted(
+	t_genesis_log_level	level
+);
+
+/* -----| Helpers   |----- */
+
+/**
+ * @brief Return the symbolic name of an errno value (`"EINVAL"`).
+ *
+ * @return Static name, or NULL when unknown: print the number instead.
+ */
+const char	*_log_errno_name(
+	int	error
+);
+
+/** @brief Kernel thread id of the caller (process id where unavailable). */
+long	_log_thread_id(void);
 
 #endif	// GENESIS_INTERFACE_LOG_INTERNAL_LOG_H

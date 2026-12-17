@@ -1,0 +1,10 @@
+description: "ERRNO int/str/string/msg, suffixe et code de glog_errno, errno préservé, errno inconnu affiché en nombre"
+kind: command
+run: [log, errno]
+expect:
+  exit: 0
+  stdout:
+    json:
+      output: "2|ENOENT|ENOENT|No such file or directory|0|x\n2|ENOENT|ENOENT|No such file or directory|2|open f: No such file or directory\n"
+      errno_after: "ENOENT"
+      unknown: "9999\n"
