@@ -1,0 +1,11 @@
+description: "régression TODO — l'erreur d'un tableau multi-ligne pointe la vraie ligne et la vraie colonne"
+kind: command
+run: [toml, load, "[deps]\ndependencies = [\n\t\"memory\",\n\t\"\n]\n"]
+expect:
+  exit: 0
+  stdout:
+    json:
+      loaded: false
+      error: Unterminated TOML string
+    contains:
+      - "(:4:2)"

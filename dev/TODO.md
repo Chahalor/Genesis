@@ -27,7 +27,7 @@ array = [
 > array = [[], [], "hello"]
 ```
 
-- [ ] toml error display is too long and does not display correcly error appening in multi line array
+- [x] toml error display is too long and does not display correcly error appening in multi line array
 ```toml
 dependencies = [
 	memory,

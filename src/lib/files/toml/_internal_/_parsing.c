@@ -60,33 +60,23 @@ static int	_toml_array_is_closed(
 {
 	size_t	i;
 	int		depth;
-	int		in_quote;
 	char	quote;
 
 	i = 0;
 	depth = 0;
-	in_quote = 0;
 	quote = '\0';
 	while (value && value[i])
 	{
-		if ((value[i] == '"' || value[i] == '\'') && (i == 0 || value[i - 1] != '\\'))
-		{
-			if (!in_quote)
-			{
-				in_quote = 1;
-				quote = value[i];
-			}
-			else if (value[i] == quote)
-				in_quote = 0;
-		}
-		else if (!in_quote && value[i] == '[')
+		if (quote == '"' && value[i] == '\\' && value[i + 1] && value[i + 1] != '\n')
+			i++;
+		else if (quote && (value[i] == quote || value[i] == '\n'))
+			quote = '\0';	// TOML strings are single-line: a newline ends an unterminated one
+		else if (!quote && (value[i] == '"' || value[i] == '\''))
+			quote = value[i];
+		else if (!quote && value[i] == '[')
 			depth++;
-		else if (!in_quote && value[i] == ']')
-		{
-			depth--;
-			if (depth <= 0)
-				return (1);
-		}
+		else if (!quote && value[i] == ']' && --depth <= 0)
+			return (1);
 		i++;
 	}
 
@@ -541,6 +531,45 @@ static int	_toml_collect_array_value(
 	return (error_none);
 }
 
+/**
+ * @brief Report the untouched source line of the current error.
+ * @details The parser cuts its working copy in place, so the line recorded
+ * at the error site may be truncated (e.g. at the key's '=').
+ */
+static void	_toml_error_use_source(
+	const char *src
+)
+{
+	t_toml_error *const	error = _toml_error();
+	const char			*end;
+	char				*copy;
+	size_t				len;
+	int					n;
+
+	if (!src || error->line < 1)
+		return ;
+	for (n = 1; src && n < error->line; n++)
+	{
+		src = strchr(src, '\n');
+		if (src)
+			src++;
+	}
+	if (!src)
+		return ;
+	end = strchr(src, '\n');
+	len = end ? (size_t)(end - src) : strlen(src);
+	copy = setting->alloc(len + 1);
+	if (GENESIS_UNLIKELY(!copy))
+		return ;
+	memcpy(copy, src, len);
+	copy[len] = '\0';
+	for (n = 0; copy[n]; n++)
+		if (copy[n] == '\t')
+			copy[n] = ' ';	// one column per char, so the marker lines up
+	setting->free(error->str_line);
+	error->str_line = copy;
+}
+
 /* ----| Public     |----- */
 
 int	_toml_parse_string(
@@ -740,6 +769,8 @@ int	_toml_parse_string(
 
 	setting->free(current_table);
 	setting->free(copy);
+	if (errnum != error_none)
+		_toml_error_use_source(str);
 
 	return (errnum);
 }
