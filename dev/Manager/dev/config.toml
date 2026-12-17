@@ -7,7 +7,7 @@ path = "files/json"
 publicHeaders = "files/json.h"
 privateHeaders = "files/json/_internal_/_json.h"
 dependencies = [
-	memory
+	"memory"
 ]
 
 [memory]

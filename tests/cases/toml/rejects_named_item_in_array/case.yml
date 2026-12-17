@@ -1,0 +1,11 @@
+description: "régression TODO — un élément nommé (d = [...]) dans un tableau est refusé"
+kind: command
+run: [toml, load, "array = [\n\td = [\n\t\tbob,\n\t\tf = [tkt]\n\t],\n\thello\n]\n"]
+expect:
+  exit: 0
+  stdout:
+    json:
+      loaded: false
+      error: Invalid TOML value
+    contains:
+      - "(:2:2)"

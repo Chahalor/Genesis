@@ -1,0 +1,9 @@
+description: "le rapport remplace les tabulations par un espace pour que ┬ reste sous la colonne"
+kind: command
+run: [toml, load, "deps = [\n\t\"json\",\n\tmemory,\n]\n"]
+expect:
+  exit: 0
+  stdout:
+    json:
+      loaded: false
+      dump: "┌┤Error: Invalid TOML value (:3:2)\n│  memory,\n│ ─┬─\n└──┘\n"

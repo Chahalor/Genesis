@@ -237,13 +237,56 @@ static inline int	_toml_value_is_bool(
 		return (false);
 }
 
+static int	_toml_is_datetime(
+	const char *const value
+)
+{
+	const size_t	len = strlen(value);
+
+	// shortcut: checks the shape (YYYY-MM-DD or HH:MM prefix, date/time charset), not field ranges
+	if (!(len >= 10 && isdigit((unsigned char)value[0]) && isdigit((unsigned char)value[3])
+			&& value[4] == '-' && value[7] == '-')
+		&& !(len >= 5 && isdigit((unsigned char)value[0]) && isdigit((unsigned char)value[1])
+			&& value[2] == ':'))
+		return (0);
+	return (strspn(value, "0123456789-:.+TtZz ") == len);
+}
+
+static int	_toml_is_number(
+	const char *value,
+	int *const is_float
+)
+{
+	static const char	*specials[] = {"inf", "+inf", "-inf", "nan", "+nan", "-nan", NULL};
+	size_t				i;
+	int					has_digit = 0;
+
+	*is_float = 0;
+	for (i = 0; specials[i]; i++)
+		if (!strcmp(value, specials[i]))
+			return (*is_float = 1);
+	if (value[0] == '0' && value[1] && strchr("xob", value[1]))
+		return (value[2] && strspn(value + 2, value[1] == 'x'
+				? "0123456789abcdefABCDEF_" : value[1] == 'o' ? "01234567_" : "01_")
+			== strlen(value + 2));
+	for (i = 0; value[i]; i++)
+	{
+		if (isdigit((unsigned char)value[i]))
+			has_digit = 1;
+		else if (value[i] == '.' || value[i] == 'e' || value[i] == 'E')
+			*is_float = 1;
+		else if (value[i] != '-' && value[i] != '+' && value[i] != '_')
+			return (0);
+	}
+	return (has_digit);
+}
+
+/** @return The token type of `value`, or `-1` for an unquoted word TOML does not accept. */
 static int	_toml_value_type(
 	const char *value
 )
 {
-	size_t	i;
-	int		has_dot = 0;
-	int		has_digit = 0;
+	int	is_float;
 
 	value = _toml_trim((char *)value);
 	if (*value == '"' || *value == '\'')
@@ -252,25 +295,11 @@ static int	_toml_value_type(
 		return (toml_tok_array);
 	else if (_toml_value_is_bool(value))
 		return (toml_tok_bool);
-
-	i = 0;
-	while (value[i])
-	{
-		if (isdigit((unsigned char)value[i]))
-			has_digit = 1;
-		else if (value[i] == '.' || value[i] == 'e' || value[i] == 'E')
-			has_dot = 1;
-		else if (value[i] == '-' || value[i] == '+' || value[i] == '_')
-			;
-		else
-			return ((strchr(value, '-') || strchr(value, ':')) ? toml_tok_datetime : toml_tok_str);
-		i++;
-	}
-
-	if (!has_digit)
-		return (toml_tok_str);
-
-	return (has_dot ? toml_tok_float : toml_tok_int);
+	else if (_toml_is_datetime(value))
+		return (toml_tok_datetime);
+	else if (_toml_is_number(value, &is_float))
+		return (is_float ? toml_tok_float : toml_tok_int);
+	return (-1);
 }
 
 static char	*_toml_join_path(
@@ -309,6 +338,8 @@ static int	_toml_set_parsed_scalar(
 		return (_toml_parse_error(line, file, line_nb, value_col, TOML_ERROR_INVALID_VALUE));
 
 	type = _toml_value_type(value);
+	if (GENESIS_UNLIKELY(type < 0))
+		return (_toml_parse_error(line, file, line_nb, value_col, TOML_ERROR_INVALID_VALUE));
 	if (type == toml_tok_str && (*value == '"' || *value == '\''))
 	{
 		errnum = _toml_validate_quoted(value, &col);

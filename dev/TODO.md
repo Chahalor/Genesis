@@ -3,7 +3,7 @@
 ### JSON
 - [x] empty array/object should represented has closed bracer/braket ([] and {})
 ### toml
-- [ ] nested named array are not counted as array but has string (so two or more nested array are lost)
+- [x] nested named array are not counted as array but has string (so two or more nested array are lost)
 ```toml
 array = [
 	d = [

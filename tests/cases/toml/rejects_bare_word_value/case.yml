@@ -1,0 +1,11 @@
+description: "TOML strict — un mot sans guillemets n'est pas une chaîne"
+kind: command
+run: [toml, load, "name = hello\n"]
+expect:
+  exit: 0
+  stdout:
+    json:
+      loaded: false
+      error: Invalid TOML value
+    contains:
+      - "(:1:8)"
