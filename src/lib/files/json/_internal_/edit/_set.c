@@ -158,7 +158,7 @@ static int	_json_set_number_va_args(
 
 cleanup:
 	mem_free(data);
-	mem_free(str_field);
+	_json_free_str(str_field);
 	return (errnum);
 }
 
@@ -482,8 +482,8 @@ int	_json_set_va_args(
 				);
 
 error:
-	mem_free(_str_field);
-	mem_free(_str_value);
+	_json_free_str(_str_field);
+	_json_free_str(_str_value);
 	return (errnum);
 }
 
@@ -784,6 +784,6 @@ cleanup:
 		_array_node->child = NULL;
 		_json_free_content(_array_node);
 	}
-	mem_free(_str_field);
+	_json_free_str(_str_field);
 	return (errnum);
 }

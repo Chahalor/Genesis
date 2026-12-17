@@ -1,0 +1,7 @@
+description: "json_set_unsigned_nb avec un champ de 300 octets ne laisse aucun bloc"
+kind: command
+run: [json, "leak_check", "set_unsigned_field", "300"]
+expect:
+  exit: 0
+  stdout:
+    json: {status: "OK", leaked_blocks: 0}

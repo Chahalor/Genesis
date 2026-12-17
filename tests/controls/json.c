@@ -410,6 +410,68 @@ static int	scenario_get_number(
 	return (0);
 }
 
+/**
+ * @brief Run one json operation with a long field or value, then count the
+ * blocks left once every result is released.
+ * @details argv[0]: set_string | set_string_field | set_unsigned_field |
+ * set_from_array_field | stringify_pretty; argv[1]: length of the generated
+ * text (field or value) or the indent width for stringify_pretty. Prints the
+ * status and the blocks still allocated (the exit-time mem_free_all would
+ * hide them from Valgrind).
+ */
+static int	scenario_leak_check(
+	int		argc,
+	char	**argv
+)
+{
+	JSON	*doc;
+	char	*text;
+	char	*out;
+	size_t	len;
+	int		status;
+	int		values[2] = {1, 2};
+
+	if (argc != 2)
+		return (2);
+	len = strtoul(argv[1], NULL, 10);
+	text = malloc(len + 1);
+	if (!text)
+		return (2);
+	memset(text, 'x', len);
+	text[len] = '\0';
+	G_SETTINGS.allocator.alloc = counted_alloc;
+	G_SETTINGS.allocator.free = counted_free;
+	mem_free(mem_alloc(1));
+	g_live = 0;
+	doc = json_load_str("{\"a\": 1}");
+	if (!doc)
+		return (free(text), 2);
+	status = 0;
+	if (strcmp(argv[0], "set_string") == 0)
+		status = json_set_string(doc, "s", "%s", text);
+	else if (strcmp(argv[0], "set_string_field") == 0)
+		status = json_set_string(doc, "%s", "v", text);
+	else if (strcmp(argv[0], "set_unsigned_field") == 0)
+		status = json_set_unsigned_nb(doc, "%s", 1, text);
+	else if (strcmp(argv[0], "set_from_array_field") == 0)
+		status = json_set_from_array(doc, "%s", values, 2, json_tok_nbr, text);
+	else if (strcmp(argv[0], "stringify_pretty") == 0)
+	{
+		out = json_stringify(doc, (int)len);
+		status = out == NULL;
+		mem_free(out);
+	}
+	else
+		return (free(text), 2);
+	json_unload(doc);
+	free(text);
+	ctl_begin();
+	ctl_status("status", status);
+	ctl_int("leaked_blocks", g_live);
+	ctl_end();
+	return (0);
+}
+
 static const t_ctl_scenario	g_scenarios[] = {
 	{"set", scenario_set},
 	{"set_alloc_failures", scenario_set_alloc_failures},
@@ -419,6 +481,7 @@ static const t_ctl_scenario	g_scenarios[] = {
 	{"parse_length", scenario_parse_length},
 	{"set_path", scenario_set_path},
 	{"get_number", scenario_get_number},
+	{"leak_check", scenario_leak_check},
 	{NULL, NULL}
 };
 
