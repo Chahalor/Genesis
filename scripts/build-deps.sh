@@ -11,7 +11,7 @@ work="$root/build/vendor"
 command -v sha256sum >/dev/null || { echo 'missing sha256sum' >&2; exit 1; }
 command -v tar >/dev/null || { echo 'missing tar' >&2; exit 1; }
 
-probe_version=50a404c
+probe_version=9f72015
 probe_archive=genesis-probe-$probe_version.tar.gz
 
 cd "$dist"

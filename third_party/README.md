@@ -6,7 +6,7 @@ never downloads anything implicitly.
 
 | Component | Reference | Source |
 | --- | --- | --- |
-| Probe | 0.2.0, commit `50a404c` | local Hexa Suite repository `Tools/Probe`, `git archive` of the commit; declarative test runner (Python, tests only, not linked into Genesis) |
+| Probe | 0.3.0, commit `9f72015` | local Hexa Suite repository `Tools/Probe`, `git archive` of the commit; declarative test runner (Python, tests only, not linked into Genesis) |
 
 Probe is extracted under `build/vendor/probe/` and used only by the tests
 (`make test`, see [docs/testing.md](../docs/testing.md)); its case format is
