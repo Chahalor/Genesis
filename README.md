@@ -102,6 +102,43 @@ Override the compiler flags when needed:
 make CFLAGS='-Wall -Wextra -Werror -std=gnu11 -O2'
 ```
 
+## Release
+
+Pushing a version tag `vX.Y.Z` runs `.github/workflows/release.yml`. It
+publishes a copy of Genesis without the development files on the `release`
+branch of this repository, tagged `release/vX.Y.Z`. That copy holds:
+
+- `src/`: the compiled sources and their headers;
+- `include/genesis/`: the public headers only, so IDEs complete nothing
+  internal;
+- a `Makefile` with `all`, `build`, `clean`, `fclean`, `re`, `install`,
+  `uninstall` and `help`, whose `VERSION` comes from the tag;
+- `LICENSE`.
+
+Each version therefore has two tags:
+
+| Tag | Tree | For |
+|---|---|---|
+| `vX.Y.Z` | the full repository (tests, docs, scripts) | Genesis developers |
+| `release/vX.Y.Z` | the copy without development files | projects using Genesis |
+
+To use Genesis as a submodule, follow the `release` branch, or pin a
+`release/vX.Y.Z` tag inside it:
+
+```bash
+git submodule add -b release git@github.com:Chahalor/Genesis.git genesis
+make -C genesis
+```
+
+The copy is built by `scripts/release/make_tree.py` and checked by
+`scripts/release/check_tree.sh` (build, install, link, uninstall) before it
+is published. To build one locally:
+
+```bash
+python3 scripts/release/make_tree.py X.Y.Z /tmp/genesis-release
+sh scripts/release/check_tree.sh /tmp/genesis-release
+```
+
 ## Clean
 
 ```bash
