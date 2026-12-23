@@ -1,0 +1,7 @@
+description: "toml_foreach sur un tableau : pas de clé, valeurs des éléments"
+kind: command
+run: [toml, foreach, "deps = [\"core\", \"log\"]\n", "deps"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: true, count: 2, seen: "-=core;-=log;", null_safe: true, null_count: 0}

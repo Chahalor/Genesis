@@ -1,0 +1,18 @@
+description: "historique: niveaux masqués enregistrés, anneau écrasé, flush, flush_to, clear, history_levels, changement de capacité"
+kind: command
+run: [log, history]
+expect:
+  exit: 0
+  stdout:
+    json:
+      apply: "OK"
+      shown: "INFO a\nINFO s\n"
+      flush: "OK"
+      flushed: "INFO s\n|-- DEBUG b\nDEBUG c\n"
+      flushed_again: ""
+      cleared: ""
+      flush_to_null: "EINVAL"
+      flush_to: "OK"
+      flushed_to: "DEBUG e\n"
+      debug_only: "DEBUG g\n"
+      resized: ""

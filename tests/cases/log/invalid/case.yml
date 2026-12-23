@@ -1,0 +1,18 @@
+description: "un layout invalide donne EINVAL et garde la configuration active"
+kind: command
+run: [log, invalid]
+expect:
+  exit: 0
+  stdout:
+    json:
+      valid: "OK"
+      unknown: "EINVAL"
+      option_refused: "EINVAL"
+      errno_option: "EINVAL"
+      lone_percent: "EINVAL"
+      bad_conversion: "EINVAL"
+      unterminated: "EINVAL"
+      null: "EINVAL"
+      bad_level: "EINVAL"
+      null_format: "EINVAL"
+      output: "ok z\n"

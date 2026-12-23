@@ -1,0 +1,9 @@
+description: "un sink fichier ajoute en fin de fichier et genesis_log_close le ferme"
+kind: command
+run: [log, path]
+expect:
+  exit: 0
+  stdout:
+    json:
+      sink: "OK"
+      file: "a\nb\n"

@@ -1,0 +1,7 @@
+description: "json_set_from_array avec un champ de 300 octets ne laisse aucun bloc"
+kind: command
+run: [json, "leak_check", "set_from_array_field", "300"]
+expect:
+  exit: 0
+  stdout:
+    json: {status: "OK", leaked_blocks: 0}

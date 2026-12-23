@@ -1,0 +1,9 @@
+description: "un tableau simple multi-ligne avec virgule finale reste valide"
+kind: command
+run: [toml, load, "deps = [\n\t\"memory\", # commentaire\n\t\"json\",\n]\nn = 3\n"]
+expect:
+  exit: 0
+  stdout:
+    json:
+      loaded: true
+      text: "deps=[\"memory\",\"json\"]\nn=3\n"

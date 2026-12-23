@@ -1,0 +1,7 @@
+description: "régression GX-15 : json_stringify indenté ne laisse aucun bloc"
+kind: command
+run: [json, "leak_check", "stringify_pretty", "4"]
+expect:
+  exit: 0
+  stdout:
+    json: {status: "OK", leaked_blocks: 0}

@@ -1,0 +1,9 @@
+description: "tableaux imbriqués sur une ligne, virgules et crochets entre guillemets"
+kind: command
+run: [toml, load, "a = [[1, 2], [], [\"x,]\", [true]]]\n"]
+expect:
+  exit: 0
+  stdout:
+    json:
+      loaded: true
+      text: "a=[[1,2],[],[\"x,]\",[true]]]\n"

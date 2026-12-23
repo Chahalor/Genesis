@@ -1,0 +1,7 @@
+description: "json_foreach sur un tableau : pas de clé, valeurs scalaires seulement"
+kind: command
+run: [json, foreach, "{\"arr\":[1,\"two\",[3],{\"z\":0}]}", "arr"]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: true, count: 4, seen: "-=1;-=two;-=-;-=-;", null_safe: true, null_count: 0}

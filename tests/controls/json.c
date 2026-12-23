@@ -1,6 +1,7 @@
 /**
  * @file json.c
- * @brief Control program for files/json (tree copy through json_set_*).
+ * @brief Control program for files/json (tree copy through json_set_*,
+ * traversal with json_foreach).
  */
 
 /* ----| Headers    |----- */
@@ -410,6 +411,136 @@ static int	scenario_get_number(
 	return (0);
 }
 
+/**
+ * @brief Run one json operation with a long field or value, then count the
+ * blocks left once every result is released.
+ * @details argv[0]: set_string | set_string_field | set_unsigned_field |
+ * set_from_array_field | stringify_pretty; argv[1]: length of the generated
+ * text (field or value) or the indent width for stringify_pretty. Prints the
+ * status and the blocks still allocated (the exit-time mem_free_all would
+ * hide them from Valgrind).
+ */
+static int	scenario_leak_check(
+	int		argc,
+	char	**argv
+)
+{
+	JSON	*doc;
+	char	*text;
+	char	*out;
+	size_t	len;
+	int		status;
+	int		values[2] = {1, 2};
+
+	if (argc != 2)
+		return (2);
+	len = strtoul(argv[1], NULL, 10);
+	text = malloc(len + 1);
+	if (!text)
+		return (2);
+	memset(text, 'x', len);
+	text[len] = '\0';
+	G_SETTINGS.allocator.alloc = counted_alloc;
+	G_SETTINGS.allocator.free = counted_free;
+	mem_free(mem_alloc(1));
+	g_live = 0;
+	doc = json_load_str("{\"a\": 1}");
+	if (!doc)
+		return (free(text), 2);
+	status = 0;
+	if (strcmp(argv[0], "set_string") == 0)
+		status = json_set_string(doc, "s", "%s", text);
+	else if (strcmp(argv[0], "set_string_field") == 0)
+		status = json_set_string(doc, "%s", "v", text);
+	else if (strcmp(argv[0], "set_unsigned_field") == 0)
+		status = json_set_unsigned_nb(doc, "%s", 1, text);
+	else if (strcmp(argv[0], "set_from_array_field") == 0)
+		status = json_set_from_array(doc, "%s", values, 2, json_tok_nbr, text);
+	else if (strcmp(argv[0], "stringify_pretty") == 0)
+	{
+		out = json_stringify(doc, (int)len);
+		status = out == NULL;
+		mem_free(out);
+	}
+	else
+		return (free(text), 2);
+	json_unload(doc);
+	free(text);
+	ctl_begin();
+	ctl_status("status", status);
+	ctl_int("leaked_blocks", g_live);
+	ctl_end();
+	return (0);
+}
+
+/**
+ * @brief json_foreach over the node at argv[1] ("" for the root): prints
+ * key=value pairs ("-" for NULL) and the accessors on NULL.
+ */
+static int	scenario_foreach(
+	int		argc,
+	char	**argv
+)
+{
+	JSON	*doc;
+	JSON	*node;
+	char	seen[256] = "";
+	int		count = 0;
+
+	if (argc != 2)
+		return (2);
+	doc = json_parse(argv[0], strlen(argv[0]));
+	node = argv[1][0] ? json_get(doc, "%s", argv[1]) : doc;
+	json_foreach(item, node)
+	{
+		const char	*key = json_get_key(item);
+		const char	*value = json_get_value(item);
+
+		count++;
+		strncat(seen, key ? key : "-", sizeof(seen) - strlen(seen) - 1);
+		strncat(seen, "=", sizeof(seen) - strlen(seen) - 1);
+		strncat(seen, value ? value : "-", sizeof(seen) - strlen(seen) - 1);
+		strncat(seen, ";", sizeof(seen) - strlen(seen) - 1);
+	}
+	ctl_begin();
+	ctl_bool("loaded", doc != NULL);
+	ctl_int("count", count);
+	ctl_str("seen", seen);
+	ctl_bool("null_safe", !json_first(NULL) && !json_next(NULL)
+		&& !json_get_key(NULL) && !json_get_value(NULL));
+	count = 0;
+	json_foreach(item, NULL)
+		count++;
+	ctl_int("null_count", count);
+	ctl_end();
+	if (doc)
+		json_unload(doc);
+	return (0);
+}
+
+/** @brief json_parse argv[0] and print json_stringify(doc, argv[1]). */
+static int	scenario_stringify(
+	int		argc,
+	char	**argv
+)
+{
+	JSON	*doc;
+	char	*text;
+
+	if (argc != 2)
+		return (2);
+	doc = json_parse(argv[0], strlen(argv[0]));
+	if (!doc)
+		return (2);
+	text = json_stringify(doc, atoi(argv[1]));
+	ctl_begin();
+	ctl_str("text", text);
+	ctl_end();
+	mem_free(text);
+	json_unload(doc);
+	return (0);
+}
+
 static const t_ctl_scenario	g_scenarios[] = {
 	{"set", scenario_set},
 	{"set_alloc_failures", scenario_set_alloc_failures},
@@ -419,6 +550,9 @@ static const t_ctl_scenario	g_scenarios[] = {
 	{"parse_length", scenario_parse_length},
 	{"set_path", scenario_set_path},
 	{"get_number", scenario_get_number},
+	{"leak_check", scenario_leak_check},
+	{"foreach", scenario_foreach},
+	{"stringify", scenario_stringify},
 	{NULL, NULL}
 };
 

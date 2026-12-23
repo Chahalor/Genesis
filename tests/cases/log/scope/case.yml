@@ -1,0 +1,8 @@
+description: "préfixe tree en tête de ligne : scopes imbriqués, appelés, sortie par return, scope masqué sans indentation"
+kind: command
+run: [log, scope]
+expect:
+  exit: 0
+  stdout:
+    json:
+      output: "outer\n|-- a\n|-- inner\n|   |-- b\n|-- c\nd\ne\n"

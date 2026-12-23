@@ -1,0 +1,8 @@
+description: "json_stringify compact garde [] et {} vides"
+kind: command
+run: [json, stringify, '{"a":[],"b":{}}', "0"]
+expect:
+  exit: 0
+  stdout:
+    json:
+      text: '{"a": [],"b": {}}'

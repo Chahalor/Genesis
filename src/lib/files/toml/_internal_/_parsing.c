@@ -60,33 +60,23 @@ static int	_toml_array_is_closed(
 {
 	size_t	i;
 	int		depth;
-	int		in_quote;
 	char	quote;
 
 	i = 0;
 	depth = 0;
-	in_quote = 0;
 	quote = '\0';
 	while (value && value[i])
 	{
-		if ((value[i] == '"' || value[i] == '\'') && (i == 0 || value[i - 1] != '\\'))
-		{
-			if (!in_quote)
-			{
-				in_quote = 1;
-				quote = value[i];
-			}
-			else if (value[i] == quote)
-				in_quote = 0;
-		}
-		else if (!in_quote && value[i] == '[')
+		if (quote == '"' && value[i] == '\\' && value[i + 1] && value[i + 1] != '\n')
+			i++;
+		else if (quote && (value[i] == quote || value[i] == '\n'))
+			quote = '\0';	// TOML strings are single-line: a newline ends an unterminated one
+		else if (!quote && (value[i] == '"' || value[i] == '\''))
+			quote = value[i];
+		else if (!quote && value[i] == '[')
 			depth++;
-		else if (!in_quote && value[i] == ']')
-		{
-			depth--;
-			if (depth <= 0)
-				return (1);
-		}
+		else if (!quote && value[i] == ']' && --depth <= 0)
+			return (1);
 		i++;
 	}
 
@@ -247,13 +237,56 @@ static inline int	_toml_value_is_bool(
 		return (false);
 }
 
+static int	_toml_is_datetime(
+	const char *const value
+)
+{
+	const size_t	len = strlen(value);
+
+	// shortcut: checks the shape (YYYY-MM-DD or HH:MM prefix, date/time charset), not field ranges
+	if (!(len >= 10 && isdigit((unsigned char)value[0]) && isdigit((unsigned char)value[3])
+			&& value[4] == '-' && value[7] == '-')
+		&& !(len >= 5 && isdigit((unsigned char)value[0]) && isdigit((unsigned char)value[1])
+			&& value[2] == ':'))
+		return (0);
+	return (strspn(value, "0123456789-:.+TtZz ") == len);
+}
+
+static int	_toml_is_number(
+	const char *value,
+	int *const is_float
+)
+{
+	static const char	*specials[] = {"inf", "+inf", "-inf", "nan", "+nan", "-nan", NULL};
+	size_t				i;
+	int					has_digit = 0;
+
+	*is_float = 0;
+	for (i = 0; specials[i]; i++)
+		if (!strcmp(value, specials[i]))
+			return (*is_float = 1);
+	if (value[0] == '0' && value[1] && strchr("xob", value[1]))
+		return (value[2] && strspn(value + 2, value[1] == 'x'
+				? "0123456789abcdefABCDEF_" : value[1] == 'o' ? "01234567_" : "01_")
+			== strlen(value + 2));
+	for (i = 0; value[i]; i++)
+	{
+		if (isdigit((unsigned char)value[i]))
+			has_digit = 1;
+		else if (value[i] == '.' || value[i] == 'e' || value[i] == 'E')
+			*is_float = 1;
+		else if (value[i] != '-' && value[i] != '+' && value[i] != '_')
+			return (0);
+	}
+	return (has_digit);
+}
+
+/** @return The token type of `value`, or `-1` for an unquoted word TOML does not accept. */
 static int	_toml_value_type(
 	const char *value
 )
 {
-	size_t	i;
-	int		has_dot = 0;
-	int		has_digit = 0;
+	int	is_float;
 
 	value = _toml_trim((char *)value);
 	if (*value == '"' || *value == '\'')
@@ -262,25 +295,11 @@ static int	_toml_value_type(
 		return (toml_tok_array);
 	else if (_toml_value_is_bool(value))
 		return (toml_tok_bool);
-
-	i = 0;
-	while (value[i])
-	{
-		if (isdigit((unsigned char)value[i]))
-			has_digit = 1;
-		else if (value[i] == '.' || value[i] == 'e' || value[i] == 'E')
-			has_dot = 1;
-		else if (value[i] == '-' || value[i] == '+' || value[i] == '_')
-			;
-		else
-			return ((strchr(value, '-') || strchr(value, ':')) ? toml_tok_datetime : toml_tok_str);
-		i++;
-	}
-
-	if (!has_digit)
-		return (toml_tok_str);
-
-	return (has_dot ? toml_tok_float : toml_tok_int);
+	else if (_toml_is_datetime(value))
+		return (toml_tok_datetime);
+	else if (_toml_is_number(value, &is_float))
+		return (is_float ? toml_tok_float : toml_tok_int);
+	return (-1);
 }
 
 static char	*_toml_join_path(
@@ -319,6 +338,8 @@ static int	_toml_set_parsed_scalar(
 		return (_toml_parse_error(line, file, line_nb, value_col, TOML_ERROR_INVALID_VALUE));
 
 	type = _toml_value_type(value);
+	if (GENESIS_UNLIKELY(type < 0))
+		return (_toml_parse_error(line, file, line_nb, value_col, TOML_ERROR_INVALID_VALUE));
 	if (type == toml_tok_str && (*value == '"' || *value == '\''))
 	{
 		errnum = _toml_validate_quoted(value, &col);
@@ -341,159 +362,179 @@ static int	_toml_set_parsed_scalar(
 	return (errnum);
 }
 
-static int	_toml_parse_array_item(
-	TOML *const array,
-	char *item,
-	const char *const line,
-	const char *const file,
-	const int line_nb,
-	const int item_col
+/** Where a collected (possibly multi-line) array value comes from. */
+typedef struct s_toml_array_ctx
+{
+	const char	*base;		// first char of the collected value (its '[')
+	const char	*line;		// source line reported with an error
+	const char	*file;
+	int			line_nb;	// line of `base`
+	int			col;		// column of `base`
+}	t_toml_array_ctx;
+
+static int	_toml_array_error(
+	const t_toml_array_ctx *const ctx,
+	const char *const pos,
+	const int errnum
 )
 {
-	char	*data;
-	int		type;
-	TOML	*node;
-	int		col;
+	const char	*s = ctx->base;
+	const char	*line_start = NULL;
+	int			line_nb = ctx->line_nb;
+
+	for (; s < pos; s++)
+	{
+		if (*s == '\n')
+		{
+			line_nb++;
+			line_start = s + 1;
+		}
+	}
+	return (_toml_parse_error(ctx->line, ctx->file, line_nb,
+			line_start ? (int)(pos - line_start) + 1 : ctx->col + (int)(pos - ctx->base),
+			errnum));
+}
+
+static char	*_toml_skip_space(
+	char *p
+)
+{
+	while (*p && isspace((unsigned char)*p))
+		p++;
+	return (p);
+}
+
+/** @brief Parse the scalar starting at `*p`, add it to `array`, move `*p` past it. */
+static int	_toml_parse_array_item(
+	const t_toml_array_ctx *const ctx,
+	TOML *const array,
+	char **const p
+)
+{
+	char *const	item = *p;
+	char		*end = item;
+	char		quote = '\0';
+	char		saved;
+	char		*data;
+	TOML		*node;
+	int			type;
+	int			col;
+	int			errnum;
+
+	while (*end && (quote || !strchr(",[]\n", *end)))
+	{
+		if (quote == '"' && *end == '\\' && end[1] && end[1] != '\n')
+			end++;
+		else if (quote && *end == '\n')
+			return (_toml_array_error(ctx, item, TOML_ERROR_UNTERMINATED_STRING));
+		else if (quote && *end == quote)
+			quote = '\0';
+		else if (!quote && (*end == '"' || *end == '\''))
+			quote = *end;
+		end++;
+	}
+	if (GENESIS_UNLIKELY(quote))
+		return (_toml_array_error(ctx, item, TOML_ERROR_UNTERMINATED_STRING));
+	*p = end;
+	while (end > item && isspace((unsigned char)end[-1]))
+		end--;
+	saved = *end;
+	*end = '\0';
+	type = _toml_value_type(item);
+	if (type < 0)
+		errnum = _toml_array_error(ctx, item, TOML_ERROR_INVALID_VALUE);
+	else if (type == toml_tok_str
+		&& (errnum = _toml_validate_quoted(item, &col)) != TOML_ERROR_NONE)
+		errnum = _toml_array_error(ctx, item + col - 1, errnum);
+	else
+		errnum = TOML_ERROR_NONE;
+	if (errnum == TOML_ERROR_NONE)
+	{
+		data = type == toml_tok_str ? _toml_dup_unquoted(item)
+			: setting->dup(item, strlen(item) + 1);
+		node = data ? _toml_new_content(NULL, type, data) : NULL;
+		if (GENESIS_UNLIKELY(!node))
+		{
+			setting->free(data);
+			errnum = _toml_array_error(ctx, item, TOML_ERROR_ALLOC_FAIL);
+		}
+		else if ((errnum = _toml_add_child(array, node)) != error_none)
+			_toml_array_error(ctx, item, errnum);
+	}
+	*end = saved;
+	return (errnum);
+}
+
+/**
+ * @brief Parse array elements after the '[' at `open` into `array`.
+ * @details Nested arrays recurse; `*end` is set past the matching ']'.
+ */
+static int	_toml_parse_array_body(
+	const t_toml_array_ctx *const ctx,
+	TOML *const array,
+	char *const open,
+	char **const end
+)
+{
+	char	*p = _toml_skip_space(open + 1);
+	TOML	*child;
 	int		errnum;
 
-	item = _toml_trim(item);
-	if (GENESIS_UNLIKELY(!*item))
-		return (_toml_parse_error(line, file, line_nb, item_col, TOML_ERROR_INVALID_ARRAY));
-
-	type = _toml_value_type(item);
-	if (type == toml_tok_str && (*item == '"' || *item == '\''))
+	while (*p != ']')
 	{
-		errnum = _toml_validate_quoted(item, &col);
-		if (GENESIS_UNLIKELY(errnum != TOML_ERROR_NONE))
-			return (_toml_parse_error(line, file, line_nb,
-					item_col + col - 1, errnum));
+		if (!*p)
+			return (_toml_array_error(ctx, open, TOML_ERROR_UNTERMINATED_ARRAY));
+		if (*p == ',')
+			return (_toml_array_error(ctx, p, TOML_ERROR_INVALID_ARRAY));
+		if (*p == '[')
+		{
+			child = _toml_new_content(NULL, toml_tok_array, NULL);
+			if (GENESIS_UNLIKELY(!child))
+				return (_toml_array_error(ctx, p, TOML_ERROR_ALLOC_FAIL));
+			errnum = _toml_parse_array_body(ctx, child, p, &p);
+			if (errnum == error_none && (errnum = _toml_add_child(array, child)) != error_none)
+				_toml_array_error(ctx, p, errnum);
+			if (GENESIS_UNLIKELY(errnum != error_none))
+			{
+				_toml_free_content(child);
+				return (errnum);
+			}
+		}
+		else if ((errnum = _toml_parse_array_item(ctx, array, &p)) != error_none)
+			return (errnum);
+		p = _toml_skip_space(p);
+		if (*p == ',')
+			p = _toml_skip_space(p + 1);
+		else if (*p && *p != ']')
+			return (_toml_array_error(ctx, p, TOML_ERROR_INVALID_ARRAY));
 	}
-
-	if (type == toml_tok_str)
-		data = _toml_dup_unquoted(item);
-	else
-		data = setting->dup(item, strlen(item) + 1);
-
-	if (GENESIS_UNLIKELY(!data))
-		return (_toml_parse_error(line, file, line_nb, item_col, TOML_ERROR_ALLOC_FAIL));
-
-	node = _toml_new_content(NULL, type, data);
-	if (GENESIS_UNLIKELY(!node))
-	{
-		setting->free(data);
-		return (_toml_parse_error(line, file, line_nb, item_col, TOML_ERROR_ALLOC_FAIL));
-	}
-
-	errnum = _toml_add_child(array, node);
-	if (GENESIS_UNLIKELY(errnum != error_none))
-		_toml_parse_error(line, file, line_nb, item_col, errnum);
-
-	return (errnum);
+	*end = p + 1;
+	return (error_none);
 }
 
 static int	_toml_set_parsed_array(
 	TOML **const toml,
 	const char *const path,
-	// cppcheck-suppress constParameterPointer ; mutated in place through strchr/strrchr results (not read-only)
-	char *value,
-	const char *const line,
-	const char *const file,
-	const int line_nb,
-	const int value_col
+	char *const value,
+	const t_toml_array_ctx *const ctx
 )
 {
-	TOML		*array = _toml_new_content(NULL, toml_tok_array, NULL);
-	char		*line_copy = setting->dup(line, strlen(line) + 1);
-	const char	*err_line = line_copy ? line_copy : line;
-	char		*start;
-	char		*end = NULL;
-	char		*item_start;
-	size_t		i;
-	int			in_quote = 0;
-	char		quote = '\0';
-	int			errnum;
-	int			item_col;
+	TOML	*array = _toml_new_content(NULL, toml_tok_array, NULL);
+	char	*end;
+	int		errnum;
 
 	if (GENESIS_UNLIKELY(!array))
-	{
-		setting->free(line_copy);
-		return (_toml_parse_error(line, file, line_nb, value_col, TOML_ERROR_ALLOC_FAIL));
-	}
-
-	start = strchr(value, '[');
-	end = strrchr(value, ']');
-	if (GENESIS_UNLIKELY(!start || !end || end < start))
-	{
-		_toml_free_content(array);
-		setting->free(line_copy);
-		return (_toml_parse_error(line, file, line_nb, value_col, TOML_ERROR_UNTERMINATED_ARRAY));
-	}
-	if (GENESIS_UNLIKELY(!_toml_only_space(end + 1)))
-	{
-		_toml_free_content(array);
-		setting->free(line_copy);
-		return (_toml_parse_error(line, file, line_nb,
-				value_col + (int)(end - value) + 1,
-				TOML_ERROR_INVALID_ARRAY));
-	}
-
-	*end = '\0';
-	start++;
-	item_start = start;
-	i = 0;
-	while (start[i])
-	{
-		if ((start[i] == '"' || start[i] == '\'') && (i == 0 || start[i - 1] != '\\'))
-		{
-			if (!in_quote)
-			{
-				in_quote = 1;
-				quote = start[i];
-			}
-			else if (start[i] == quote)
-				in_quote = 0;
-		}
-
-		if (!in_quote && start[i] == ',')
-		{
-			start[i] = '\0';
-			item_col = value_col + (int)(item_start - value);
-			errnum = _toml_parse_array_item(array, item_start, err_line, file,
-					line_nb, item_col);
-			if (GENESIS_UNLIKELY(errnum != error_none))
-				goto cleanup;
-			item_start = start + i + 1;
-		}
-
-		i++;
-	}
-	if (GENESIS_UNLIKELY(in_quote))
-	{
-		errnum = _toml_parse_error(err_line, file, line_nb, value_col,
-				TOML_ERROR_UNTERMINATED_STRING);
-		goto cleanup;
-	}
-
-	item_start = _toml_trim(item_start);
-	if (*item_start)
-	{
-		item_col = value_col + (int)(item_start - value);
-		errnum = _toml_parse_array_item(array, item_start, err_line, file,
-				line_nb, item_col);
-		if (GENESIS_UNLIKELY(errnum != error_none))
-			goto cleanup;
-	}
-
-	errnum = _toml_set_node(toml, path, array, toml_tok_array);
-	if (GENESIS_UNLIKELY(errnum != error_none))
-		_toml_parse_error(err_line, file, line_nb, value_col, errnum);
-
-cleanup:
+		return (_toml_array_error(ctx, value, TOML_ERROR_ALLOC_FAIL));
+	errnum = _toml_parse_array_body(ctx, array, value, &end);
+	if (errnum == error_none && !_toml_only_space(end))
+		errnum = _toml_array_error(ctx, _toml_skip_space(end), TOML_ERROR_INVALID_ARRAY);
+	if (errnum == error_none && (errnum = _toml_set_node(toml, path, array, toml_tok_array)) != error_none)
+		_toml_array_error(ctx, value, errnum);
 	_toml_free_content(array);
-	setting->free(line_copy);
 	return (errnum);
 }
 
+/** @brief Append the following lines (comments stripped, columns kept) until the array closes. */
 static int	_toml_collect_array_value(
 	t_toml_str *const	out,
 	char **const		line,
@@ -501,8 +542,7 @@ static int	_toml_collect_array_value(
 	int *const			line_nb
 )
 {
-	const char	*trimmed;
-	int			errnum;
+	int	errnum;
 
 	while (*next && !_toml_array_is_closed(out->content))
 	{
@@ -512,15 +552,53 @@ static int	_toml_collect_array_value(
 		if (*next)
 			**next = '\0';
 		_toml_strip_comment(*line);
-		trimmed = _toml_trim(*line);
 		errnum = _toml_str_append_char(out, '\n');
 		if (GENESIS_UNLIKELY(errnum != error_none))
 			return (errnum);
-		errnum = _toml_str_append_n(out, trimmed, strlen(trimmed));
+		errnum = _toml_str_append_n(out, *line, strlen(*line));
 		if (GENESIS_UNLIKELY(errnum != error_none))
 			return (errnum);
 	}
 	return (error_none);
+}
+
+/**
+ * @brief Report the untouched source line of the current error.
+ * @details The parser cuts its working copy in place, so the line recorded
+ * at the error site may be truncated (e.g. at the key's '=').
+ */
+static void	_toml_error_use_source(
+	const char *src
+)
+{
+	t_toml_error *const	error = _toml_error();
+	const char			*end;
+	char				*copy;
+	size_t				len;
+	int					n;
+
+	if (!src || error->line < 1)
+		return ;
+	for (n = 1; src && n < error->line; n++)
+	{
+		src = strchr(src, '\n');
+		if (src)
+			src++;
+	}
+	if (!src)
+		return ;
+	end = strchr(src, '\n');
+	len = end ? (size_t)(end - src) : strlen(src);
+	copy = setting->alloc(len + 1);
+	if (GENESIS_UNLIKELY(!copy))
+		return ;
+	memcpy(copy, src, len);
+	copy[len] = '\0';
+	for (n = 0; copy[n]; n++)
+		if (copy[n] == '\t')
+			copy[n] = ' ';	// one column per char, so the marker lines up
+	setting->free(error->str_line);
+	error->str_line = copy;
 }
 
 /* ----| Public     |----- */
@@ -701,8 +779,10 @@ int	_toml_parse_string(
 						TOML_ERROR_ALLOC_FAIL);
 				else
 					errnum = _toml_set_parsed_array(toml, path,
-							array_value.content, value_line, file,
-							value_line_nb, value_col);
+							array_value.content, &(t_toml_array_ctx){
+								.base = array_value.content, .line = value_line,
+								.file = file, .line_nb = value_line_nb,
+								.col = value_col});
 				setting->free(array_value.content);
 			}
 			else
@@ -720,6 +800,8 @@ int	_toml_parse_string(
 
 	setting->free(current_table);
 	setting->free(copy);
+	if (errnum != error_none)
+		_toml_error_use_source(str);
 
 	return (errnum);
 }

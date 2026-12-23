@@ -1,0 +1,11 @@
+description: "TOML strict — un mot sans guillemets dans un tableau est refusé à sa position"
+kind: command
+run: [toml, load, "deps = [\n\t\"json\",\n\tmemory,\n]\n"]
+expect:
+  exit: 0
+  stdout:
+    json:
+      loaded: false
+      error: Invalid TOML value
+    contains:
+      - "(:3:2)"

@@ -1,0 +1,17 @@
+description: "masques display et sinks, sink fd sans couleur hors tty, arguments invalides, logs du callback ignorés"
+kind: command
+run: [log, sinks]
+expect:
+  exit: 0
+  stdout:
+    json:
+      fd_invalid: "EINVAL"
+      mask_empty: "EINVAL"
+      callback_null: "EINVAL"
+      path_null: "EINVAL"
+      pipe: "OK"
+      filtered: "OK"
+      pipe_output: "INFO to pipe\n"
+      callback_output: "ERROR to callback\n"
+      recursive_calls: 1
+      recursive_output: "once\n"

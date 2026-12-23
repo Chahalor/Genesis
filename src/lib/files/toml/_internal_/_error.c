@@ -41,12 +41,12 @@ static inline int	_dump_tty(
 			fprintf(file, GENESIS_GREEN "│" GENESIS_RESET " %s", error->str_line);
 			if (error->str_line[strlen(error->str_line) - 1] != '\n')
 				fprintf(file, "\n");
-			fprintf(file, GENESIS_GREEN "│%*s%s\n", error->col, "", "─┬─");
+			fprintf(file, GENESIS_GREEN "│%*s%s\n", error->col - 1, "", "─┬─");
 			fprintf(file, "└");
 
 			for (int i = 1; i < error->col; i++)
 				fputs("─", file);
-			fprintf(file, "──┘\n" GENESIS_RESET);
+			fprintf(file, "─┘\n" GENESIS_RESET);
 		}
 		else
 			fprintf(file, GENESIS_RED "Error:" GENESIS_RESET " %s (%s:%d:%d)\n",
@@ -65,12 +65,12 @@ static inline int	_dump_tty(
 			fprintf(file, GENESIS_GREEN "│" GENESIS_RESET " %s", error->str_line);
 			if (error->str_line[strlen(error->str_line) - 1] != '\n')
 				fprintf(file, "\n");
-			fprintf(file, GENESIS_GREEN "│%*s%s\n", error->col, "", "─┬─");
+			fprintf(file, GENESIS_GREEN "│%*s%s\n", error->col - 1, "", "─┬─");
 			fprintf(file, "└");
 
 			for (int i = 1; i < error->col; i++)
 				fputs("─", file);
-			fprintf(file, "──┘\n" GENESIS_RESET);
+			fprintf(file, "─┘\n" GENESIS_RESET);
 		}
 		else
 			fprintf(file, GENESIS_RED "Error:" GENESIS_RESET " %s (%s:%d:%d)\n",
@@ -103,12 +103,12 @@ static inline int	_dump(
 			fprintf(file, "│ %s", error->str_line);
 			if (error->str_line[strlen(error->str_line) - 1] != '\n')
 				fprintf(file, "\n");
-			fprintf(file, "│%*s%s\n", error->col, "", "─┬─");
+			fprintf(file, "│%*s%s\n", error->col - 1, "", "─┬─");
 			fprintf(file, "└");
 
 			for (int i = 1; i < error->col; i++)
 				fputs("─", file);
-			fprintf(file, "──┘\n");
+			fprintf(file, "─┘\n");
 		}
 		else
 			fprintf(file, "Error: %s (%s:%d:%d)\n",
@@ -127,12 +127,12 @@ static inline int	_dump(
 			fprintf(file, "│ %s", error->str_line);
 			if (error->str_line[strlen(error->str_line) - 1] != '\n')
 				fprintf(file, "\n");
-			fprintf(file, "│%*s%s\n", error->col, "", "─┬─");
+			fprintf(file, "│%*s%s\n", error->col - 1, "", "─┬─");
 			fprintf(file, "└");
 
 			for (int i = 1; i < error->col; i++)
 				fputs("─", file);
-			fprintf(file, "──┘\n");
+			fprintf(file, "─┘\n");
 		}
 		else
 			fprintf(file, "Error: %s (%s:%d:%d)\n",
@@ -150,8 +150,10 @@ void	_toml_error_free(void)
 {
 	t_toml_error *const	error = _toml_error();
 
-	mem_free(error->str_line);
-	mem_free(error->file);
+	setting->free(error->str_line);
+	setting->free(error->file);
+	error->str_line = NULL;
+	error->file = NULL;
 }
 
 t_toml_error	*_toml_error(void)
@@ -173,12 +175,9 @@ int	_toml_error_set(
 	char				*str = NULL;
 	char				*_file = NULL;
 
-	if (error->str_line)
-		mem_free(error->str_line);
-
 	if (line_str)
 	{
-		str = setting->dup(line_str, strlen(line_str));
+		str = setting->dup(line_str, strlen(line_str) + 1);
 
 		if (GENESIS_UNLIKELY(!str))
 		{
@@ -189,15 +188,19 @@ int	_toml_error_set(
 
 	if (file)
 	{
-		_file = setting->dup(file, strlen(file));
+		_file = setting->dup(file, strlen(file) + 1);
 
 		if (GENESIS_UNLIKELY(!_file))
 		{
+			setting->free(str);
 			_toml_error_set(NULL, NULL, line, col, -errno);
 			return (-errno);
 		}
 	}
 
+	// freed only now: `file` may alias the previous error's file
+	setting->free(error->str_line);
+	setting->free(error->file);
 	*error = (t_toml_error){
 		.str_line = str,
 		.file = _file,

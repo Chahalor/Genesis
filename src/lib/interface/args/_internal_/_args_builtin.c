@@ -92,8 +92,7 @@ int	_args_builtin_help(
 	const int _pretty
 )
 {
-	(void)_config;
-	if (!_parser /* || !_config */)
+	if (!_parser)
 		return (args_error_internal);
 
 	// if (!_config->auto_help)
@@ -138,7 +137,7 @@ int	_args_builtin_help(
 		printf("\n");
 	}
 
-	// if (_config->exit_on_help)
+	if (_config && _config->exit_on_help)
 		exit(0);
 
 	return (args_error_none);

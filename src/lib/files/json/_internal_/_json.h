@@ -140,6 +140,10 @@ t_json	*_json_clone_node(
 					const int _size
 					);
 
+	void		_json_free_str(
+					t_json_str *const _str
+					);
+
 /* -----| get    |----- */
 #pragma region GET
 

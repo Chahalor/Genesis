@@ -1,9 +1,9 @@
 # GENESIS: TODO
 ## files
 ### JSON
- - [] empty array/object should represented has closed bracer/braket ([] and {})
+- [x] empty array/object should represented has closed bracer/braket ([] and {})
 ### toml
-- [ ] nested named array are not counted as array but has string (so two or more nested array are lost)
+- [x] nested named array are not counted as array but has string (so two or more nested array are lost)
 ```toml
 array = [
 	d = [
@@ -15,7 +15,7 @@ array = [
 > array = ["d = [\nbob", "f = [tkt]\n]", "hello"]
 ```
 
-- [ ] multiple array without variable name lose they data
+- [x] multiple array without variable name lose they data
 ```toml
 array = [
 	[
@@ -27,7 +27,7 @@ array = [
 > array = [[], [], "hello"]
 ```
 
-- [ ] toml error display is too long and does not display correcly error appening in multi line array
+- [x] toml error display is too long and does not display correcly error appening in multi line array
 ```toml
 dependencies = [
 	memory,

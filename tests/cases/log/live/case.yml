@@ -1,0 +1,23 @@
+description: "lignes live sur sinks non-terminaux: entrées d'ouverture et finale seulement, profondeur au begin, handles NULL, filtrage"
+kind: command
+run: [log, live]
+expect:
+  exit: 0
+  stdout:
+    json:
+      begin: "OK"
+      handle: true
+      update: "OK"
+      end: "OK"
+      end_last: "OK"
+      output: "INFO pull 1\nWARN between\nINFO done\nERROR w\nERROR w2\n"
+      depth: "INFO s\n|-- INFO in\n|-- INFO out\n"
+      null_update: "OK"
+      null_end: "OK"
+      null_line: "EINVAL"
+      bad_level: "EINVAL"
+      filtered: "OK"
+      filtered_null: true
+      compiled_out_null: true
+      compiled_out_side_effects: 0
+      null_format: "EINVAL"

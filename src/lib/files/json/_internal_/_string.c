@@ -218,24 +218,38 @@ int	_json_add_value(
 }
 
 /**
- * @brief	allocate a `t_json_str` of `size` len
+ * @brief	allocate an empty `t_json_str` with `size` bytes of content
  * 
- * add the null bit at the end of content
- * 
+ * content is a separate block so _json_str_reserve can replace it;
+ * release with _json_free_str
  */
 t_json_str	*_json_new_str(
 	const int _size
 )
 {
-	t_json_str	*result = NULL;
+	t_json_str	*result;
 
-	result = mem_alloc(sizeof(t_json_str) + sizeof(char) * (_size + 1));
+	result = mem_alloc(sizeof(t_json_str));
 	if (GENESIS_UNLIKELY(!result))
-		goto error;
-	result->content = (char *)(result + 1);
-	result->size = _size;
+		return (NULL);
+	result->content = mem_alloc(sizeof(char) * (_size + 1));
+	if (GENESIS_UNLIKELY(!result->content))
+	{
+		mem_free(result);
+		return (NULL);
+	}
+	result->size = _size + 1;
 	result->len = 0;
-
-error:
 	return (result);
+}
+
+/** @brief	release a `t_json_str` from _json_new_str and its content */
+void	_json_free_str(
+	t_json_str *const _str
+)
+{
+	if (!_str)
+		return ;
+	mem_free(_str->content);
+	mem_free(_str);
 }

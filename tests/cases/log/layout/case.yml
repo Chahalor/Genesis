@@ -1,0 +1,13 @@
+description: "le layout place les éléments dans l'ordre choisi ; niveaux custom nommés ou numérotés ; THREAD et FILE/LINE"
+kind: command
+run: [log, layout]
+expect:
+  exit: 0
+  stdout:
+    json:
+      apply: "OK"
+      log: "OK"
+      output: "WARN|scenario_layout|7|hello 42%\n"
+      custom: "AUDIT\n6\n"
+      main_thread_is_pid: true
+      location: true

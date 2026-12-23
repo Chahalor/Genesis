@@ -1,0 +1,9 @@
+description: "nombres, booléens et dates restent acceptés sans guillemets"
+kind: command
+run: [toml, load, "i = -12\nf = 1.5e3\nb = true\nd = 2026-12-17\nt = 07:32:00\ndt = 1979-05-27T07:32:00Z\n"]
+expect:
+  exit: 0
+  stdout:
+    json:
+      loaded: true
+      text: "i=-12\nf=1.5e3\nb=true\nd=2026-12-17\nt=07:32:00\ndt=1979-05-27T07:32:00Z\n"

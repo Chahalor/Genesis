@@ -200,6 +200,11 @@ static void	_json_string_add_tree_pretty(
 	switch (_node->type)
 	{
 		case json_tok_obj:
+			if (!_node->child)
+			{
+				_json_string_add(result, "{}", 0);
+				break;
+			}
 			_json_string_add(result, "{\n", 0);
 			_json_string_add_tree_pretty(_node->child, _depth + 1, result, _pretty);
 			_json_string_add_pretty(_depth, _pretty, result);
@@ -207,6 +212,11 @@ static void	_json_string_add_tree_pretty(
 			break;
 
 		case json_tok_array:
+			if (!_node->child)
+			{
+				_json_string_add(result, "[]", 0);
+				break;
+			}
 			_json_string_add(result, "[\n", 0);
 			_json_string_add_tree_pretty(_node->child, _depth + 1, result, _pretty);
 			_json_string_add_pretty(_depth, _pretty, result);
@@ -282,6 +292,7 @@ char	*_json_stringify(
 			*errnum = error_alloc_fail;
 	}
 	_json_string_add_tree(_json, &result, _pretty);
+	mem_free(_pretty);
 
 error:
 	return (result.content);

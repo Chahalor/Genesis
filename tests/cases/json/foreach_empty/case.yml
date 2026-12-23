@@ -1,0 +1,7 @@
+description: "json_foreach sur un objet vide ou NULL : aucune itération"
+kind: command
+run: [json, foreach, "{}", ""]
+expect:
+  exit: 0
+  stdout:
+    json: {loaded: true, count: 0, seen: "", null_safe: true, null_count: 0}

@@ -25,7 +25,6 @@
 # include "genesis/standards/lib_standards.h"
 
 /* -----| Internals |----- */
-#include "json/_internal_/_json.h"
 # include "json/types.h"
 
 /* -----| Modules   |----- */
@@ -36,21 +35,23 @@
 /*                                 Macros                                     */
 /* ************************************************************************** */
 
-#ifdef _JSON_FOEACH_ARRAY
 /**
  * @def	json_foreach
- * 
- * @brief	do a foreach loop with all element of a json node
- * 
- * should be use like a for in a for loop
- * 
- * @param	var		the name of the var ceated to acces json elements
- * @param	node	the node to make the loop on
- * 
- * @version	1.1.0
+ *
+ * @brief	Loop over the direct children of a JSON object or array node.
+ *
+ * Creates a loop variable `JSON *var` and walks the children with
+ * json_first() and json_next(). A NULL or empty node gives an empty loop.
+ *
+ * @param	var		Name of the loop-local `JSON *` variable to create.
+ * @param	node	Object or array node whose direct children are visited.
+ *
+ * @version	2.0.0
  */
-# define json_foreach(var, node) _JSON_FOEACH_ARRAY(var, node)
-#endif
+# define json_foreach(var, node)						\
+	for (JSON *(var) = json_first(node);				\
+		(var) != NULL;									\
+		(var) = json_next(var))
 
 /* ************************************************************************** */
 /*                                 Prototypes                                 */
@@ -489,6 +490,53 @@ int		json_assert_type(
 */
 int		json_get_type(
 			const JSON *const _node
+			);
+
+/**
+ * @brief	Return the first child of a node, as json_foreach() does.
+ *
+ * @param	node	Object or array node. May be NULL.
+ *
+ * @return	The first child, or NULL when `node` is NULL or has no child.
+ */
+JSON	*json_first(
+			const JSON *const node
+			);
+
+/**
+ * @brief	Return the next sibling of a node, as json_foreach() does.
+ *
+ * @param	node	A child returned by json_first() or json_next(). May be NULL.
+ *
+ * @return	The next sibling, or NULL after the last one or for NULL.
+ */
+JSON	*json_next(
+			const JSON *const node
+			);
+
+/**
+ * @brief	Return the key of a node, for instance inside json_foreach().
+ *
+ * @param	node	Node to inspect. May be NULL.
+ *
+ * @return	The key, owned by the document, or NULL for NULL, the root and
+ * 			array elements.
+ */
+const char	*json_get_key(
+			const JSON *const node
+			);
+
+/**
+ * @brief	Return the value of a scalar node as text, for instance inside
+ * 			json_foreach() over an array.
+ *
+ * @param	node	Node to inspect. May be NULL.
+ *
+ * @return	The value, owned by the document, or NULL for NULL, objects and
+ * 			arrays.
+ */
+const char	*json_get_value(
+			const JSON *const node
 			);
 
 #endif //!GENESIS_FILES_JSON_H

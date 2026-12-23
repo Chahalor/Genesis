@@ -1,0 +1,51 @@
+# Publish a clean copy of Genesis on the `release` branch for each version tag.
+#
+# Pushing a tag vX.Y.Z builds the tree with scripts/release/make_tree.py
+# (sources, public headers, a release Makefile with VERSION X.Y.Z, LICENSE),
+# checks it with scripts/release/check_tree.sh, then commits it on top of
+# `release` and tags that commit release/vX.Y.Z.
+#
+# Consumers: git submodule add -b release <url>   (or pin release/vX.Y.Z)
+name: release
+
+on:
+  push:
+    tags: ['v[0-9]*.[0-9]*.[0-9]*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build the release tree
+        run: python3 scripts/release/make_tree.py "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP/release"
+
+      - name: Check the release tree
+        run: sh scripts/release/check_tree.sh "$RUNNER_TEMP/release"
+
+      - name: Commit and push to the release branch
+        run: |
+          set -eu
+          tree_dir="$RUNNER_TEMP/release"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch --no-tags origin '+refs/heads/release:refs/remotes/origin/release' 2>/dev/null || true
+          parent=$(git rev-parse -q --verify refs/remotes/origin/release || true)
+          export GIT_INDEX_FILE="$RUNNER_TEMP/release.index"
+          (cd "$tree_dir" && git --git-dir="$GITHUB_WORKSPACE/.git" --work-tree=. add -A .)
+          tree=$(git write-tree)
+          commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} \
+            -m "release: Genesis ${GITHUB_REF_NAME#v}" \
+            -m "Built from $GITHUB_REF_NAME ($GITHUB_SHA).")
+          git tag -a "release/$GITHUB_REF_NAME" -m "Genesis ${GITHUB_REF_NAME#v} (release tree)" "$commit"
+          git push origin "$commit:refs/heads/release" "refs/tags/release/$GITHUB_REF_NAME"

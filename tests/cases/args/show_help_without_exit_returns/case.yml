@@ -1,0 +1,7 @@
+description: "args_show_help(cli, 0) rend la main et ne change pas le comportement de --help"
+kind: command
+run: [args, show_help, "0", --help]
+expect:
+  exit: 0
+  stdout:
+    contains: ["Usage:", '"output_null":false,"error":0']

@@ -51,8 +51,8 @@
  * handles for table and array nodes; those child handles are borrowed and must
  * not be freed separately from their root document.
  *
- * @scope Public API handle. The concrete fields are implementation details
- * except where legacy helper macros such as `toml_foreach()` expose traversal.
+ * @scope Public API handle. The concrete fields are implementation details:
+ * walk the children with toml_foreach(), toml_first() and toml_next().
  */
 typedef struct s_toml	TOML;
 

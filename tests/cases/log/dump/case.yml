@@ -1,0 +1,14 @@
+description: "lignes de continuation des messages et des dumps, dans et hors scope ; erreurs du writer"
+kind: command
+run: [log, dump]
+expect:
+  exit: 0
+  stdout:
+    json:
+      multiline: "INFO l1\n| l2\n"
+      dump: "OK"
+      output: "INFO title t\n| k=1\n|   nested\n|   lines\n| end\n"
+      in_scope: "INFO s\n|-- INFO in\n|   | k=1\n|   |   nested\n|   |   lines\n|   | end\n"
+      writer_error: "EINVAL"
+      null_dump: "EINVAL"
+      nothing: ""

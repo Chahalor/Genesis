@@ -1,0 +1,10 @@
+description: "régression TODO — le rapport affiche la ligne d'origine complète, ┬ sous la colonne fautive"
+kind: command
+run: [toml, load, "key = \"open\n"]
+expect:
+  exit: 0
+  stdout:
+    json:
+      loaded: false
+      error: Unterminated TOML string
+      dump: "┌┤Error: Unterminated TOML string (:1:7)\n│ key = \"open\n│      ─┬─\n└───────┘\n"

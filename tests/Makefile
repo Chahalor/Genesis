@@ -16,7 +16,7 @@ BUILD_DIR := ../build
 TB        := $(BUILD_DIR)/tests
 TARGET    := $(BUILD_DIR)/libgenesis.a
 PROBE_DIR := $(BUILD_DIR)/vendor/probe
-PROBE     = PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$(PROBE_DIR)" $(PYTHON) -m probe
+PROBE     = PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$(PROBE_DIR)" $(PYTHON) -m probe -j 0
 
 # Library sources: every module directory that has a makefile (as ../Makefile).
 MODULE_DIRS    := $(patsubst %/,%,$(dir $(shell find ../src/core ../src/standards ../src/lib -name makefile -print)))

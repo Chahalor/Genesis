@@ -1,0 +1,7 @@
+description: "régression GX-14 : json_set_string avec une valeur de 300 octets ne laisse aucun bloc"
+kind: command
+run: [json, "leak_check", "set_string", "300"]
+expect:
+  exit: 0
+  stdout:
+    json: {status: "OK", leaked_blocks: 0}
